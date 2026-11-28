@@ -466,7 +466,10 @@ export type Phase3Adapter = {
 	restartShopPromotion(input: unknown): Promise<ResultEnvelope<unknown>>;
 	about?(input: {
 		toolProfile?: DynamoiMcpToolProfile | undefined;
-	}): Promise<ReturnType<typeof getDynamoiAbout>>;
+	}): Promise<
+		| ReturnType<typeof getDynamoiAbout>
+		| Extract<ResultEnvelope<never>, { status: "error" }>
+	>;
 	checkSpotifyPopularity(input: unknown): Promise<ResultEnvelope<unknown>>;
 	auditYouTubeChannel(input: unknown): Promise<ResultEnvelope<unknown>>;
 	deleteAccount(input: unknown): Promise<ResultEnvelope<object>>;
@@ -620,7 +623,12 @@ export type Phase3Adapter = {
 };
 type DynamoiToolDispatcher = (
 	adapter: Phase3Adapter & {
-		about(input: unknown): Promise<ReturnType<typeof getDynamoiAbout>>;
+		about(
+			input: unknown,
+		): Promise<
+			| ReturnType<typeof getDynamoiAbout>
+			| Extract<ResultEnvelope<never>, { status: "error" }>
+		>;
 	},
 	input: unknown,
 	toolProfile?: DynamoiMcpToolProfile,

@@ -504,7 +504,13 @@ export type Phase3Adapter = {
 	): Promise<ResultEnvelope<GetDistributionApplicationData>>;
 	listArtists(
 		input: unknown,
-	): Promise<ResultEnvelope<ListArtistsData | ListArtistsSummaryData>>;
+	): Promise<
+		ResultEnvelope<
+			| ListArtistsData
+			| ListArtistsSummaryData
+			| typeof DynamoiArtistListDescriptiveDataSchema.Type
+		>
+	>;
 	search(
 		input: unknown,
 	): Promise<ResultEnvelope<SearchData | SearchSummaryData>>;
@@ -516,7 +522,11 @@ export type Phase3Adapter = {
 	getArtistAnalytics(
 		input: unknown,
 	): Promise<
-		ResultEnvelope<GetArtistAnalyticsJsonData | GetArtistAnalyticsSummaryData>
+		ResultEnvelope<
+			| GetArtistAnalyticsJsonData
+			| GetArtistAnalyticsSummaryData
+			| typeof DIRECTORY_DESCRIPTIVE_DATA_SCHEMAS.dynamoi_get_artist_analytics.Type
+		>
 	>;
 	getGrowthAudit(input: unknown): Promise<ResultEnvelope<unknown>>;
 	getPlaylistAnalytics(input: unknown): Promise<ResultEnvelope<unknown>>;
@@ -542,9 +552,19 @@ export type Phase3Adapter = {
 			  }
 		>
 	>;
-	getBilling(
-		input: unknown,
-	): Promise<ResultEnvelope<GetBillingData | GetBillingSummaryData>>;
+	getBilling(input: unknown): Promise<
+		ResultEnvelope<
+			| GetBillingData
+			| GetBillingSummaryData
+			| {
+					contractVersion: number;
+					revision: string;
+					currency: string;
+					canManageBilling: boolean;
+					canLaunchCampaigns: boolean;
+			  }
+		>
+	>;
 	startMetaConnection(
 		input: unknown,
 	): Promise<ResultEnvelope<StartMetaConnectionData>>;
@@ -592,7 +612,13 @@ export type Phase3Adapter = {
 	): Promise<ResultEnvelope<ListSmartLinksData | ListSmartLinksSummaryData>>;
 	getSmartLink(
 		input: unknown,
-	): Promise<ResultEnvelope<GetSmartLinkData | GetSmartLinkSummaryData>>;
+	): Promise<
+		ResultEnvelope<
+			| GetSmartLinkData
+			| GetSmartLinkSummaryData
+			| typeof DIRECTORY_DESCRIPTIVE_DATA_SCHEMAS.dynamoi_get_smart_link.Type
+		>
+	>;
 	getSmartLinkArtistSettings(
 		input: unknown,
 	): Promise<ResultEnvelope<SmartLinkSettingsData>>;

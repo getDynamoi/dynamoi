@@ -220,6 +220,7 @@ export const DynamoiShopOrdersDataSchema = strictWire(
 				Schema.Array(
 					strictWire(
 						Schema.Struct({
+							campaignId: optionalWire(Schema.String),
 							campaignStatus: nullableWire(Schema.String),
 							completedAt: nullableWire(Schema.String),
 							createdAt: Schema.String,

@@ -426,10 +426,16 @@ function packageInventory(outdir, expected) {
 		);
 		if (pack.exitCode !== 0) fail();
 		const result = JSON.parse(pack.stdout.toString());
+		const packs = Array.isArray(result)
+			? result
+			: result && typeof result === "object"
+				? Object.values(result)
+				: [];
 		const wanted = ["package.json", ...metadata.files];
 		if (
-			result.length !== 1 ||
-			result[0].files
+			packs.length !== 1 ||
+			!Array.isArray(packs[0]?.files) ||
+			packs[0].files
 				.map((file) => file.path)
 				.sort()
 				.join() !== wanted.sort().join()

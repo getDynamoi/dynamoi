@@ -1203,3 +1203,8 @@ export function parseWire<T>(schema: WireSchema<T>, value: unknown): T {
 	if (!result.success) throw new WireValidationError(result.error.issues);
 	return result.data;
 }
+
+/**
+ * Validate an already-decoded value against the output `Type` side of a wire
+ * schema without re-running encoded-input transforms (e.g. query string -> number).
+ */

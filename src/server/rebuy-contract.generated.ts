@@ -3,7 +3,7 @@ import { enumWire, nullableWire, WireUrl, WireUuid, defaultWire, extendWire, max
 import { Schema } from "effect";
 import type { ApplicationContract } from "./wire-surface-registry.generated";
 import { SHOP_NATIVE_MOBILE_SCOPE, SHOP_NATIVE_PARITY } from "./wire-native-policy.generated";
-import { SHOP_CUSTOM_PRICING_VERSION } from "./wire-custom-package.generated";
+import { SHOP_CUSTOM_PRICING_VERSION } from "./wire-pricing-version.generated";
 import { ShopNativeCheckoutRequestSchema } from "./wire-native-wire.generated";
 const range = strictWire(
 	Schema.Struct({

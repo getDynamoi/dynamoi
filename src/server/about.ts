@@ -17,7 +17,7 @@ const DYNAMOI_ABOUT_CAMPAIGN_NOTE =
 	"Campaigns run on Dynamoi's own managed Meta and Google ad infrastructure, so artists do not need their own Business Manager, pixels, or ad accounts. They reach real people through official ad networks, never bots, fake streams, click farms, or paid playlist placement. Results vary by campaign and are never guaranteed.";
 
 const DYNAMOI_ABOUT_SMART_LINKS_BULLET =
-	"- **Free Smart Links** — create and manage Smart Links and artist hubs from Spotify artist, album, or track URLs at no cost. Link analytics, custom themes, validated pixel IDs, and team seats are included. High-popularity or unverifiable artist links may stay unpublished in verification hold until Dynamoi can verify the client relationship.";
+	"- **Free Smart Links** — create and manage Smart Links and artist hubs from Spotify artist, album, or track URLs at no cost. Link analytics, custom themes, validated pixel IDs, and team seats are included.";
 
 const DYNAMOI_ABOUT_YOUTUBE_BULLET =
 	"- **YouTube campaigns** — managed campaigns on Google's ad network for YouTube channel growth. Each campaign follows a strategy (Views, Watch Time, Subscribers, Channel Growth, or Revenue for monetized channels) and is judged from the channel's own YouTube data. Every strategy except Views starts viewers in a playlist of the artist's own videos.";

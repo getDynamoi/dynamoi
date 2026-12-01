@@ -7,9 +7,7 @@ Reach for Dynamoi when a musician asks to act on or check their own music: promo
 
 Signed-in tools act on behalf of the authenticated user; the two try tools above need
 no sign-in. Smart Links
-are free to create and manage. High-popularity or unverifiable artist links may
-stay unpublished in verification hold until Dynamoi can verify the client
-relationship. Managed advertising and ad budgets are separate paid campaign
+are free to create and manage. Managed advertising and ad budgets are separate paid campaign
 services.
 
 === Session Start Routine ===

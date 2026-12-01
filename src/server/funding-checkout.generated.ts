@@ -8,6 +8,10 @@ import {
 	formatWire,
 } from "./wire-schema.generated";
 import type { ApplicationContract } from "./surface-registry.generated";
+
+
+
+
 const DynamoiAddCampaignFundsInputSchema = strictWire(
 	Schema.Struct({
 		amountMinor: Schema.Finite.check(Schema.isInt()).check(

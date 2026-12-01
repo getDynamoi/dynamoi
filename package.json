@@ -103,7 +103,11 @@
 		"dist/server/shop-order-video.d.ts",
 		"dist/server/shop-rebuy.d.ts",
 		"dist/server/media-moderation.generated.d.ts",
-		"dist/server/wire-schema.generated.d.ts"
+		"dist/server/wire-schema.generated.d.ts",
+		"dist/auth/catalog-scopes.d.ts",
+		"dist/auth/catalog-scopes.js",
+		"dist/shared-contracts.d.ts",
+		"dist/shared-contracts.js"
 	],
 	"exports": {
 		".": {
@@ -135,6 +139,16 @@
 			"types": "./dist/campaign-limits.d.ts",
 			"import": "./dist/campaign-limits.js",
 			"default": "./dist/campaign-limits.js"
+		},
+		"./catalog-scopes": {
+			"types": "./dist/auth/catalog-scopes.d.ts",
+			"import": "./dist/auth/catalog-scopes.js",
+			"default": "./dist/auth/catalog-scopes.js"
+		},
+		"./contracts": {
+			"types": "./dist/shared-contracts.d.ts",
+			"import": "./dist/shared-contracts.js",
+			"default": "./dist/shared-contracts.js"
 		}
 	},
 	"publishConfig": {

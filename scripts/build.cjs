@@ -41,17 +41,38 @@ function replaceOutput(stagingRoot, nextOutputRoot) {
 	}
 }
 
+const catalogScopesEntry = path.join(sourceRoot, "auth/catalog-scopes.ts");
+
+async function readCatalogScopes(outputRoot) {
+	const { getDynamoiToolDefinitions, DYNAMOI_MCP_TOOL_SCOPES } = await import(
+		path.join(outputRoot, "index.js")
+	);
+
+	return Object.fromEntries(
+		["directory", "full"].map((toolProfile) => [
+			toolProfile,
+			[
+				...new Set(
+					getDynamoiToolDefinitions({ toolProfile }).flatMap(
+						({ name }) => DYNAMOI_MCP_TOOL_SCOPES[name] ?? ["dynamoi:read"],
+					),
+				),
+			],
+		]),
+	);
+}
+
 async function build() {
 	await buildWorkspace();
 	const stamp = sourceFingerprint(worktreeRoot);
 	const stagingRoot = mkdtempSync(path.join(packageRoot, ".mcp-build-"));
 	const nextOutputRoot = path.join(stagingRoot, "next");
 	try {
-		const result = await Bun.build({
+		const options = {
 			define: {
 				__DYNAMOI_MCP_VERSION__: JSON.stringify(metadata.version),
 			},
-			entrypoints: publicRoots,
+			entrypoints: publicRoots.filter((file) => file !== catalogScopesEntry),
 			plugins: [policy().plugin],
 			format: "esm",
 			minify: false,
@@ -60,12 +81,29 @@ async function build() {
 			sourcemap: "none",
 			splitting: false,
 			target: "node",
-		});
+		};
+		const result = await Bun.build(options);
 
 		if (!result.success) {
 			for (const log of result.logs) {
 				console.error(log);
 			}
+			return false;
+		}
+
+		// Derive scope ceilings from the staged public catalog so watch rebuilds
+		// also use fresh tool definitions and the SDK input policy runs first.
+		const catalog = await Bun.build({
+			...options,
+			entrypoints: [catalogScopesEntry],
+			define: {
+				__DYNAMOI_MCP_CATALOG_SCOPES__: JSON.stringify(
+					await readCatalogScopes(nextOutputRoot),
+				),
+			},
+		});
+		if (!catalog.success) {
+			for (const log of catalog.logs) console.error(log);
 			return false;
 		}
 
@@ -102,7 +140,7 @@ async function build() {
 		}
 		replaceOutput(stagingRoot, nextOutputRoot);
 		console.log(
-			`Built ${result.outputs.length} JavaScript artifacts and declarations.`,
+			`Built ${result.outputs.length + catalog.outputs.length} JavaScript artifacts and declarations.`,
 		);
 		return true;
 	} finally {

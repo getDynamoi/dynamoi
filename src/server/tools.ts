@@ -1,13 +1,9 @@
 import { Schema } from "effect";
 import {
-	WireIsoDateTime,
 	WireUuid,
 	formatWire,
-	lengthWire,
-	minWire,
 	optionalWire,
 	strictWire,
-	superRefineWire,
 	enumWire,
 } from "./wire-schema.generated";
 import { AUDIENCE_ROWS_EXPORT_CONTRACT } from "./audience-export.generated";
@@ -25,12 +21,10 @@ import { AGENT_SEARCH_CONTRACT } from "./search.generated";
 import { YOUTUBE_DRAFT_SETUP_CONTRACT } from "./youtube-draft.generated";
 import { CAMPAIGN_COUNTRIES_CONTRACT } from "./country-catalog.generated";
 import { SMART_CAMPAIGN_SUBMISSION_CONTRACT } from "./submission.generated";
-const YouTubeStrategySchema =
-	SMART_CAMPAIGN_SUBMISSION_CONTRACT.youtubeStrategySchema;
-const totalFundingConsentFields =
-	SMART_CAMPAIGN_SUBMISSION_CONTRACT.totalFundingConsentFields;
 export const DynamoiLaunchCampaignInputSchema =
 	SMART_CAMPAIGN_SUBMISSION_CONTRACT.mcp.definition.schema;
+import { DynamoiUpdateCampaignInputSchema } from "./update-input-wire.generated";
+export { DynamoiUpdateCampaignInputSchema };
 import {
 	CAMPAIGN_LIST_CONTRACT,
 	CAMPAIGN_DETAIL_CONTRACT,
@@ -237,236 +231,6 @@ export const DynamoiUpdateBudgetInputSchema = strictWire(
 		),
 		userIntentSummary: UserIntentSummarySchema,
 	}),
-);
-export const DynamoiUpdateCampaignInputSchema = superRefineWire(
-	strictWire(
-		Schema.Struct({
-			acceptedConsentCopyHash: optionalWire(
-				Schema.Literal(prospectiveFundingConsentCopyHash),
-			),
-			acceptedConsentVersion: optionalWire(
-				Schema.Literal(prospectiveFundingConsentVersion),
-			),
-			...totalFundingConsentFields,
-			action: enumWire([
-				"pause",
-				"resume",
-				"update_budget",
-				"change_strategy",
-				"update_location",
-				"update_end_date",
-				"archive",
-				"unarchive",
-				"update_goals",
-			]),
-			authorizeAutomaticDailyFunding: optionalWire(
-				Schema.Literal(true).annotate({
-					description: "Accepted for older clients; ignored.",
-				}),
-			),
-			budgetAmount: optionalWire(
-				Schema.Finite.check(Schema.isFinite())
-					.check(Schema.isGreaterThan(0))
-					.annotate({
-						description:
-							"Budget in the artist's commercial currency (major units; use only exact minor units).",
-					}),
-			),
-			campaignId: formatWire(Schema.String, WireUuid),
-			clientRequestId: ClientRequestIdSchema,
-			endDate: optionalWire(
-				IsoCalendarDateSchema.annotate({ description: "Last day ads run" }),
-			),
-			expectedCurrentBudgetAmount: optionalWire(
-				Schema.Finite.check(Schema.isFinite())
-					.check(Schema.isGreaterThan(0))
-					.annotate({
-						description:
-							"Current budget in the artist's commercial currency (major units).",
-					}),
-			),
-			expectedCurrentEndDate: optionalWire(
-				IsoCalendarDateSchema.annotate({ description: "Last day ads run" }),
-			),
-			expectedCurrentStatus: ExpectedCampaignStatusSchema,
-			expectedUpdatedAt: optionalWire(WireIsoDateTime()),
-			expectedFundingHash: optionalWire(
-				Schema.String.check(
-					Schema.isPattern(/^[a-f0-9]{64}$/u, {
-						toJsonSchema: () => ({ pattern: /^[a-f0-9]{64}$/u.source }),
-					}),
-				),
-			),
-			phase: optionalWire(
-				enumWire(["preview", "confirm"]).annotate({
-					description:
-						"Pause, resume, archive and reviewed budget changes require preview first; confirm only after the human approves that exact preview.",
-				}),
-			),
-			locationTargets: optionalWire(
-				Schema.Union([
-					strictWire(Schema.Struct({ mode: Schema.Literal("GLOBAL") })),
-					strictWire(
-						Schema.Struct({
-							countries: minWire(
-								Schema.mutable(Schema.Array(lengthWire(Schema.String, 2))),
-								1,
-							),
-							mode: Schema.Literal("COUNTRIES"),
-						}),
-					),
-				]),
-			),
-			optimizeForOrganicViews: optionalWire(Schema.Boolean),
-			optimizeForSubscribers: optionalWire(Schema.Boolean),
-			strategy: optionalWire(YouTubeStrategySchema),
-			userIntentSummary: UserIntentSummarySchema,
-		}),
-	),
-	(data, ctx) => {
-		if (
-			data.phase &&
-			!["pause", "resume", "archive", "unarchive", "update_budget"].includes(
-				data.action,
-			)
-		)
-			ctx.addIssue({
-				code: "custom",
-				message:
-					"Review phase is only supported for pause, resume, archive, unarchive and update_budget",
-				path: ["phase"],
-			});
-		if (
-			[
-				"pause",
-				"resume",
-				"change_strategy",
-				"update_location",
-				"update_end_date",
-				"archive",
-				"unarchive",
-				"update_goals",
-			].includes(data.action) &&
-			!data.clientRequestId
-		) {
-			ctx.addIssue({
-				code: "custom",
-				message: "clientRequestId is required for this action",
-				path: ["clientRequestId"],
-			});
-		}
-		if (data.action === "update_budget" && data.budgetAmount === undefined) {
-			ctx.addIssue({
-				code: "custom",
-				message: "budgetAmount is required when action is update_budget",
-				path: ["budgetAmount"],
-			});
-		}
-		if (data.action === "update_end_date" && data.endDate === undefined) {
-			ctx.addIssue({
-				code: "custom",
-				message: "endDate is required",
-				path: ["endDate"],
-			});
-		}
-		if (data.action === "change_strategy" && data.strategy === undefined) {
-			ctx.addIssue({
-				code: "custom",
-				message: "strategy is required",
-				path: ["strategy"],
-			});
-		}
-		if (
-			data.action === "update_location" &&
-			data.locationTargets === undefined
-		) {
-			ctx.addIssue({
-				code: "custom",
-				message: "locationTargets is required",
-				path: ["locationTargets"],
-			});
-		}
-		if (
-			data.action === "update_goals" &&
-			data.optimizeForOrganicViews === undefined &&
-			data.optimizeForSubscribers === undefined
-		) {
-			ctx.addIssue({
-				code: "custom",
-				message: "At least one optimization goal is required",
-				path: ["action"],
-			});
-		}
-		if (data.action !== "update_budget" && data.action !== "update_end_date") {
-			for (const field of [
-				"budgetAmount",
-				"endDate",
-				"expectedCurrentBudgetAmount",
-				"expectedCurrentEndDate",
-			] as const) {
-				if (data[field] !== undefined) {
-					ctx.addIssue({
-						code: "custom",
-						message: `${field} is only valid when action is update_budget`,
-						path: [field],
-					});
-				}
-			}
-		}
-		if (
-			data.action === "update_end_date" &&
-			data.expectedCurrentBudgetAmount !== undefined
-		) {
-			ctx.addIssue({
-				code: "custom",
-				message:
-					"expectedCurrentBudgetAmount is not valid for an end-date-only edit",
-				path: ["expectedCurrentBudgetAmount"],
-			});
-		}
-		for (const [field, action] of [
-			["strategy", "change_strategy"],
-			["locationTargets", "update_location"],
-			["optimizeForOrganicViews", "update_goals"],
-			["optimizeForSubscribers", "update_goals"],
-		] as const) {
-			if (data[field] !== undefined && data.action !== action) {
-				ctx.addIssue({
-					code: "custom",
-					message: `${field} is only valid when action is ${action}`,
-					path: [field],
-				});
-			}
-		}
-		if (data.action === "update_end_date" && data.budgetAmount !== undefined) {
-			ctx.addIssue({
-				code: "custom",
-				message: "budgetAmount is not valid for an end-date-only edit",
-				path: ["budgetAmount"],
-			});
-		}
-		if (
-			data.action !== "update_budget" &&
-			data.action !== "update_end_date" &&
-			data.action !== "resume"
-		) {
-			for (const field of [
-				"acceptedConsentCopyHash",
-				"acceptedConsentVersion",
-				"acceptedTotalConsentCopyHash",
-				"acceptedTotalConsentVersion",
-				"authorizeAutomaticDailyFunding",
-			] as const) {
-				if (data[field] !== undefined) {
-					ctx.addIssue({
-						code: "custom",
-						message: `${field} is only valid when action is update_budget or resume`,
-						path: [field],
-					});
-				}
-			}
-		}
-	},
 );
 export { DynamoiListMediaAssetsInputSchema } from "./media-moderation.generated";
 export const DynamoiGetCampaignReadinessInputSchema =

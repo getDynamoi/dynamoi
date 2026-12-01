@@ -8,7 +8,8 @@ export const MobileSmartCampaignSourceAudioUploadCompleteResponseSchema =
 	MobileSmartCampaignSourceAudioUploadCompleteResponseSchemaWire;
 export const MobileSmartCampaignSourceAudioUploadStatusResponseSchema =
 	MobileSmartCampaignSourceAudioUploadStatusResponseSchemaWire;
-import { MAX_SOURCE_AUDIO_BYTES } from "../campaign-limits";
+import { CAMPAIGN_LIMITS } from "./campaign-limits.generated";
+const MAX_SOURCE_AUDIO_BYTES = CAMPAIGN_LIMITS.MAX_SOURCE_AUDIO_BYTES;
 const MobileSmartCampaignUuidSchema = WireUuid;
 const MobileSmartCampaignRevisionSchema = WireIsoDateTime();
 const MobileSmartCampaignCreativeItemSchema = Schema.Struct({

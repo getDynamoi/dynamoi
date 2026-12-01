@@ -1,20 +1,18 @@
+import type { McpServer } from "@modelcontextprotocol/server";
 import { Schema } from "effect";
 import {
-	WireUuid,
+	ARTIST_WORKSPACE_CONTRACT,
+	addRecoverySafetyIssues,
+	enumWire,
 	maxWire,
 	minWire,
 	optionalWire,
+	ResultErrorRecoverySchema,
 	strictWire,
 	superRefineWire,
-	enumWire,
-} from "../wire-schema.generated";
-import { ARTIST_WORKSPACE_CONTRACT } from "../context.generated";
-import type { McpServer } from "@modelcontextprotocol/server";
+	WireUuid,
+} from "../../schemas";
 import type { ResultEnvelope } from "../../types";
-import {
-	addRecoverySafetyIssues,
-	ResultErrorRecoverySchema,
-} from "../output-schemas";
 import { artists, cursor, object, type WorkspaceData } from "./data";
 import { WORKSPACE_STYLE } from "./style";
 import { WORKSPACE_SCRIPT } from "./workspace-script.generated";

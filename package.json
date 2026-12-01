@@ -9,6 +9,7 @@
 		"cli"
 	],
 	"type": "module",
+	"sideEffects": false,
 	"license": "MIT",
 	"description": "Promote a song on Spotify or promote a video on YouTube from your AI agent. Free Smart Links.",
 	"keywords": [
@@ -107,13 +108,33 @@
 		"dist/auth/catalog-scopes.d.ts",
 		"dist/auth/catalog-scopes.js",
 		"dist/shared-contracts.d.ts",
-		"dist/shared-contracts.js"
+		"dist/shared-contracts.js",
+		"dist/schemas.d.ts",
+		"dist/schemas.js",
+		"dist/server.d.ts",
+		"dist/server.js",
+		"dist/server/artist-analytics.generated.d.ts",
+		"dist/server/billing-read.generated.d.ts",
+		"dist/server/context.generated.d.ts",
+		"dist/server/management-read.generated.d.ts",
+		"dist/server/meta-groups.generated.d.ts",
+		"dist/server/theme-preview.generated.d.ts"
 	],
 	"exports": {
 		".": {
 			"types": "./dist/index.d.ts",
 			"import": "./dist/index.js",
 			"default": "./dist/index.js"
+		},
+		"./schemas": {
+			"types": "./dist/schemas.d.ts",
+			"import": "./dist/schemas.js",
+			"default": "./dist/schemas.js"
+		},
+		"./server": {
+			"types": "./dist/server.d.ts",
+			"import": "./dist/server.js",
+			"default": "./dist/server.js"
 		},
 		"./auth": {
 			"types": "./dist/auth/protected-resource.d.ts",

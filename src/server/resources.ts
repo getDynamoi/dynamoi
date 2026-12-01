@@ -6,7 +6,7 @@ import { registerPlaybookResources } from "./playbook-resources";
 import {
 	buildYouTubeCampaignStrategiesGuide,
 	YOUTUBE_CAMPAIGN_STRATEGIES_RESOURCE_URI,
-} from "./youtube-strategy-guide";
+} from "../schemas";
 
 export function registerDynamoiResources(
 	server: McpServer,

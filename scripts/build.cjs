@@ -67,13 +67,49 @@ async function build() {
 	const stamp = sourceFingerprint(worktreeRoot);
 	const stagingRoot = mkdtempSync(path.join(packageRoot, ".mcp-build-"));
 	const nextOutputRoot = path.join(stagingRoot, "next");
+	const publicRootRealpaths = new Set(
+		publicRoots.map((file) => realpathSync(file)),
+	);
+	function siblingPublicRootsPlugin(entry) {
+		const entryReal = realpathSync(entry);
+		const entryOutRel = path
+			.relative(sourceRoot, entryReal)
+			.replace(/\.ts$/, ".js")
+			.split(path.sep)
+			.join("/");
+		const entryOutDir = path.posix.dirname(entryOutRel);
+		return {
+			name: "sibling-public-roots",
+			setup(build) {
+				build.onResolve({ filter: /^\./ }, (args) => {
+					if (!args.importer || args.importer === "runtime") return;
+					const resolved = realpathSync(
+						Bun.resolveSync(args.path, path.dirname(args.importer)),
+					);
+					if (resolved === entryReal || !publicRootRealpaths.has(resolved)) {
+						return;
+					}
+					const targetOutRel = path
+						.relative(sourceRoot, resolved)
+						.replace(/\.ts$/, ".js")
+						.split(path.sep)
+						.join("/");
+					const relativeTarget = path.posix.relative(entryOutDir, targetOutRel);
+					return {
+						external: true,
+						path: relativeTarget.startsWith(".")
+							? relativeTarget
+							: `./${relativeTarget}`,
+					};
+				});
+			},
+		};
+	}
 	try {
-		const options = {
+		const baseOptions = {
 			define: {
 				__DYNAMOI_MCP_VERSION__: JSON.stringify(metadata.version),
 			},
-			entrypoints: publicRoots.filter((file) => file !== catalogScopesEntry),
-			plugins: [policy().plugin],
 			format: "esm",
 			minify: false,
 			outdir: nextOutputRoot,
@@ -82,21 +118,33 @@ async function build() {
 			splitting: false,
 			target: "node",
 		};
-		const result = await Bun.build(options);
-
-		if (!result.success) {
-			for (const log of result.logs) {
-				console.error(log);
+		const builtOutputs = [];
+		const regularEntries = publicRoots.filter(
+			(file) => file !== catalogScopesEntry,
+		);
+		for (const entry of regularEntries) {
+			const result = await Bun.build({
+				...baseOptions,
+				entrypoints: [entry],
+				plugins: [policy().plugin, siblingPublicRootsPlugin(entry)],
+			});
+			if (!result.success) {
+				for (const log of result.logs) {
+					console.error(log);
+				}
+				return false;
 			}
-			return false;
+			builtOutputs.push(...result.outputs);
 		}
 
 		// Derive scope ceilings from the staged public catalog so watch rebuilds
 		// also use fresh tool definitions and the SDK input policy runs first.
 		const catalog = await Bun.build({
-			...options,
+			...baseOptions,
 			entrypoints: [catalogScopesEntry],
+			plugins: [policy().plugin],
 			define: {
+				...baseOptions.define,
 				__DYNAMOI_MCP_CATALOG_SCOPES__: JSON.stringify(
 					await readCatalogScopes(nextOutputRoot),
 				),
@@ -140,7 +188,7 @@ async function build() {
 		}
 		replaceOutput(stagingRoot, nextOutputRoot);
 		console.log(
-			`Built ${result.outputs.length + catalog.outputs.length} JavaScript artifacts and declarations.`,
+			`Built ${builtOutputs.length + catalog.outputs.length} JavaScript artifacts and declarations.`,
 		);
 		return true;
 	} finally {

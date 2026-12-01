@@ -1,29 +1,4 @@
 import {
-	extendWire,
-	optionalWire,
-	passthroughWire,
-	safeParseWire,
-	type WireSchema,
-	unwrapWire,
-	enumWire,
-	nullableWire,
-	wireJsonSchema,
-	mcpWireSchema,
-} from "./wire-schema.generated";
-import { Schema } from "effect";
-
-import {
-	MEDIA_MODERATION_READ_CONTRACT,
-	MediaModerationResponseSchema,
-} from "./media-moderation.generated";
-import { META_CAMPAIGN_GROUPS_CONTRACT } from "./meta-groups.generated";
-import { CAMPAIGN_MANAGEMENT_READ_CONTRACT } from "./management-read.generated";
-import { SHOP_REBUY_TOOL_DEFINITIONS } from "./shop-rebuy";
-import { SHOP_VIDEO_TOOL_DEFINITIONS } from "./shop-order-video";
-import { SHOP_HISTORY_TOOL_DEFINITION } from "./shop-purchase-history";
-import { SHOP_STATUS_TOOL_DEFINITIONS } from "./shop-order-status";
-import { DRAFT_MEDIA_READ_TOOL_DEFINITION } from "./draft-media-read";
-import {
 	type CacheHint,
 	type CallToolResult,
 	McpServer,
@@ -31,16 +6,74 @@ import {
 	type ServerOptions,
 	type Tool,
 } from "@modelcontextprotocol/server";
-import {
-	requestUrlElicitation,
-	resumeUrlElicitation,
-	type UrlElicitationOptions,
-} from "./url-elicitation";
+import { Schema } from "effect";
 import {
 	DYNAMOI_BETTER_AUTH_MCP_SCOPES,
 	DYNAMOI_MCP_TOOL_SCOPES,
 	getDynamoiToolScopes,
 } from "../auth/protected-resource";
+import {
+	ACCOUNT_SETTINGS_TOOL_DEFINITIONS,
+	ARTIST_ANALYTICS_CONTRACT,
+	ARTIST_INTAKE_TOOL_DEFINITION,
+	BILLING_READ_MCP,
+	CAMPAIGN_MANAGEMENT_READ_CONTRACT,
+	type ContactSupportData,
+	createOutputEnvelopeSchema,
+	DELETE_ACCOUNT_TOOL_DEFINITIONS,
+	DISTRIBUTION_TOOL_DEFINITIONS,
+	DRAFT_MEDIA_READ_TOOL_DEFINITION,
+	DYNAMOI_ABOUT_DIRECTORY_MARKDOWN,
+	DYNAMOI_ABOUT_MARKDOWN,
+	DYNAMOI_ABOUT_RESOURCE,
+	DYNAMOI_ABOUT_TOOL_DEFINITION,
+	DescriptiveEntitySchema,
+	DynamoiAccountOverviewDescriptiveDataSchema,
+	DynamoiArtistListDescriptiveDataSchema,
+	type DynamoiShopCheckoutData,
+	type DynamoiShopOrdersData,
+	type DynamoiShopQuoteData,
+	enumWire,
+	extendWire,
+	FULL_SMART_LINK_STUDIO_TOOL_DEFINITIONS,
+	type GetResumeFundingData,
+	type GetYouTubeChannelDataData,
+	getDynamoiAbout,
+	MEDIA_MODERATION_READ_CONTRACT,
+	META_CAMPAIGN_GROUPS_CONTRACT,
+	MediaModerationResponseSchema,
+	mcpWireSchema,
+	nullableWire,
+	type OpenAiFetchData,
+	type OpenAiSearchData,
+	optionalWire,
+	PHASE_1_TOOL_DEFINITIONS,
+	PHASE_2_TOOL_DEFINITIONS,
+	PHASE_3_TOOL_DEFINITIONS,
+	PHASE_4_TOOL_DEFINITIONS,
+	PHASE_ONBOARDING_TOOL_DEFINITIONS,
+	PUBLIC_TRY_TOOL_DEFINITIONS,
+	passthroughWire,
+	ResultErrorRecoverySchema,
+	registerSmartLinkThemePreviewResource,
+	SHOP_HISTORY_TOOL_DEFINITION,
+	SHOP_REBUY_TOOL_DEFINITIONS,
+	SHOP_STATUS_TOOL_DEFINITIONS,
+	SHOP_TOOL_DEFINITIONS,
+	SHOP_VIDEO_TOOL_DEFINITIONS,
+	SMART_CAMPAIGN_CREATIVE_TOOL_DEFINITION,
+	SMART_LINK_THEME_PREVIEW_CONTRACT,
+	SMART_LINK_THEME_PREVIEW_RESOURCE_URI,
+	SMART_LINK_THEME_PREVIEW_TOOL_DEFINITION,
+	SMART_LINK_UPDATE_OPERATION_TOOL_DEFINITIONS,
+	SUPPORT_TOOL_DEFINITIONS,
+	safeParseWire,
+	type SendFeedbackData,
+	unwrapWire,
+	type WireSchema,
+	wireJsonSchema,
+	YouTubeChannelDataSchema,
+} from "../schemas";
 import type {
 	ApplyForDistributionData,
 	CreateSmartLinkFromSpotifyData,
@@ -85,78 +118,25 @@ import type {
 } from "../types";
 import { DYNAMOI_MCP_VERSION } from "../version";
 import {
-	DYNAMOI_ABOUT_DIRECTORY_MARKDOWN,
-	DYNAMOI_ABOUT_MARKDOWN,
-	DYNAMOI_ABOUT_RESOURCE,
-	DYNAMOI_ABOUT_TOOL_DEFINITION,
-	getDynamoiAbout,
-} from "./about";
-import {
-	DescriptiveEntitySchema,
-	DynamoiAccountOverviewDescriptiveDataSchema,
-	DynamoiArtistListDescriptiveDataSchema,
-} from "./account-schema.generated";
-import {
-	ACCOUNT_SETTINGS_TOOL_DEFINITIONS,
-	DELETE_ACCOUNT_TOOL_DEFINITIONS,
-} from "./account-settings-tools";
-import {
 	DYNAMOI_SKILLS_CAPABILITY,
 	registerDynamoiEmbeddedSkills,
 } from "./embedded-skills";
-import { ARTIST_INTAKE_TOOL_DEFINITION } from "./artist-intake-tools";
-import { DISTRIBUTION_TOOL_DEFINITIONS } from "./distribution-tools";
 import {
 	DYNAMOI_CHATGPT_APP_INSTRUCTIONS,
 	DYNAMOI_MCP_INSTRUCTIONS,
 } from "./instructions";
-import type { OpenAiFetchData, OpenAiSearchData } from "./openai-tools";
-import {
-	type ContactSupportData,
-	type GetResumeFundingData,
-	ResultErrorRecoverySchema,
-	type SendFeedbackData,
-	createOutputEnvelopeSchema,
-} from "./output-schemas";
 import { registerDynamoiPrompts } from "./prompts";
-import { PUBLIC_TRY_TOOL_DEFINITIONS } from "./public-tools";
 import { registerDynamoiResources } from "./resources";
 import {
-	type DynamoiShopCheckoutData,
-	type DynamoiShopOrdersData,
-	type DynamoiShopQuoteData,
-	SHOP_TOOL_DEFINITIONS,
-} from "./shop-tools";
-import { SMART_CAMPAIGN_CREATIVE_TOOL_DEFINITION } from "./smart-campaign-creative";
-import {
-	registerSmartLinkThemePreviewResource,
-	SMART_LINK_THEME_PREVIEW_RESOURCE_URI,
-	SMART_LINK_THEME_PREVIEW_TOOL_DEFINITION,
-} from "./smart-link-theme-preview";
-import { ARTIST_ANALYTICS_CONTRACT } from "./artist-analytics.generated";
-import { BILLING_READ_MCP } from "./billing-read.generated";
-import { SMART_LINK_THEME_PREVIEW_CONTRACT } from "./theme-preview.generated";
-import {
-	FULL_SMART_LINK_STUDIO_TOOL_DEFINITIONS,
-	PHASE_4_TOOL_DEFINITIONS,
-	SMART_LINK_UPDATE_OPERATION_TOOL_DEFINITIONS,
-} from "./smart-link-tools";
-import { SUPPORT_TOOL_DEFINITIONS } from "./support-tools";
-import {
-	PHASE_1_TOOL_DEFINITIONS,
-	PHASE_2_TOOL_DEFINITIONS,
-	PHASE_ONBOARDING_TOOL_DEFINITIONS,
-} from "./tools";
-import { PHASE_3_TOOL_DEFINITIONS } from "./workflow-tools";
+	requestUrlElicitation,
+	resumeUrlElicitation,
+	type UrlElicitationOptions,
+} from "./url-elicitation";
 import {
 	registerWorkspaceResource,
 	WORKSPACE_METADATA,
 	WORKSPACE_TOOL_DEFINITION,
 } from "./workspace/tool";
-import {
-	type GetYouTubeChannelDataData,
-	YouTubeChannelDataSchema,
-} from "./youtube-channel-data-schema";
 type DynamoiToolSecurityScheme =
 	| {
 			scopes: string[];

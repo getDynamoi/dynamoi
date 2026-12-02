@@ -120,7 +120,8 @@
 		"dist/server/meta-groups.generated.d.ts",
 		"dist/server/shop-limits.generated.d.ts",
 		"dist/server/theme-preview.generated.d.ts",
-		"dist/server/update-input-wire.generated.d.ts"
+		"dist/server/update-input-wire.generated.d.ts",
+		"dist/server/wire-validation.generated.d.ts"
 	],
 	"exports": {
 		".": {

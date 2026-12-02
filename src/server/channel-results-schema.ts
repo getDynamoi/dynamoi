@@ -1,120 +1,131 @@
-import * as z from "zod/v4";
+import { Schema } from "effect";
+import {
+	enumWire,
+	nullableWire,
+	optionalWire,
+	strictWire,
+} from "./wire-schema.generated";
 
-const ProvenanceSchema = z
-	.object({
-		asOfDate: z.string().nullable(),
-		attribution: z.literal(
+const ProvenanceSchema = strictWire(
+	Schema.Struct({
+		asOfDate: nullableWire(Schema.String),
+		attribution: Schema.Literal(
 			"Observed on the channel; not attributed to the campaign.",
 		),
-		source: z.literal("YouTube Analytics BigQuery warehouse"),
-	})
-	.strict();
+		source: Schema.Literal("YouTube Analytics BigQuery warehouse"),
+	}),
+);
 
-export const ChannelResultsSchema = z.discriminatedUnion("status", [
-	z
-		.object({
-			provenance: ProvenanceSchema,
-			reason: z.string(),
-			status: z.literal("unavailable"),
-		})
-		.strict(),
-	z
-		.object({
-			coverage: z
-				.object({
-					latestCompleteDay: z.string(),
-					observedThroughDay: z.string().nullable(),
-					provenance: ProvenanceSchema,
-					videoMetricsThroughDay: z.string().nullable(),
-				})
-				.strict(),
-			dateRange: z.object({ end: z.string(), start: z.string() }).strict(),
-			provenance: ProvenanceSchema,
-			reason: z.string(),
-			status: z.literal("pending"),
-		})
-		.strict(),
-	z
-		.object({
-			channelMetrics: z
-				.object({
-					estimatedMinutesWatched: z.number(),
-					estimatedRevenueUsd: z.number().optional(),
-					monetizationCompleteness: z.enum(["available", "delayed", "missing"]),
-					provenance: ProvenanceSchema,
-					revenueThroughDay: z.string().nullable(),
-					subscribersGained: z.number().nullable(),
-					subscribersLost: z.number().nullable(),
-					views: z.number(),
-				})
-				.strict(),
-			coverage: z
-				.object({
-					latestCompleteDay: z.string(),
-					missingDays: z.array(z.string()),
-					observedThroughDay: z.string(),
-					placeholderDays: z.array(z.string()),
-					provenance: ProvenanceSchema,
-					trafficSourceDaysWithData: z.number(),
-					trafficSourcePlaceholderRows: z.number(),
-					videoMetricsThroughDay: z.string().nullable(),
-				})
-				.strict(),
-			dateRange: z.object({ end: z.string(), start: z.string() }).strict(),
-			playlistFunnel: z
-				.object({
-					averageTimeInPlaylistSeconds: z.number(),
-					playlistAddsPer1kViews: z.number().nullable(),
-					playlistMetricsAvailable: z
-						.boolean()
-						.optional()
-						.describe(
-							"When playlistMetricsAvailable is false, the playlist numbers are unavailable, not zero.",
+export const ChannelResultsSchema = Schema.Union(
+	[
+		strictWire(
+			Schema.Struct({
+				provenance: ProvenanceSchema,
+				reason: Schema.String,
+				status: Schema.Literal("unavailable"),
+			}),
+		),
+		strictWire(
+			Schema.Struct({
+				coverage: strictWire(
+					Schema.Struct({
+						latestCompleteDay: Schema.String,
+						observedThroughDay: nullableWire(Schema.String),
+						provenance: ProvenanceSchema,
+						videoMetricsThroughDay: nullableWire(Schema.String),
+					}),
+				),
+				dateRange: strictWire(
+					Schema.Struct({ end: Schema.String, start: Schema.String }),
+				),
+				provenance: ProvenanceSchema,
+				reason: Schema.String,
+				status: Schema.Literal("pending"),
+			}),
+		),
+		strictWire(
+			Schema.Struct({
+				channelMetrics: strictWire(
+					Schema.Struct({
+						estimatedMinutesWatched: Schema.Finite,
+						estimatedRevenueUsd: optionalWire(Schema.Finite),
+						monetizationCompleteness: enumWire([
+							"available",
+							"delayed",
+							"missing",
+						]),
+						provenance: ProvenanceSchema,
+						revenueThroughDay: nullableWire(Schema.String),
+						subscribersGained: nullableWire(Schema.Finite),
+						subscribersLost: nullableWire(Schema.Finite),
+						views: Schema.Finite,
+					}),
+				),
+				coverage: strictWire(
+					Schema.Struct({
+						latestCompleteDay: Schema.String,
+						missingDays: Schema.mutable(Schema.Array(Schema.String)),
+						observedThroughDay: Schema.String,
+						placeholderDays: Schema.mutable(Schema.Array(Schema.String)),
+						provenance: ProvenanceSchema,
+						trafficSourceDaysWithData: Schema.Finite,
+						trafficSourcePlaceholderRows: Schema.Finite,
+						videoMetricsThroughDay: nullableWire(Schema.String),
+					}),
+				),
+				dateRange: strictWire(
+					Schema.Struct({ end: Schema.String, start: Schema.String }),
+				),
+				playlistFunnel: strictWire(
+					Schema.Struct({
+						averageTimeInPlaylistSeconds: Schema.Finite,
+						playlistAddsPer1kViews: nullableWire(Schema.Finite),
+						playlistMetricsAvailable: optionalWire(Schema.Boolean).annotate({
+							description:
+								"When playlistMetricsAvailable is false, the playlist numbers are unavailable, not zero.",
+						}),
+						playlistStarts: Schema.Finite,
+						provenance: ProvenanceSchema,
+						viewsPerPlaylistStart: Schema.Finite,
+					}),
+				),
+				status: Schema.Literal("available"),
+				trafficSources: strictWire(
+					Schema.Struct({
+						// Other-source views include ad sessions credited to PLAYLIST or SUBSCRIBER;
+						// they are not organic. Null means no traffic-source day in the window.
+						advertisingSourceViews: nullableWire(Schema.Finite),
+						otherSourceViews: nullableWire(Schema.Finite),
+						provenance: ProvenanceSchema,
+						rows: Schema.mutable(
+							Schema.Array(
+								strictWire(
+									Schema.Struct({
+										estimatedMinutesWatched: Schema.Finite,
+										trafficSourceType: Schema.String,
+										views: Schema.Finite,
+									}),
+								),
+							),
 						),
-					playlistStarts: z.number(),
-					provenance: ProvenanceSchema,
-					viewsPerPlaylistStart: z.number(),
-				})
-				.strict(),
-			status: z.literal("available"),
-			trafficSources: z
-				.object({
-					// Views YouTube tags with the ADVERTISING source vs every other
-					// source, summed from the traffic-source rows below. "Other" is
-					// not organic: ad clicks that land in a playlist are mostly
-					// credited to PLAYLIST or SUBSCRIBER, so other-source views
-					// include ad sessions. Null when no day in the window has
-					// traffic-source data; partial coverage is
-					// coverage.trafficSourceDaysWithData days.
-					advertisingSourceViews: z.number().nullable(),
-					otherSourceViews: z.number().nullable(),
-					provenance: ProvenanceSchema,
-					rows: z.array(
-						z
-							.object({
-								estimatedMinutesWatched: z.number(),
-								trafficSourceType: z.string(),
-								views: z.number(),
-							})
-							.strict(),
-					),
-					scope: z.literal("channel-date-aggregate"),
-				})
-				.strict(),
-			// Playlist waterfall signal: channel views divided by ad clicks, over
-			// only the days that have both loaded channel views and ad clicks.
-			// Null value when no day qualifies or ad clicks could not be read.
-			viewsPerAdClick: z
-				.object({
-					adClicks: z.number().nullable(),
-					days: z.number(),
-					signal: z.literal("playlist-waterfall"),
-					value: z.number().nullable(),
-					views: z.number().nullable(),
-				})
-				.strict(),
-		})
-		.strict(),
-]);
+						scope: Schema.Literal("channel-date-aggregate"),
+					}),
+				),
+				// The playlist waterfall uses only days with loaded channel views and ad clicks.
+				// Null means no qualifying day or unavailable ad clicks.
+				viewsPerAdClick: strictWire(
+					Schema.Struct({
+						adClicks: nullableWire(Schema.Finite),
+						days: Schema.Finite,
+						signal: Schema.Literal("playlist-waterfall"),
+						value: nullableWire(Schema.Finite),
+						views: nullableWire(Schema.Finite),
+					}),
+				),
+			}),
+		),
+	],
+	{ mode: "oneOf" },
+).annotate({ "x-dynamoi-oneOf": true });
 
-export type ChannelResults = z.infer<typeof ChannelResultsSchema>;
+export type ChannelResults = typeof ChannelResultsSchema.Type;

@@ -110,6 +110,7 @@ function policy(browser = false, typeInputs = false) {
 		browser
 			? [
 					"@modelcontextprotocol/ext-apps",
+					"effect",
 					...(typeInputs ? [...runtime, "@types/node"] : []),
 				]
 			: [...runtime, "@types/node"],

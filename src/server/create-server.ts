@@ -1237,20 +1237,46 @@ function isObjectShapedJsonSchema(schema: JsonSchemaObject): boolean {
 		);
 	});
 }
+const advertisedInputSchemaCache = new WeakMap<WireSchema, JsonSchemaObject>();
+const advertisedOutputSchemaCache = new WeakMap<WireSchema, JsonSchemaObject>();
+const wireSchemaCache = new WeakMap<
+	WireSchema,
+	ReturnType<typeof mcpWireSchema>
+>();
+const advertisedToolsCache = new Map<string, readonly AdvertisedTool[]>();
+const MAX_ADVERTISED_TOOLS_CACHE_ENTRIES = 16;
+
+function cachedMcpWireSchema(
+	schema: WireSchema,
+): ReturnType<typeof mcpWireSchema> {
+	const cached = wireSchemaCache.get(schema);
+	if (cached) return cached;
+	const compiled = mcpWireSchema(schema);
+	wireSchemaCache.set(schema, compiled);
+	return compiled;
+}
+
 /** The JSON Schema the SDK would advertise, without the `$schema` dialect key. */
 function toAdvertisedJsonSchema(
 	schema: WireSchema,
 	io: "input" | "output",
 ): JsonSchemaObject {
+	const cache =
+		io === "input" ? advertisedInputSchemaCache : advertisedOutputSchemaCache;
+	const cached = cache.get(schema);
+	if (cached) return cached;
 	// Some MCP clients reject schemas that carry `$schema`; it is informational.
 	const { $schema: _dialect, ...jsonSchema } = wireJsonSchema(schema, {
 		io,
 		target: "draft-2020-12",
 	}) as JsonSchemaObject;
-	return jsonSchema["type"] === undefined &&
+	const result =
+		jsonSchema["type"] === undefined &&
 		(io === "input" || isObjectShapedJsonSchema(jsonSchema))
-		? { type: "object", ...jsonSchema }
-		: jsonSchema;
+			? { type: "object", ...jsonSchema }
+			: jsonSchema;
+	cache.set(schema, result);
+	return result;
 }
 type AdvertisedTool = Tool & {
 	securitySchemes: DynamoiToolMetadata["securitySchemes"];
@@ -1310,12 +1336,16 @@ export function createDynamoiMcpServer(options: {
 				: {}),
 		},
 	);
+	const oauthScopes = options.oauthScopes ?? DYNAMOI_BETTER_AUTH_MCP_SCOPES;
 	const advertisedDefinitions = getDynamoiToolDefinitions({ toolProfile });
-	const advertisedNames = new Set(
-		advertisedDefinitions.map((definition) => definition.name),
-	);
 	const definitionsToRegister = [...advertisedDefinitions];
-	const advertisedTools: AdvertisedTool[] = [];
+	const toolRegistrations: Array<{
+		annotations: DynamoiToolAnnotations;
+		def: (typeof definitionsToRegister)[number];
+		meta: DynamoiToolMetadata;
+		outputSchema: WireSchema;
+		title: string;
+	}> = [];
 	for (const def of definitionsToRegister) {
 		const title = def.title;
 		const dispatcher = DYNAMOI_TOOL_DISPATCHERS[def.name];
@@ -1325,11 +1355,7 @@ export function createDynamoiMcpServer(options: {
 				: undefined;
 		const meta: DynamoiToolMetadata = {
 			securitySchemes: buildDynamoiToolSecuritySchemes(
-				getDynamoiToolOAuthScopes(
-					def.name,
-					options.oauthScopes ?? DYNAMOI_BETTER_AUTH_MCP_SCOPES,
-					toolProfile,
-				),
+				getDynamoiToolOAuthScopes(def.name, oauthScopes, toolProfile),
 			),
 		};
 		if (def.name === "dynamoi_preview_smart_link_themes") {
@@ -1352,32 +1378,15 @@ export function createDynamoiMcpServer(options: {
 			toolName: def.name,
 			toolProfile,
 		});
-		if (advertisedNames.has(def.name)) {
-			advertisedTools.push({
-				_meta: meta,
-				annotations,
-				description: def.description,
-				inputSchema: toAdvertisedJsonSchema(
-					def.schema,
-					"input",
-				) as Tool["inputSchema"],
-				name: def.name,
-				outputSchema: toAdvertisedJsonSchema(
-					outputSchema,
-					"output",
-				) as Tool["outputSchema"],
-				securitySchemes: meta.securitySchemes,
-				title,
-			});
-		}
+		toolRegistrations.push({ annotations, def, meta, outputSchema, title });
 		server.registerTool(
 			def.name,
 			{
 				_meta: meta,
 				annotations,
 				description: def.description,
-				inputSchema: mcpWireSchema(def.schema),
-				outputSchema: mcpWireSchema(outputSchema),
+				inputSchema: cachedMcpWireSchema(def.schema),
+				outputSchema: cachedMcpWireSchema(outputSchema),
 				title,
 			},
 			async (input: unknown, ctx: ServerContext) => {
@@ -1451,9 +1460,34 @@ export function createDynamoiMcpServer(options: {
 	// the SDK's generated list omits, so this server advertises the final tool
 	// shape itself. Both eras and both response modes serve the same list.
 	server.server.removeRequestHandler("tools/list");
-	server.server.setRequestHandler("tools/list", () => ({
-		tools: advertisedTools,
-	}));
+	server.server.setRequestHandler("tools/list", () => {
+		const cacheKey = `${toolProfile}:${oauthScopes.join(",")}`;
+		const cached = advertisedToolsCache.get(cacheKey);
+		if (cached) return { tools: [...cached] };
+		const built: AdvertisedTool[] = toolRegistrations.map(
+			({ annotations, def, meta, outputSchema, title }) => ({
+				_meta: meta,
+				annotations,
+				description: def.description,
+				inputSchema: toAdvertisedJsonSchema(
+					def.schema,
+					"input",
+				) as Tool["inputSchema"],
+				name: def.name,
+				outputSchema: toAdvertisedJsonSchema(
+					outputSchema,
+					"output",
+				) as Tool["outputSchema"],
+				securitySchemes: meta.securitySchemes,
+				title,
+			}),
+		);
+		if (advertisedToolsCache.size >= MAX_ADVERTISED_TOOLS_CACHE_ENTRIES) {
+			advertisedToolsCache.clear();
+		}
+		advertisedToolsCache.set(cacheKey, built);
+		return { tools: built };
+	});
 	server.registerResource(
 		DYNAMOI_ABOUT_RESOURCE.name,
 		DYNAMOI_ABOUT_RESOURCE.uri,

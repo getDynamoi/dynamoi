@@ -1,5 +1,11 @@
 import type { McpServer } from "@modelcontextprotocol/server";
-import * as z from "zod/v4";
+import { Schema } from "effect";
+import {
+	enumWire,
+	optionalWire,
+	trimWire,
+	WireUuid,
+} from "./wire-schema.generated";
 
 function asTextPrompt(text: string) {
 	return {
@@ -16,10 +22,14 @@ export function registerDynamoiPrompts(server: McpServer) {
 	server.registerPrompt(
 		"dynamoi_find_smart_link_url",
 		{
-			argsSchema: z.object({
-				artistId: z.string().uuid().optional(),
-				query: z.string().trim().optional(),
-			}),
+			argsSchema: Schema.toStandardJSONSchemaV1(
+				Schema.toStandardSchemaV1(
+					Schema.Struct({
+						artistId: optionalWire(WireUuid),
+						query: optionalWire(trimWire(Schema.String)),
+					}),
+				),
+			),
 			description:
 				"Find a user's free Smart Link URL and answer with public URLs, titles, and statuses.",
 			title: "Find Smart Link URL",
@@ -44,7 +54,9 @@ export function registerDynamoiPrompts(server: McpServer) {
 	server.registerPrompt(
 		"dynamoi_explain_free_smart_links",
 		{
-			argsSchema: z.object({}),
+			argsSchema: Schema.toStandardJSONSchemaV1(
+				Schema.toStandardSchemaV1(Schema.Struct({})),
+			),
 			description:
 				"Explain Dynamoi free Smart Links and how they differ from paid managed advertising.",
 			title: "Explain Free Smart Links",
@@ -63,10 +75,14 @@ export function registerDynamoiPrompts(server: McpServer) {
 	server.registerPrompt(
 		"dynamoi_create_free_smart_link",
 		{
-			argsSchema: z.object({
-				artistId: z.string().uuid().optional(),
-				spotifyUrl: z.string().trim().optional(),
-			}),
+			argsSchema: Schema.toStandardJSONSchemaV1(
+				Schema.toStandardSchemaV1(
+					Schema.Struct({
+						artistId: optionalWire(WireUuid),
+						spotifyUrl: optionalWire(trimWire(Schema.String)),
+					}),
+				),
+			),
 			description:
 				"Create free Smart Links from a Spotify artist, album, or track URL.",
 			title: "Create Free Smart Link",
@@ -91,9 +107,13 @@ export function registerDynamoiPrompts(server: McpServer) {
 	server.registerPrompt(
 		"dynamoi_audit_campaigns",
 		{
-			argsSchema: z.object({
-				artistId: z.string().uuid().optional(),
-			}),
+			argsSchema: Schema.toStandardJSONSchemaV1(
+				Schema.toStandardSchemaV1(
+					Schema.Struct({
+						artistId: optionalWire(WireUuid),
+					}),
+				),
+			),
 			description:
 				"Audit an artist's campaigns and summarize what is working and what to fix next.",
 			title: "Audit Campaigns",
@@ -117,11 +137,17 @@ export function registerDynamoiPrompts(server: McpServer) {
 	server.registerPrompt(
 		"dynamoi_release_launch_plan",
 		{
-			argsSchema: z.object({
-				artistId: z.string().uuid().optional(),
-				contentTitle: z.string().trim().optional(),
-				contentType: z.enum(["TRACK", "ALBUM", "PLAYLIST", "VIDEO"]).optional(),
-			}),
+			argsSchema: Schema.toStandardJSONSchemaV1(
+				Schema.toStandardSchemaV1(
+					Schema.Struct({
+						artistId: optionalWire(WireUuid),
+						contentTitle: optionalWire(trimWire(Schema.String)),
+						contentType: optionalWire(
+							enumWire(["TRACK", "ALBUM", "PLAYLIST", "VIDEO"]),
+						),
+					}),
+				),
+			),
 			description:
 				"Create a pragmatic release launch plan and propose a Dynamoi campaign setup.",
 			title: "Release Launch Plan",
@@ -153,9 +179,13 @@ export function registerDynamoiPrompts(server: McpServer) {
 	server.registerPrompt(
 		"dynamoi_why_campaign_blocked",
 		{
-			argsSchema: z.object({
-				campaignId: z.string().uuid(),
-			}),
+			argsSchema: Schema.toStandardJSONSchemaV1(
+				Schema.toStandardSchemaV1(
+					Schema.Struct({
+						campaignId: WireUuid,
+					}),
+				),
+			),
 			description:
 				"Diagnose why a campaign is blocked/stuck and recommend the next fix.",
 			title: "Why Is My Campaign Blocked?",

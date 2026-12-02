@@ -3,14 +3,13 @@ import {
 	prepareDefinition,
 	DynamoiPrepareDistributionReleaseInputSchema as PrepareInputSchema,
 } from "./distribution-wire";
-import * as z from "zod/v4";
+import { Schema } from "effect";
+import { strictWire, WireUuid } from "./wire-schema.generated";
 import { DISTRIBUTION_APPLICATION_CONTRACT } from "./distribution-application.generated";
 import { AnyOutputEnvelopeSchema } from "./output-schemas";
-export const DynamoiGetDistributionApplicationInputSchema = z
-	.object({
-		artistId: z.string().uuid(),
-	})
-	.strict();
+export const DynamoiGetDistributionApplicationInputSchema = strictWire(
+	Schema.Struct({ artistId: WireUuid }),
+);
 
 export const DynamoiGetDistributionStatusInputSchema = readDefinition.schema;
 

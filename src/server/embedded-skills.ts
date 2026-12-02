@@ -4,7 +4,7 @@ import {
 	ProtocolError,
 	ProtocolErrorCode,
 } from "@modelcontextprotocol/server";
-import * as z from "zod/v4";
+import { Schema } from "effect";
 import {
 	DYNAMOI_EMBEDDED_SKILLS,
 	type EmbeddedSkill,
@@ -25,8 +25,12 @@ export const DYNAMOI_PUBLIC_SKILL_URIS: ReadonlySet<string> = new Set(
 	DYNAMOI_EMBEDDED_SKILLS.map(skillUri),
 );
 
-const SkillsListParams = z.object({ cursor: z.string().optional() }).optional();
-const SkillsGetParams = z.object({ uri: z.string() });
+const SkillsListParams = Schema.toStandardSchemaV1(
+	Schema.optional(Schema.Struct({ cursor: Schema.optional(Schema.String) })),
+);
+const SkillsGetParams = Schema.toStandardSchemaV1(
+	Schema.Struct({ uri: Schema.String }),
+);
 
 function invalidParams(message: string): ProtocolError {
 	return new ProtocolError(ProtocolErrorCode.InvalidParams, message);

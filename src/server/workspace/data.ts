@@ -1,4 +1,5 @@
 import { ChannelResultsSchema } from "../channel-results-schema";
+import { safeParseWire } from "../wire-schema.generated";
 /** Allowlisted presentation data. Never forward arbitrary domain records to the model. */
 export type WorkspaceArtist = {
 	id: string;
@@ -170,7 +171,10 @@ function projectChannel(
 	kind: WorkspaceRecord["kind"],
 	warnings: string[],
 ): Pick<WorkspaceRecord, "channel" | "channelAvailability"> {
-	const parsedChannel = ChannelResultsSchema.safeParse(row["channelResults"]);
+	const parsedChannel = safeParseWire(
+		ChannelResultsSchema,
+		row["channelResults"],
+	);
 	let channel: WorkspaceRecord["channel"];
 	let channelAvailability: WorkspaceRecord["channelAvailability"];
 	if (

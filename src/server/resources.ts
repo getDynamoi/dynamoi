@@ -1,5 +1,5 @@
 import { type McpServer, ResourceTemplate } from "@modelcontextprotocol/server";
-import * as z from "zod/v4";
+import { safeParseWire, WireUuid } from "./wire-schema.generated";
 import { USD_BUDGET_MINIMUMS } from "../campaign-limits";
 import type { Phase3Adapter } from "./create-server";
 import { registerPlaybookResources } from "./playbook-resources";
@@ -387,7 +387,7 @@ export function registerDynamoiResources(
 		{ mimeType: "application/json", title: "Artist" },
 		async (uri, variables) => {
 			const artistId = variables["artistId"];
-			const parsed = z.string().uuid().safeParse(artistId);
+			const parsed = safeParseWire(WireUuid, artistId);
 			if (!parsed.success) {
 				return {
 					contents: [
@@ -425,7 +425,7 @@ export function registerDynamoiResources(
 		{ mimeType: "application/json", title: "Campaign" },
 		async (uri, variables) => {
 			const campaignId = variables["campaignId"];
-			const parsed = z.string().uuid().safeParse(campaignId);
+			const parsed = safeParseWire(WireUuid, campaignId);
 			if (!parsed.success) {
 				return {
 					contents: [
@@ -463,7 +463,7 @@ export function registerDynamoiResources(
 		{ mimeType: "application/json", title: "Smart Link" },
 		async (uri, variables) => {
 			const ownedSmartLinkId = variables["playLinkId"];
-			const parsed = z.string().uuid().safeParse(ownedSmartLinkId);
+			const parsed = safeParseWire(WireUuid, ownedSmartLinkId);
 			if (!parsed.success) {
 				return {
 					contents: [
@@ -501,7 +501,7 @@ export function registerDynamoiResources(
 		{ mimeType: "application/json", title: "Smart Link Artist Settings" },
 		async (uri, variables) => {
 			const artistId = variables["artistId"];
-			const parsed = z.string().uuid().safeParse(artistId);
+			const parsed = safeParseWire(WireUuid, artistId);
 			if (!parsed.success) {
 				return {
 					contents: [

@@ -7,6 +7,12 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-02
+
+### Changed
+
+- Align the standalone server's Effect dependency with the workspace's Effect 4.2.0 runtime.
+
 ## [1.3.0] - 2026-11-26
 
 ### Added

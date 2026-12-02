@@ -405,7 +405,7 @@ export function unwrapWire(schema: Schema.Top): Schema.Top {
 }
 
 /** A boundary for pre-existing external schema owners; no contract is redefined here. */
-export function fromLegacyWire<T, Encoded = unknown>(source: {
+function fromLegacyWire<T, Encoded = unknown>(source: {
 	readonly _input?: Encoded;
 	safeParse(input: unknown): WireParseResult<T>;
 }) {

@@ -1,5 +1,4 @@
 export {
-	buildYouTubeStrategyGuide,
 	type ContactSupportData,
 	DynamoiContactSupportInputSchema,
 	DynamoiOpenAiFetchInputSchema,
@@ -12,5 +11,8 @@ export {
 	type OpenAiSearchData,
 	type SendFeedbackData,
 	SmartCampaignLaunchProjectionSchema,
-	YOUTUBE_CAMPAIGN_STRATEGIES_RESOURCE_URI,
 } from "./schemas";
+export {
+	buildYouTubeStrategyGuide,
+	YOUTUBE_CAMPAIGN_STRATEGIES_RESOURCE_URI,
+} from "./server/youtube-strategy-guide";

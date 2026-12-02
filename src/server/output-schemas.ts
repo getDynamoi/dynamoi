@@ -14,32 +14,21 @@ import {
 	strictWire,
 	superRefineWire,
 	trimWire,
-	fromLegacyWire,
 	enumWire,
 	nullableWire,
 	recordWire,
 } from "./wire-schema.generated";
 import {
-	DailyBudgetReviewOutputSchema as LegacyDailyBudgetReviewOutputSchema,
-	TotalBudgetRaiseOutputSchema as LegacyTotalBudgetRaiseOutputSchema,
+	DailyBudgetReviewOutputSchema,
+	TotalBudgetRaiseOutputSchema,
 } from "./budget-review-schemas.generated";
 import { BulkSmartLinkResponseSchema } from "./intake-native.generated";
 import { SMART_CAMPAIGN_SUBMISSION_CONTRACT } from "./submission.generated";
 import { SUPPORT_REQUEST_CONTRACT } from "./request.generated";
 import type { GetCampaignReadinessData } from "../readiness-types";
-import { ChannelResultsSchema as LegacyChannelResultsSchema } from "./channel-results-schema";
-import { CampaignFundingPreviewOutputSchema as LegacyCampaignFundingPreviewOutputSchema } from "./funding-preview-schema.generated";
+import { ChannelResultsSchema } from "./channel-results-schema";
+import { CampaignFundingPreviewOutputSchema } from "./funding-preview-schema.generated";
 import { YouTubeChannelDataSchema } from "./youtube-channel-data-schema";
-const DailyBudgetReviewOutputSchema = fromLegacyWire(
-	LegacyDailyBudgetReviewOutputSchema,
-);
-const TotalBudgetRaiseOutputSchema = fromLegacyWire(
-	LegacyTotalBudgetRaiseOutputSchema,
-);
-const ChannelResultsSchema = fromLegacyWire(LegacyChannelResultsSchema);
-const CampaignFundingPreviewOutputSchema = fromLegacyWire(
-	LegacyCampaignFundingPreviewOutputSchema,
-);
 export const SmartCampaignRecoverySelectionSchema =
 	SMART_CAMPAIGN_SUBMISSION_CONTRACT.recoverySelectionSchema;
 export const SmartCampaignRecoverySchema =

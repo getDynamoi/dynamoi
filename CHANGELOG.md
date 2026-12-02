@@ -7,6 +7,14 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-02
+
+### Changed
+
+- Validate MCP inputs and outputs with Effect 4.2 and Standard Schema while preserving the published tool, prompt, resource, and skill contracts.
+- Remove the standalone package's unused direct Zod dependency; upstream MCP SDK dependencies may still use Zod internally.
+- Avoid loading the full schema bundle for strategy-guide readers and compress the embedded workspace script at build time.
+
 ## [1.3.1] - 2026-12-02
 
 ### Changed

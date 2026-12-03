@@ -1,10 +1,18 @@
 import {
+	PROSPECTIVE_BUDGET_FUNDING_CONSENT_V7_VERSION,
+	PROSPECTIVE_BUDGET_FUNDING_CONSENT_V7_COPY_HASH,
+	TOTAL_BUDGET_FUNDING_CONSENT_V3_VERSION,
+	TOTAL_BUDGET_FUNDING_CONSENT_V3_COPY_HASH,
+	ROLLING_DAILY_FUNDING_CONSENT_VERSION,
+	ROLLING_DAILY_FUNDING_CONSENT_COPY_HASH,
 	PROSPECTIVE_BUDGET_FUNDING_CONSENT_VERSION,
 	PROSPECTIVE_BUDGET_FUNDING_CONSENT_COPY_HASH,
 	TOTAL_BUDGET_FUNDING_CONSENT_VERSION,
 	TOTAL_BUDGET_FUNDING_CONSENT_COPY_HASH,
 } from "./server/funding-consent.generated";
 export {
+	TOTAL_BUDGET_FUNDING_CONSENT_V3_VERSION,
+	TOTAL_BUDGET_FUNDING_CONSENT_V3_COPY_HASH,
 	PROSPECTIVE_BUDGET_FUNDING_CONSENT_VERSION,
 	PROSPECTIVE_BUDGET_FUNDING_CONSENT_COPY,
 	PROSPECTIVE_BUDGET_FUNDING_CONSENT_COPY_HASH,
@@ -101,8 +109,12 @@ export function isRenewableProspectiveBudgetFundingConsent(input: {
 	copyVersion: string;
 }): boolean {
 	return (
-		isCurrentProspectiveBudgetFundingConsent(input) ||
-		isCurrentTotalBudgetFundingConsent(input) ||
+		(input.copyVersion === PROSPECTIVE_BUDGET_FUNDING_CONSENT_V7_VERSION &&
+			input.copyHash === PROSPECTIVE_BUDGET_FUNDING_CONSENT_V7_COPY_HASH) ||
+		(input.copyVersion === ROLLING_DAILY_FUNDING_CONSENT_VERSION &&
+			input.copyHash === ROLLING_DAILY_FUNDING_CONSENT_COPY_HASH) ||
+		(input.copyVersion === TOTAL_BUDGET_FUNDING_CONSENT_V3_VERSION &&
+			input.copyHash === TOTAL_BUDGET_FUNDING_CONSENT_V3_COPY_HASH) ||
 		(input.copyVersion === TOTAL_BUDGET_FUNDING_CONSENT_V2_VERSION &&
 			input.copyHash === TOTAL_BUDGET_FUNDING_CONSENT_V2_COPY_HASH) ||
 		(input.copyVersion === PROSPECTIVE_BUDGET_FUNDING_CONSENT_V6_VERSION &&
@@ -129,4 +141,33 @@ export function currentCampaignFundingPair(budgetType: string) {
 				acceptedConsentCopyHash: PROSPECTIVE_BUDGET_FUNDING_CONSENT_COPY_HASH,
 				acceptedConsentVersion: PROSPECTIVE_BUDGET_FUNDING_CONSENT_VERSION,
 			};
+}
+
+/** A staged TOTAL operation uses the staged contract even after launch terms change. */
+export function campaignAdjustmentFundingPair(budgetType: string | null) {
+	return budgetType === "TOTAL"
+		? {
+				acceptedConsentCopyHash: TOTAL_BUDGET_FUNDING_CONSENT_V3_COPY_HASH,
+				acceptedConsentVersion: TOTAL_BUDGET_FUNDING_CONSENT_V3_VERSION,
+			}
+		: currentCampaignFundingPair("DAILY");
+}
+
+export function matchesCampaignAdjustmentFundingPair(
+	submitted: {
+		acceptedConsentCopyHash?: string | undefined;
+		acceptedConsentVersion?: string | undefined;
+	},
+	expected: ReturnType<typeof campaignAdjustmentFundingPair>,
+): boolean {
+	if (
+		submitted.acceptedConsentCopyHash === undefined &&
+		submitted.acceptedConsentVersion === undefined
+	) {
+		return true;
+	}
+	return (
+		submitted.acceptedConsentCopyHash === expected.acceptedConsentCopyHash &&
+		submitted.acceptedConsentVersion === expected.acceptedConsentVersion
+	);
 }

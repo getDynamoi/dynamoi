@@ -73,26 +73,4 @@ export const CAMPAIGN_COUNTRIES_CONTRACT = {
 		querySchema: NativeInputSchema,
 		responseSchema: NativeResponseSchema,
 	},
-	parity: {
-		webmcp: {
-			status: "complete",
-			journeys: ["WM-DASHBOARD-campaignCountries"],
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-campaigns.webmcp.generated.ts",
-				export: "campaignCountriesWebMcp",
-				tool: "dashboard_campaign_countries",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/webmcp/reads-campaigns.ts",
-						export: "campaignCountries",
-					},
-					{
-						file: "apps/dashboard/app/lib/domains/mcp/tools/list-available-countries.ts",
-						export: "toolListAvailableCountries",
-					},
-				],
-				role: "consumer",
-			},
-		},
-	},
 } as const satisfies ApplicationContract;

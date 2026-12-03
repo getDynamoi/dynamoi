@@ -56,21 +56,4 @@ export const ONBOARDING_PLATFORM_STATUS_CONTRACT = {
 		directoryReason: "Existing reviewed campaign setup readiness read.",
 	},
 	mobile: MOBILE_PLATFORM_STATUS_OPERATION,
-	parity: {
-		webmcp: {
-			status: "complete",
-			journeys: ["WM-DASHBOARD-onboardingPlatformStatus"],
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-onboarding.webmcp.generated.ts",
-				export: "onboardingPlatformStatusWebMcp",
-				tool: "dashboard_onboarding_platform_status",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/lib/domains/onboarding/actions/reads.ts",
-						export: "onboardingPlatformStatus",
-					},
-				],
-			},
-		},
-	},
 } as const satisfies ApplicationContract;

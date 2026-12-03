@@ -88,31 +88,5 @@ export const SMART_LINK_PROMOTE_CONTRACT = {
 		platforms: ["android", "ios"],
 		responseSchema: MobileOkResponseSchema,
 	},
-	parity: {
-		webmcp: {
-			binding: {
-				export: "smartLinkPromoteRequestWebMcp",
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-smart-links.webmcp.generated.ts",
-				intermediates: [
-					{
-						export: "smartLinkPromoteRequest",
-						file: "apps/dashboard/app/dashboard/webmcp/commands.ts",
-					},
-					{
-						export: "toolSmartLinkControls",
-						file: "apps/dashboard/app/lib/domains/mcp/tools/smart-link-controls.ts",
-					},
-					{
-						export: "recordMobilePromoteRequest",
-						file: "apps/dashboard/app/lib/domains/mobile-api/promote-request.ts",
-					},
-				],
-				role: "consumer",
-				tool: "dashboard_smart_link_promote_request",
-			},
-			journeys: ["WM-DASHBOARD-smartLinkPromoteRequest"],
-			status: "complete",
-		},
-	},
 	version: 1,
 } as const satisfies ApplicationContract;

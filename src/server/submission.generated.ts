@@ -367,27 +367,6 @@ export const SMART_CAMPAIGN_SUBMISSION_CONTRACT = {
 	parity: {
 		mcp: submissionHandoffOnly,
 		cli: submissionHandoffOnly,
-		webmcp: {
-			status: "partial",
-			reason:
-				"Human-gated handoff only; final submission requires the human workspace. This binding does not certify an agent launch.",
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-campaigns.webmcp.generated.ts",
-				export: "smartSubmissionHandoffWebMcp",
-				tool: "dashboard_smart_campaign_submission_handoff",
-				role: "consumer",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/webmcp/submission-handoff.ts",
-						export: "smartSubmissionHandoff",
-					},
-					{
-						file: "apps/dashboard/app/lib/domains/campaign/launch.ts",
-						export: "getSmartCampaignSubmissionHandoff",
-					},
-				],
-			},
-		},
 	},
 	mcp: {
 		definition: {

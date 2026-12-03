@@ -42,21 +42,6 @@ export const SHOP_ORDERS_CONTRACT = {
 	},
 	parity: {
 		...SHOP_NATIVE_PARITY,
-		webmcp: {
-			status: "complete",
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-commerce.webmcp.generated.ts",
-				export: "shopOrdersWebMcp",
-				tool: "dashboard_shop_orders",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/webmcp/reads-commerce.ts",
-						export: "shopOrders",
-					},
-				],
-			},
-			journeys: ["WM-DASHBOARD-shopOrders"],
-		},
 	},
 } as const satisfies ApplicationContract;
 export const SHOP_QUOTE_CONTRACT = {
@@ -86,25 +71,6 @@ export const SHOP_QUOTE_CONTRACT = {
 	},
 	parity: {
 		...SHOP_NATIVE_PARITY,
-		webmcp: {
-			status: "complete",
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/shop.ts",
-				export: "getShopQuoteWebMcp",
-				tool: "get_promotion_quote",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/shop/[slug]/shop-web-mcp-product.ts",
-						export: "getShopQuoteWebMcp",
-					},
-					{
-						file: "apps/dashboard/app/lib/domains/shop/actions/get-promotion-quote.ts",
-						export: "getShopPromotionQuote",
-					},
-				],
-			},
-			journeys: ["WM-SHOP-quote"],
-		},
 	},
 } as const satisfies ApplicationContract;
 export const SHOP_CHECKOUT_CONTRACT = {
@@ -134,28 +100,5 @@ export const SHOP_CHECKOUT_CONTRACT = {
 	},
 	parity: {
 		...SHOP_NATIVE_PARITY,
-		webmcp: {
-			status: "complete",
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/shop.ts",
-				export: "createShopCheckoutWebMcp",
-				tool: "create_shop_checkout_session",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/shop/[slug]/shop-web-mcp-product.ts",
-						export: "createShopCheckoutWebMcp",
-					},
-					{
-						file: "apps/dashboard/app/shop/[slug]/shop-web-mcp-product.ts",
-						export: "executeShopCheckoutWebMcp",
-					},
-					{
-						file: "apps/dashboard/app/lib/domains/shop/actions/create-checkout.ts",
-						export: "createShopCheckoutSession",
-					},
-				],
-			},
-			journeys: ["WM-SHOP-checkout"],
-		},
 	},
 } as const satisfies ApplicationContract;

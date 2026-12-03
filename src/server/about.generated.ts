@@ -68,21 +68,5 @@ export const AGENT_ABOUT_CONTRACT = {
 	parity: {
 		ios: excluded,
 		android: excluded,
-		webmcp: {
-			status: "complete",
-			journeys: ["WM-DASHBOARD-agentAbout"],
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-reads.webmcp.generated.ts",
-				export: "agentAboutWebMcp",
-				tool: "dashboard_agent_about",
-				role: "consumer",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/webmcp/reads-discovery.ts",
-						export: "agentAbout",
-					},
-				],
-			},
-		},
 	},
 } as const satisfies ApplicationContract;

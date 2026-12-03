@@ -91,21 +91,4 @@ export const CAMPAIGN_MANAGEMENT_READ_CONTRACT = {
 		querySchema: CampaignManagementQuerySchema,
 		responseSchema: CampaignManagementResponseSchema,
 	},
-	parity: {
-		webmcp: {
-			status: "complete",
-			journeys: ["WM-DASHBOARD-campaignManagement"],
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-campaigns.webmcp.generated.ts",
-				export: "campaignManagementWebMcp",
-				tool: "dashboard_campaign_management",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/webmcp/reads-campaigns.ts",
-						export: "campaignManagement",
-					},
-				],
-			},
-		},
-	},
 } as const satisfies ApplicationContract;

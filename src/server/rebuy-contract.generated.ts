@@ -191,21 +191,6 @@ export const SHOP_REBUY_CUSTOM_CONTRACT = {
 	},
 	parity: {
 		...SHOP_NATIVE_PARITY,
-		webmcp: {
-			status: "complete",
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-commerce.webmcp.generated.ts",
-				export: "shopRebuyCustomWebMcp",
-				tool: "dashboard_shop_rebuy_custom",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/webmcp/reads-commerce.ts",
-						export: "shopRebuyCustom",
-					},
-				],
-			},
-			journeys: ["WM-DASHBOARD-shopRebuyCustom"],
-		},
 	},
 } as const satisfies ApplicationContract;
 export const SHOP_REBUY_PRESETS_CONTRACT = {
@@ -248,21 +233,6 @@ export const SHOP_REBUY_PRESETS_CONTRACT = {
 	},
 	parity: {
 		...SHOP_NATIVE_PARITY,
-		webmcp: {
-			status: "complete",
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-commerce.webmcp.generated.ts",
-				export: "shopRebuyPresetsWebMcp",
-				tool: "dashboard_shop_rebuy_presets",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/webmcp/reads-commerce.ts",
-						export: "shopRebuyPresets",
-					},
-				],
-			},
-			journeys: ["WM-DASHBOARD-shopRebuyPresets"],
-		},
 	},
 } as const satisfies ApplicationContract;
 export const SHOP_REBUY_CHECKOUT_CONTRACT = {
@@ -306,20 +276,5 @@ export const SHOP_REBUY_CHECKOUT_CONTRACT = {
 	},
 	parity: {
 		...SHOP_NATIVE_PARITY,
-		webmcp: {
-			status: "complete",
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-commerce.webmcp.generated.ts",
-				export: "shopRebuyCheckoutWebMcp",
-				tool: "dashboard_shop_rebuy_checkout",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/webmcp/commands.ts",
-						export: "shopRebuyCheckout",
-					},
-				],
-			},
-			journeys: ["WM-DASHBOARD-shopRebuyCheckout"],
-		},
 	},
 } as const satisfies ApplicationContract;

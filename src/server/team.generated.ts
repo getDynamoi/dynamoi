@@ -194,31 +194,6 @@ export const TEAM_READ_CONTRACT = {
 		}),
 		platforms: ["ios", "android"],
 	},
-	parity: {
-		webmcp: {
-			status: "complete",
-			journeys: ["WM-DASHBOARD-teamRead"],
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-account.webmcp.generated.ts",
-				export: "teamReadWebMcp",
-				tool: "dashboard_team_read",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/webmcp/reads-account.ts",
-						export: "teamRead",
-					},
-					{
-						file: "apps/dashboard/app/lib/domains/mcp/tools/parity-reads.ts",
-						export: "toolGetTeam",
-					},
-					{
-						file: "apps/dashboard/app/lib/domains/team/organization-reader.ts",
-						export: "readOrganizationTeam",
-					},
-				],
-			},
-		},
-	},
 } as const satisfies ApplicationContract;
 const mobile = {
 	auth: "bearer",
@@ -261,30 +236,5 @@ export const TEAM_ROLE_CONTRACT = {
 				member: Schema.Struct({ id: Schema.String, role, scope }),
 			}),
 		]),
-	},
-	parity: {
-		webmcp: {
-			status: "complete",
-			journeys: ["WM-DASHBOARD-teamRole"],
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-account.webmcp.generated.ts",
-				export: "teamRoleWebMcp",
-				tool: "dashboard_team_role",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/webmcp/team-commands.ts",
-						export: "teamRole",
-					},
-					{
-						file: "apps/dashboard/app/lib/domains/mcp/tools/team.ts",
-						export: "toolManageTeam",
-					},
-					{
-						file: "apps/dashboard/app/dashboard/[orgSlug]/[artistSlug]/artist/settings/actions/members/update-member-role-core.ts",
-						export: "updateMemberRoleForUser",
-					},
-				],
-			},
-		},
 	},
 } as const satisfies ApplicationContract;

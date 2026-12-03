@@ -86,20 +86,5 @@ export const SHOP_HISTORY_CONTRACT = {
 	},
 	parity: {
 		...SHOP_NATIVE_PARITY,
-		webmcp: {
-			status: "complete",
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-commerce.webmcp.generated.ts",
-				export: "shopHistoryWebMcp",
-				tool: "dashboard_shop_purchase_history",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/webmcp/reads-commerce.ts",
-						export: "shopHistory",
-					},
-				],
-			},
-			journeys: ["WM-DASHBOARD-shopHistory"],
-		},
 	},
 } as const satisfies ApplicationContract;

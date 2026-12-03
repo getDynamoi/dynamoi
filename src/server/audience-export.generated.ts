@@ -114,22 +114,4 @@ export const AUDIENCE_ROWS_EXPORT_CONTRACT = {
 			"Private bulk audience records and provider email fields are restricted to the authenticated full profile.",
 		scopes: ["dynamoi:read", "dynamoi:mcp.full"],
 	},
-	parity: {
-		webmcp: {
-			status: "complete",
-			journeys: ["WM-DASHBOARD-audienceExport"],
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-reads.webmcp.generated.ts",
-				export: "audienceExportWebMcp",
-				tool: "dashboard_audience_export",
-				role: "consumer",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/webmcp/insight-reads.ts",
-						export: "audienceExport",
-					},
-				],
-			},
-		},
-	},
 } as const satisfies ApplicationContract;

@@ -528,28 +528,6 @@ export const CAMPAIGN_LIST_CONTRACT = {
 		querySchema: MobileCampaignsQuerySchema,
 		responseSchema: MobileCampaignsListResponseSchema,
 	},
-	parity: {
-		webmcp: {
-			status: "complete",
-			journeys: ["WM-DASHBOARD-campaignList"],
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-campaigns.webmcp.generated.ts",
-				export: "campaignListWebMcp",
-				tool: "dashboard_campaign_list",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/webmcp/reads-campaigns.ts",
-						export: "campaignList",
-					},
-					{
-						file: "apps/dashboard/app/lib/domains/mcp/tools/list-campaigns.ts",
-						export: "toolListCampaigns",
-					},
-				],
-				role: "consumer",
-			},
-		},
-	},
 } as const satisfies ApplicationContract;
 export const CAMPAIGN_DETAIL_CONTRACT = {
 	surfaces: {
@@ -558,27 +536,6 @@ export const CAMPAIGN_DETAIL_CONTRACT = {
 		mcp: "exposed",
 		webmcp: "exposed",
 	},
-	webmcpAliases: [
-		{
-			operationId: "getMobileCampaign.analytics",
-			plan: {
-				status: "complete",
-				journeys: ["WM-DASHBOARD-campaignAnalytics"],
-				binding: {
-					file: "apps/dashboard/app/dashboard/webmcp/dashboard-campaigns.webmcp.generated.ts",
-					export: "campaignAnalyticsWebMcp",
-					tool: "dashboard_campaign_analytics",
-					intermediates: [
-						{
-							file: "apps/dashboard/app/dashboard/webmcp/reads-campaigns.ts",
-							export: "campaignAnalytics",
-						},
-					],
-					role: "consumer",
-				},
-			},
-		},
-	],
 	analyticsInputSchema: CampaignAnalyticsInputSchema,
 	capabilityId: "smart_campaign_location",
 	journeys: ["campaign-settings-native"],
@@ -609,31 +566,5 @@ export const CAMPAIGN_DETAIL_CONTRACT = {
 		platforms: ["ios", "android"],
 		querySchema: MobileCampaignDetailQuerySchema,
 		responseSchema: MobileCampaignDetailResponseSchema,
-	},
-	parity: {
-		webmcp: {
-			status: "complete",
-			journeys: ["WM-DASHBOARD-campaignDetail"],
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-campaigns.webmcp.generated.ts",
-				export: "campaignDetailWebMcp",
-				tool: "dashboard_campaign_detail",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/webmcp/reads-campaigns.ts",
-						export: "campaignDetail",
-					},
-					{
-						file: "apps/dashboard/app/lib/domains/mcp/tools/get-campaign.ts",
-						export: "toolGetCampaign",
-					},
-					{
-						file: "packages/campaign-data/src/campaign-mcp-campaign-data.ts",
-						export: "readMcpCampaignData",
-					},
-				],
-				role: "consumer",
-			},
-		},
 	},
 } as const satisfies ApplicationContract;

@@ -82,23 +82,5 @@ export const CAMPAIGN_DRAFTS_CONTRACT = {
 		platforms: ["ios", "android"],
 		responseSchema: MobileCampaignDraftsResponseSchema,
 	},
-	parity: {
-		webmcp: {
-			binding: {
-				export: "campaignDraftsWebMcp",
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-campaigns.webmcp.generated.ts",
-				intermediates: [
-					{
-						export: "campaignDrafts",
-						file: "apps/dashboard/app/dashboard/webmcp/reads-campaigns.ts",
-					},
-				],
-				role: "consumer",
-				tool: "dashboard_campaign_drafts",
-			},
-			journeys: ["WM-DASHBOARD-campaignDrafts"],
-			status: "complete",
-		},
-	},
 	version: 1,
 } as const satisfies ApplicationContract;

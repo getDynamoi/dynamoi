@@ -148,23 +148,6 @@ export const META_CONNECTION_CONTRACT = {
 		path: "/api/mobile/artists/{artistId}/connections/meta",
 		responseSchema: metaResponse,
 	},
-	parity: {
-		webmcp: {
-			status: "complete",
-			journeys: ["WM-DASHBOARD-connectionMeta"],
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-account.webmcp.generated.ts",
-				export: "connectionMetaWebMcp",
-				tool: "dashboard_connection_meta",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/webmcp/connection-commands.ts",
-						export: "connectionMeta",
-					},
-				],
-			},
-		},
-	},
 } as const satisfies ApplicationContract;
 export const YOUTUBE_CONNECTION_CONTRACT = {
 	surfaces: {
@@ -194,23 +177,6 @@ export const YOUTUBE_CONNECTION_CONTRACT = {
 		operationId: "postMobileYouTubeConnection",
 		path: "/api/mobile/artists/{artistId}/connections/youtube",
 		responseSchema: youtubeResponse,
-	},
-	parity: {
-		webmcp: {
-			status: "complete",
-			journeys: ["WM-DASHBOARD-connectionYoutube"],
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-account.webmcp.generated.ts",
-				export: "connectionYoutubeWebMcp",
-				tool: "dashboard_connection_youtube",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/webmcp/connection-commands.ts",
-						export: "connectionYoutube",
-					},
-				],
-			},
-		},
 	},
 } as const satisfies ApplicationContract;
 /** Native read of the existing advertising status owner; initiation stays separate. */

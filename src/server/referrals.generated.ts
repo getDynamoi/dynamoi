@@ -158,31 +158,6 @@ export const REFERRALS_READ_CONTRACT = {
 		responseSchema: data,
 		platforms: ["ios", "android"],
 	},
-	parity: {
-		webmcp: {
-			status: "complete",
-			journeys: ["WM-DASHBOARD-referralsRead"],
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-account.webmcp.generated.ts",
-				export: "referralsReadWebMcp",
-				tool: "dashboard_referrals_read",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/webmcp/reads-account.ts",
-						export: "referralsRead",
-					},
-					{
-						file: "apps/dashboard/app/lib/domains/affiliates/actions/dashboard.ts",
-						export: "getAffiliateDashboardSnapshotForCurrentUser",
-					},
-					{
-						file: "packages/billing/src/affiliates/readers/dashboard-snapshot.ts",
-						export: "buildDashboardSnapshotFromData",
-					},
-				],
-			},
-		},
-	},
 } as const satisfies ApplicationContract;
 export const REFERRALS_CLAIM_CONTRACT = {
 	surfaces: {
@@ -225,26 +200,5 @@ export const REFERRALS_CLAIM_CONTRACT = {
 		]),
 		platforms: ["ios", "android"],
 		idempotent: true,
-	},
-	parity: {
-		webmcp: {
-			status: "complete",
-			journeys: ["WM-DASHBOARD-referralsClaim"],
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-account.webmcp.generated.ts",
-				export: "referralsClaimWebMcp",
-				tool: "dashboard_referrals_claim",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/webmcp/account-commands.ts",
-						export: "referralsClaim",
-					},
-					{
-						file: "apps/dashboard/app/lib/domains/affiliates/actions/claim-code-core.ts",
-						export: "claimAffiliateCodeForUser",
-					},
-				],
-			},
-		},
 	},
 } as const satisfies ApplicationContract;

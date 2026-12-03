@@ -142,31 +142,5 @@ export const CAMPAIGN_RESUME_FUNDING_CONTRACT = {
 		platforms: ["ios", "android"],
 		responseSchema: MobileCampaignFundingBreakdownResponseSchema,
 	},
-	parity: {
-		webmcp: {
-			status: "complete",
-			journeys: ["WM-DASHBOARD-resumeFunding"],
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-campaigns.webmcp.generated.ts",
-				export: "resumeFundingWebMcp",
-				tool: "dashboard_resume_funding",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/webmcp/reads-campaigns.ts",
-						export: "resumeFunding",
-					},
-					{
-						file: "apps/dashboard/app/lib/domains/mcp/tools/get-resume-funding.ts",
-						export: "toolGetResumeFunding",
-					},
-					{
-						file: "apps/dashboard/app/lib/domains/mobile-api/domain-campaigns-queries.ts",
-						export: "getMobileCampaignFundingBreakdown",
-					},
-				],
-				role: "consumer",
-			},
-		},
-	},
 	version: 1,
 } as const satisfies ApplicationContract;

@@ -137,20 +137,5 @@ export const PLATFORM_ACTION_CENTER_CONTRACT = {
 			reason:
 				"Authenticated Action Center Server Action is shared with the scoped browser binding; the human platform-connection journey must verify this projection before completion.",
 		},
-		webmcp: {
-			status: "complete",
-			journeys: ["WM-DASHBOARD-actionCenter"],
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-reads.webmcp.generated.ts",
-				export: "actionCenterWebMcp",
-				tool: "dashboard_action_center",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/webmcp/action-center.ts",
-						export: "actionCenter",
-					},
-				],
-			},
-		},
 	},
 } as const satisfies ApplicationContract;

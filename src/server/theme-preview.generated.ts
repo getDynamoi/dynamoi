@@ -103,26 +103,4 @@ export const SMART_LINK_THEME_PREVIEW_CONTRACT = {
 		querySchema: MobileArtistThemePreviewQuerySchema,
 		responseSchema: MobileArtistThemePreviewResponseSchema,
 	},
-	parity: {
-		webmcp: {
-			status: "complete",
-			journeys: ["WM-DASHBOARD-smartLinkThemePreview"],
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-smart-links.webmcp.generated.ts",
-				export: "smartLinkThemePreviewWebMcp",
-				tool: "dashboard_smart_link_theme_preview",
-				role: "consumer",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/webmcp/reads-smart-links.ts",
-						export: "smartLinkThemePreview",
-					},
-					{
-						file: "apps/dashboard/app/lib/domains/mobile-api/domain.ts",
-						export: "getMobileArtistSmartLinkThemePreview",
-					},
-				],
-			},
-		},
-	},
 } as const satisfies ApplicationContract;

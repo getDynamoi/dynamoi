@@ -60,24 +60,6 @@ export const BILLING_COUNTRY_READ_CONTRACT = {
 		method: "GET",
 		operationId: "getMobileArtistBillingCountry",
 	},
-	parity: {
-		webmcp: {
-			binding: {
-				export: "billingCountryWebMcp",
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-reads.webmcp.generated.ts",
-				intermediates: [
-					{
-						export: "billingCountry",
-						file: "apps/dashboard/app/dashboard/webmcp/insight-reads.ts",
-					},
-				],
-				role: "consumer",
-				tool: "dashboard_billing_country",
-			},
-			journeys: ["WM-DASHBOARD-billingCountry"],
-			status: "complete",
-		},
-	},
 	version: 1,
 } as const satisfies ApplicationContract;
 export const BILLING_COUNTRY_SET_CONTRACT = {
@@ -120,23 +102,6 @@ export const BILLING_COUNTRY_SET_CONTRACT = {
 		idempotent: true,
 		method: "PATCH",
 		operationId: "patchMobileArtistBillingCountry",
-	},
-	parity: {
-		webmcp: {
-			status: "complete",
-			journeys: ["WM-DASHBOARD-billingCountrySet"],
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-account.webmcp.generated.ts",
-				export: "billingCountrySetWebMcp",
-				tool: "dashboard_set_artist_billing_country",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/webmcp/account-commands.ts",
-						export: "billingCountrySet",
-					},
-				],
-			},
-		},
 	},
 	version: 1,
 } as const satisfies ApplicationContract;

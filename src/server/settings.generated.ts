@@ -34,7 +34,6 @@ const MobileAccountDeleteResponseSchema = Schema.Struct({
 	status: Schema.Literal("deletion_started"),
 });
 
-
 const AccountDeletionWebMcpSchema = strictWire(
 	Schema.Struct({
 		clientRequestId: formatWire(Schema.String, WireUuid),
@@ -140,23 +139,6 @@ export const ACCOUNT_DELETION_CONTRACT = {
 		platforms: ["ios", "android"],
 		responseSchema: MobileAccountDeleteResponseSchema,
 		status: 202,
-	},
-	parity: {
-		webmcp: {
-			binding: {
-				export: "accountDeletionWebMcp",
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-account.webmcp.generated.ts",
-				intermediates: [
-					{
-						export: "accountDeletion",
-						file: "apps/dashboard/app/lib/domains/account-settings/actions/settings.ts",
-					},
-				],
-				tool: "dashboard_account_deletion",
-			},
-			journeys: ["WM-DASHBOARD-accountDeletion"],
-			status: "complete",
-		},
 	},
 	version: 1,
 } as const satisfies ApplicationContract;

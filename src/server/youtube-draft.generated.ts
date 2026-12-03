@@ -205,24 +205,6 @@ export const YOUTUBE_DRAFT_SETUP_CONTRACT = {
 		"youtube-library-empty",
 		"youtube-library-denied",
 	],
-	parity: {
-		webmcp: {
-			status: "complete",
-			journeys: ["WM-DASHBOARD-youtubeSetup"],
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-campaigns.webmcp.generated.ts",
-				export: "youtubeSetupWebMcp",
-				tool: "dashboard_youtube_setup",
-				role: "consumer",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/webmcp/reads-campaigns.ts",
-						export: "youtubeSetup",
-					},
-				],
-			},
-		},
-	},
 	capabilityId: "youtube_draft_setup",
 	kind: "query",
 	version: 1,

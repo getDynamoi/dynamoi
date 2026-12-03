@@ -155,29 +155,4 @@ export const AUDIT_SETTINGS_CONTRACT = {
 			nextCursor: nullableWire(Schema.String),
 		}),
 	},
-	parity: {
-		webmcp: {
-			status: "complete",
-			journeys: ["WM-DASHBOARD-settingsAudit"],
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-account.webmcp.generated.ts",
-				export: "settingsAuditWebMcp",
-				tool: "dashboard_settings_audit",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/webmcp/reads-account.ts",
-						export: "settingsAudit",
-					},
-					{
-						file: "apps/dashboard/app/lib/domains/mcp/tools/parity-reads.ts",
-						export: "toolGetAuditLog",
-					},
-					{
-						file: "apps/dashboard/app/lib/domains/audit/actions/settings-audit-reader.ts",
-						export: "readSettingsAuditLog",
-					},
-				],
-			},
-		},
-	},
 } as const satisfies ApplicationContract;

@@ -109,21 +109,6 @@ export const SHOP_PAUSE_CONTRACT = {
 	},
 	parity: {
 		...SHOP_NATIVE_PARITY,
-		webmcp: {
-			status: "complete",
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-commerce.webmcp.generated.ts",
-				export: "shopPauseWebMcp",
-				tool: "dashboard_shop_pause",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/webmcp/commands.ts",
-						export: "shopPause",
-					},
-				],
-			},
-			journeys: ["WM-DASHBOARD-shopPause"],
-		},
 	},
 } as const satisfies ApplicationContract;
 export const SHOP_RESUME_CONTRACT = {
@@ -167,21 +152,6 @@ export const SHOP_RESUME_CONTRACT = {
 	},
 	parity: {
 		...SHOP_NATIVE_PARITY,
-		webmcp: {
-			status: "complete",
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-commerce.webmcp.generated.ts",
-				export: "shopResumeWebMcp",
-				tool: "dashboard_shop_resume",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/webmcp/commands.ts",
-						export: "shopResume",
-					},
-				],
-			},
-			journeys: ["WM-DASHBOARD-shopResume"],
-		},
 	},
 } as const satisfies ApplicationContract;
 export const SHOP_RESTART_CONTRACT = {
@@ -225,20 +195,5 @@ export const SHOP_RESTART_CONTRACT = {
 	},
 	parity: {
 		...SHOP_NATIVE_PARITY,
-		webmcp: {
-			status: "complete",
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-commerce.webmcp.generated.ts",
-				export: "shopRestartWebMcp",
-				tool: "dashboard_shop_restart",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/webmcp/commands.ts",
-						export: "shopRestart",
-					},
-				],
-			},
-			journeys: ["WM-DASHBOARD-shopRestart"],
-		},
 	},
 } as const satisfies ApplicationContract;

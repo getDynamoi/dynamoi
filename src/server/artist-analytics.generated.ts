@@ -142,21 +142,4 @@ export const ARTIST_ANALYTICS_CONTRACT = {
 		querySchema: MobileAnalyticsQuerySchema,
 		responseSchema: MobileSmartLinkAnalyticsSummaryResponseSchema,
 	},
-	parity: {
-		webmcp: {
-			status: "complete",
-			journeys: ["WM-DASHBOARD-artistAnalytics"],
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-campaigns.webmcp.generated.ts",
-				export: "artistAnalyticsWebMcp",
-				tool: "dashboard_artist_analytics",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/webmcp/reads-campaigns.ts",
-						export: "artistAnalytics",
-					},
-				],
-			},
-		},
-	},
 } as const satisfies ApplicationContract;

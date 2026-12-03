@@ -97,21 +97,6 @@ export const SHOP_ATTACH_VIDEO_CONTRACT = {
 	},
 	parity: {
 		...SHOP_NATIVE_PARITY,
-		webmcp: {
-			status: "complete",
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-commerce.webmcp.generated.ts",
-				export: "shopAttachVideoWebMcp",
-				tool: "dashboard_shop_attach_video",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/webmcp/commands.ts",
-						export: "shopAttachVideo",
-					},
-				],
-			},
-			journeys: ["WM-DASHBOARD-shopAttachVideo"],
-		},
 	},
 } as const satisfies ApplicationContract;
 export const SHOP_REPLACE_VIDEO_CONTRACT = {
@@ -155,20 +140,5 @@ export const SHOP_REPLACE_VIDEO_CONTRACT = {
 	},
 	parity: {
 		...SHOP_NATIVE_PARITY,
-		webmcp: {
-			status: "complete",
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-commerce.webmcp.generated.ts",
-				export: "shopReplaceVideoWebMcp",
-				tool: "dashboard_shop_replace_video",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/webmcp/commands.ts",
-						export: "shopReplaceVideo",
-					},
-				],
-			},
-			journeys: ["WM-DASHBOARD-shopReplaceVideo"],
-		},
 	},
 } as const satisfies ApplicationContract;

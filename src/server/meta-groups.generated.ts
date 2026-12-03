@@ -90,20 +90,5 @@ export const META_CAMPAIGN_GROUPS_CONTRACT = {
 	parity: {
 		ios: excluded,
 		android: excluded,
-		webmcp: {
-			status: "complete",
-			journeys: ["WM-DASHBOARD-metaCampaignGroups"],
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-campaigns.webmcp.generated.ts",
-				export: "metaCampaignGroupsWebMcp",
-				tool: "dashboard_meta_campaign_groups",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/[orgSlug]/[artistSlug]/marketing/smart-campaign-analytics/actions/grouped-analytics.ts",
-						export: "metaCampaignGroups",
-					},
-				],
-			},
-		},
 	},
 } as const satisfies ApplicationContract;

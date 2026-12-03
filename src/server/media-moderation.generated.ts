@@ -144,20 +144,5 @@ export const MEDIA_MODERATION_READ_CONTRACT = {
 			reason:
 				"Shared browser read action is bound; human receipt presentation is pending.",
 		},
-		webmcp: {
-			status: "complete",
-			journeys: ["WM-DASHBOARD-mediaModeration"],
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-campaigns.webmcp.generated.ts",
-				export: "mediaModerationWebMcp",
-				tool: "dashboard_media_moderation",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/[orgSlug]/[artistSlug]/marketing/create-smart-campaign/media-actions.ts",
-						export: "mediaModeration",
-					},
-				],
-			},
-		},
 	},
 } as const satisfies ApplicationContract;

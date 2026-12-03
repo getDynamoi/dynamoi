@@ -219,32 +219,6 @@ export const ACCOUNT_OVERVIEW_CONTRACT = {
 		path: "/api/mobile/account/overview",
 		responseSchema: MobileAccountOverviewResponseSchema,
 	},
-	parity: {
-		webmcp: {
-			status: "complete",
-			journeys: ["WM-DASHBOARD-accountOverview"],
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-account.webmcp.generated.ts",
-				export: "accountOverviewWebMcp",
-				tool: "dashboard_account_overview",
-				role: "consumer",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/webmcp/reads-account.ts",
-						export: "accountOverview",
-					},
-					{
-						file: "apps/dashboard/app/lib/domains/mcp/tools/get-current-user.ts",
-						export: "toolGetCurrentUser",
-					},
-					{
-						file: "packages/identity/src/artist/service/application/context-read-operations.server.ts",
-						export: "readAccountOverviewData",
-					},
-				],
-			},
-		},
-	},
 } as const satisfies ApplicationContract;
 export const ARTIST_ROSTER_CONTRACT = {
 	surfaces: {
@@ -289,32 +263,6 @@ export const ARTIST_ROSTER_CONTRACT = {
 		path: "/api/mobile/bootstrap",
 		responseSchema: MobileBootstrapResponseSchema,
 	},
-	parity: {
-		webmcp: {
-			status: "complete",
-			journeys: ["WM-DASHBOARD-artistList"],
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-account.webmcp.generated.ts",
-				export: "artistListWebMcp",
-				tool: "dashboard_artist_list",
-				role: "consumer",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/webmcp/reads-account.ts",
-						export: "artistList",
-					},
-					{
-						file: "apps/dashboard/app/lib/domains/mcp/tools/list-artists.ts",
-						export: "toolListArtists",
-					},
-					{
-						file: "packages/identity/src/artist/service/application/context-read-operations.server.ts",
-						export: "readArtistRosterListData",
-					},
-				],
-			},
-		},
-	},
 } as const satisfies ApplicationContract;
 export const ARTIST_CONTEXT_CONTRACT = {
 	surfaces: {
@@ -345,32 +293,6 @@ export const ARTIST_CONTEXT_CONTRACT = {
 			artistId: formatWire(Schema.String, WireUuid),
 		}),
 		responseSchema: MobileArtistContextResponseSchema,
-	},
-	parity: {
-		webmcp: {
-			status: "complete",
-			journeys: ["WM-DASHBOARD-artistContext"],
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-account.webmcp.generated.ts",
-				export: "artistContextWebMcp",
-				tool: "dashboard_artist_context",
-				role: "consumer",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/webmcp/reads-account.ts",
-						export: "artistContext",
-					},
-					{
-						file: "apps/dashboard/app/lib/domains/mcp/tools/get-artist.ts",
-						export: "toolGetArtist",
-					},
-					{
-						file: "apps/dashboard/app/lib/domains/mcp/shared.ts",
-						export: "requireArtistAccess",
-					},
-				],
-			},
-		},
 	},
 } as const satisfies ApplicationContract;
 const DynamoiOpenWorkspaceInputSchema = strictWire(WireEmptyObject);
@@ -433,27 +355,5 @@ export const ARTIST_WORKSPACE_CONTRACT = {
 		operationId: "getMobileArtistWorkspace",
 		path: "/api/mobile/workspace",
 		responseSchema: MobileArtistWorkspaceResponseSchema,
-	},
-	parity: {
-		webmcp: {
-			status: "complete",
-			journeys: ["WM-DASHBOARD-artistWorkspace"],
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-account.webmcp.generated.ts",
-				export: "artistWorkspaceWebMcp",
-				tool: "dashboard_artist_workspace",
-				role: "consumer",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/webmcp/reads-account.ts",
-						export: "artistWorkspace",
-					},
-					{
-						file: "apps/dashboard/app/lib/domains/mcp/tools/open-workspace.ts",
-						export: "toolOpenWorkspace",
-					},
-				],
-			},
-		},
 	},
 } as const satisfies ApplicationContract;

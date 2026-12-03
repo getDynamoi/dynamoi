@@ -124,21 +124,5 @@ export const AGENT_SEARCH_CONTRACT = {
 	parity: {
 		ios: excluded,
 		android: excluded,
-		webmcp: {
-			status: "complete",
-			journeys: ["WM-DASHBOARD-agentSearch"],
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-reads.webmcp.generated.ts",
-				export: "agentSearchWebMcp",
-				tool: "dashboard_agent_search",
-				role: "consumer",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/webmcp/reads-discovery.ts",
-						export: "agentSearch",
-					},
-				],
-			},
-		},
 	},
 } as const satisfies ApplicationContract;

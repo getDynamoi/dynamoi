@@ -130,23 +130,6 @@ export const DRAFT_REOPEN_CONTRACT = {
 		directoryReason:
 			"Full-only native setup projections; no directory submission or existing definition change.",
 	},
-	parity: {
-		webmcp: {
-			status: "complete",
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-campaigns.webmcp.generated.ts",
-				export: "draftReopenWebMcp",
-				tool: "dashboard_draft_reopen",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/[orgSlug]/[artistSlug]/marketing/create-smart-campaign/media-actions.ts",
-						export: "draftReopen",
-					},
-				],
-			},
-			journeys: ["WM-DASHBOARD-draftReopen"],
-		},
-	},
 } as const satisfies ApplicationContract;
 export const MEDIA_CATALOG_CONTRACT = {
 	surfaces: {
@@ -193,44 +176,7 @@ export const MEDIA_CATALOG_CONTRACT = {
 		directoryReason:
 			"Full-only native setup projections; no directory submission or existing definition change.",
 	},
-	parity: {
-		webmcp: {
-			status: "complete",
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-campaigns.webmcp.generated.ts",
-				export: "mediaCatalogWebMcp",
-				tool: "dashboard_media_catalog",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/[orgSlug]/[artistSlug]/marketing/create-smart-campaign/media-actions.ts",
-						export: "mediaCatalog",
-					},
-				],
-			},
-			journeys: ["WM-DASHBOARD-mediaCatalog"],
-		},
-	},
 } as const satisfies ApplicationContract;
-const sourceAudioBrowser = (parent: string, action: string, verb: string) => [
-	{
-		operationId: parent + ".sourceAudio",
-		plan: {
-			status: "complete" as const,
-			journeys: ["WM-DASHBOARD-" + action],
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-campaigns.webmcp.generated.ts",
-				export: action + "WebMcp",
-				tool: "dashboard_source_audio_" + verb,
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/webmcp/source-audio.ts",
-						export: action,
-					},
-				],
-			},
-		},
-	},
-];
 export const MEDIA_UPLOAD_START_CONTRACT = {
 	surfaces: {
 		web: "exposed",
@@ -245,11 +191,6 @@ export const MEDIA_UPLOAD_START_CONTRACT = {
 		"campaign-media-cancel",
 		"campaign-media-cancel-ar-dark-large",
 	],
-	webmcpAliases: sourceAudioBrowser(
-		"postMobileArtistMediaUploadStart",
-		"sourceAudioStart",
-		"start",
-	),
 	mobileAliases: [SMART_SOURCE_AUDIO_START_WIRE],
 	capabilityId: "native_drafts_media",
 	kind: "command",
@@ -288,23 +229,6 @@ export const MEDIA_UPLOAD_START_CONTRACT = {
 		directoryReason:
 			"Existing reviewed creative tool; private upload lifecycle never submits a campaign.",
 	},
-	parity: {
-		webmcp: {
-			status: "complete",
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-campaigns.webmcp.generated.ts",
-				export: "mediaUploadStartWebMcp",
-				tool: "dashboard_media_upload_start",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/[orgSlug]/[artistSlug]/marketing/create-smart-campaign/media-actions.ts",
-						export: "mediaUploadStart",
-					},
-				],
-			},
-			journeys: ["WM-DASHBOARD-mediaUploadStart"],
-		},
-	},
 } as const satisfies ApplicationContract;
 export const MEDIA_UPLOAD_STATUS_CONTRACT = {
 	surfaces: {
@@ -314,11 +238,6 @@ export const MEDIA_UPLOAD_STATUS_CONTRACT = {
 		webmcp: "exposed",
 	},
 	journeys: ["media-upload-unknown", "media-upload-race"],
-	webmcpAliases: sourceAudioBrowser(
-		"postMobileArtistMediaUploadStatus",
-		"sourceAudioStatus",
-		"status",
-	),
 	mobileAliases: [SMART_SOURCE_AUDIO_STATUS_WIRE],
 	capabilityId: "native_drafts_media",
 	kind: "command",
@@ -357,23 +276,6 @@ export const MEDIA_UPLOAD_STATUS_CONTRACT = {
 		directoryReason:
 			"Existing reviewed creative tool; private upload lifecycle never submits a campaign.",
 	},
-	parity: {
-		webmcp: {
-			status: "complete",
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-campaigns.webmcp.generated.ts",
-				export: "mediaUploadStatusWebMcp",
-				tool: "dashboard_media_upload_status",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/[orgSlug]/[artistSlug]/marketing/create-smart-campaign/media-actions.ts",
-						export: "mediaUploadStatus",
-					},
-				],
-			},
-			journeys: ["WM-DASHBOARD-mediaUploadStatus"],
-		},
-	},
 } as const satisfies ApplicationContract;
 export const MEDIA_UPLOAD_COMPLETE_CONTRACT = {
 	surfaces: {
@@ -383,11 +285,6 @@ export const MEDIA_UPLOAD_COMPLETE_CONTRACT = {
 		webmcp: "exposed",
 	},
 	journeys: ["media-upload-unknown", "media-upload-race"],
-	webmcpAliases: sourceAudioBrowser(
-		"postMobileArtistMediaUploadComplete",
-		"sourceAudioComplete",
-		"complete",
-	),
 	mobileAliases: [SMART_SOURCE_AUDIO_COMPLETE_WIRE],
 	capabilityId: "native_drafts_media",
 	kind: "command",
@@ -426,23 +323,6 @@ export const MEDIA_UPLOAD_COMPLETE_CONTRACT = {
 		directoryReason:
 			"Existing reviewed creative tool; private upload lifecycle never submits a campaign.",
 	},
-	parity: {
-		webmcp: {
-			status: "complete",
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-campaigns.webmcp.generated.ts",
-				export: "mediaUploadCompleteWebMcp",
-				tool: "dashboard_media_upload_complete",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/[orgSlug]/[artistSlug]/marketing/create-smart-campaign/media-actions.ts",
-						export: "mediaUploadComplete",
-					},
-				],
-			},
-			journeys: ["WM-DASHBOARD-mediaUploadComplete"],
-		},
-	},
 } as const satisfies ApplicationContract;
 export const MEDIA_UPLOAD_ABORT_CONTRACT = {
 	surfaces: {
@@ -458,11 +338,6 @@ export const MEDIA_UPLOAD_ABORT_CONTRACT = {
 		"campaign-media-cancel",
 		"campaign-media-cancel-ar-dark-large",
 	],
-	webmcpAliases: sourceAudioBrowser(
-		"deleteMobileArtistMediaUpload",
-		"sourceAudioAbort",
-		"abort",
-	),
 	mobileAliases: [SMART_SOURCE_AUDIO_ABORT_WIRE],
 	capabilityId: "native_drafts_media",
 	kind: "command",
@@ -500,22 +375,5 @@ export const MEDIA_UPLOAD_ABORT_CONTRACT = {
 		scopes: ["dynamoi:read", "dynamoi:campaign.write"],
 		directoryReason:
 			"Existing reviewed creative tool; private upload lifecycle never submits a campaign.",
-	},
-	parity: {
-		webmcp: {
-			status: "complete",
-			binding: {
-				file: "apps/dashboard/app/dashboard/webmcp/dashboard-campaigns.webmcp.generated.ts",
-				export: "mediaUploadAbortWebMcp",
-				tool: "dashboard_media_upload_abort",
-				intermediates: [
-					{
-						file: "apps/dashboard/app/dashboard/[orgSlug]/[artistSlug]/marketing/create-smart-campaign/media-actions.ts",
-						export: "mediaUploadAbort",
-					},
-				],
-			},
-			journeys: ["WM-DASHBOARD-mediaUploadAbort"],
-		},
 	},
 } as const satisfies ApplicationContract;

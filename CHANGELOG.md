@@ -7,6 +7,12 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.3.3] - 2026-12-03
+
+### Changed
+
+- Remove stale generated parity metadata for the retired dashboard while preserving the published tool schemas and native wire contracts.
+
 ## [1.3.2] - 2026-12-02
 
 ### Changed

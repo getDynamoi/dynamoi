@@ -54,10 +54,25 @@ function requestLegacyTransport(
 	request: Request,
 	parsedBody: unknown,
 ) {
-	return Effect.tryPromise({
-		try: () => transport.handleRequest(request, { parsedBody }),
-		catch: (cause) => new McpHostFailure({ cause }),
-	});
+	// Closing the legacy SDK transport leaves its pending JSON-response Promise
+	// unresolved. Interrupt this SDK wait; the request owner still drains native work.
+	return Effect.withFiber((fiber) =>
+		Effect.acquireUseRelease(
+			Effect.sync(() => {
+				const abort = () => fiber.interruptUnsafe();
+				request.signal.addEventListener("abort", abort, { once: true });
+				if (request.signal.aborted) abort();
+				return abort;
+			}),
+			() =>
+				Effect.tryPromise({
+					try: () => transport.handleRequest(request, { parsedBody }),
+					catch: (cause) => new McpHostFailure({ cause }),
+				}).pipe(Effect.interruptible),
+			(abort) =>
+				Effect.sync(() => request.signal.removeEventListener("abort", abort)),
+		),
+	);
 }
 
 function closeLegacyServer(server: McpServer) {

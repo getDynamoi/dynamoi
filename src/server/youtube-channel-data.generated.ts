@@ -235,7 +235,7 @@ const MobileYouTubeAdsenseRecoverySchema = Schema.Struct({
 	/** Building: campaign days reported against the days needed. */
 	daysCounted: nullableInt,
 	daysNeeded: nullableInt,
-	/** Extra AdSense over billed budget; null without lift. */
+	/** Measured signed extra AdSense over billed budget; null when unavailable. */
 	earnedBack: nullableNumber,
 	incrementalUsd: nullableNumber,
 	sinceDay: nullableString,

@@ -30,8 +30,10 @@ const journeys = ["billing-country", "billing-country-saved"] as const;
 export const BILLING_COUNTRY_READ_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: "exposed",
+		android: "exposed",
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	capabilityId: "billing_country",
@@ -65,8 +67,10 @@ export const BILLING_COUNTRY_READ_CONTRACT = {
 export const BILLING_COUNTRY_SET_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: "exposed",
+		android: "exposed",
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	capabilityId: "billing_country",

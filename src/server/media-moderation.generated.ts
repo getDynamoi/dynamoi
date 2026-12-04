@@ -104,8 +104,10 @@ export const MediaModerationResponseSchema = Schema.Struct({
 export const MEDIA_MODERATION_READ_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: "exposed",
+		android: "exposed",
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	journeys: ["campaign-media-chooser"],

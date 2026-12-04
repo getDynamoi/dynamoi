@@ -57,8 +57,10 @@ const DeleteAccountSchema = strictWire(
 export const ACCOUNT_DELETION_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: "exposed",
+		android: "exposed",
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	capabilityId: "account",

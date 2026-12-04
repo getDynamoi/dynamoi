@@ -36,8 +36,10 @@ const directoryReason =
 export const PUBLIC_SPOTIFY_POPULARITY_CONTRACT = {
 	surfaces: {
 		web: { excluded: true, reason: parity.web.reason },
-		mobile: { excluded: true, reason: parity.ios.reason },
+		ios: { excluded: true, reason: parity.ios.reason },
+		android: { excluded: true, reason: parity.ios.reason },
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: { excluded: true, reason: parity.webmcp.reason },
 	},
 	operationId: "agent.check-spotify-popularity",
@@ -62,8 +64,10 @@ export const PUBLIC_SPOTIFY_POPULARITY_CONTRACT = {
 export const PUBLIC_YOUTUBE_CHANNEL_AUDIT_CONTRACT = {
 	surfaces: {
 		web: { excluded: true, reason: parity.web.reason },
-		mobile: { excluded: true, reason: parity.ios.reason },
+		ios: { excluded: true, reason: parity.ios.reason },
+		android: { excluded: true, reason: parity.ios.reason },
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: { excluded: true, reason: parity.webmcp.reason },
 	},
 	operationId: "agent.audit-youtube-channel",

@@ -66,8 +66,10 @@ const MobileAudienceAnalyticsResponseSchema = Schema.Struct({
 export const AUDIENCE_ANALYTICS_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: "exposed",
+		android: "exposed",
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	journeys: ["native-reads"],

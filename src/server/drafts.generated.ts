@@ -24,8 +24,10 @@ const MobileCampaignDraftsResponseSchema = Schema.Struct({
 export const CAMPAIGN_DRAFTS_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: "exposed",
+		android: "exposed",
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	journeys: ["campaign-draft-reopen"],

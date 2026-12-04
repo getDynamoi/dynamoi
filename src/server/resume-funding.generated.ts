@@ -81,8 +81,10 @@ const MobileCampaignFundingBreakdownResponseSchema = Schema.Struct({
 export const CAMPAIGN_RESUME_FUNDING_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: "exposed",
+		android: "exposed",
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	capabilityId: "campaign_resume_funding",

@@ -50,8 +50,10 @@ const AccountLanguageInputSchema = strictWire(
 export const ACCOUNT_LANGUAGE_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: "exposed",
+		android: "exposed",
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	capabilityId: "account_language",

@@ -57,8 +57,10 @@ const CampaignManagementResponseSchema = Schema.Struct({
 export const CAMPAIGN_MANAGEMENT_READ_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: "exposed",
+		android: "exposed",
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	capabilityId: "campaign_management_rows",

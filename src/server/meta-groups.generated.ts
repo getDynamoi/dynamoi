@@ -53,8 +53,10 @@ const excluded = {
 export const META_CAMPAIGN_GROUPS_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: { excluded: true, reason: excluded.reason },
+		android: { excluded: true, reason: excluded.reason },
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	capabilityId: "meta_campaign_groups",

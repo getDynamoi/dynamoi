@@ -43,8 +43,10 @@ const excluded = {
 export const AGENT_FEEDBACK_CONTRACT = {
 	surfaces: {
 		web: { excluded: true, reason: excluded.reason },
-		mobile: { excluded: true, reason: excluded.reason },
+		ios: { excluded: true, reason: excluded.reason },
+		android: { excluded: true, reason: excluded.reason },
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: { excluded: true, reason: excluded.reason },
 	},
 	operationId: "agent.send-feedback",

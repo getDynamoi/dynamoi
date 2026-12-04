@@ -154,8 +154,10 @@ const ShopRebuyCheckoutResponseSchema = superRefineWire(
 export const SHOP_REBUY_CUSTOM_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: { excluded: true, reason: SHOP_NATIVE_PARITY.ios.reason },
+		android: { excluded: true, reason: SHOP_NATIVE_PARITY.android.reason },
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	capabilityId: "shop_orders",
@@ -196,8 +198,10 @@ export const SHOP_REBUY_CUSTOM_CONTRACT = {
 export const SHOP_REBUY_PRESETS_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: { excluded: true, reason: SHOP_NATIVE_PARITY.ios.reason },
+		android: { excluded: true, reason: SHOP_NATIVE_PARITY.android.reason },
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	capabilityId: "shop_orders",
@@ -238,8 +242,10 @@ export const SHOP_REBUY_PRESETS_CONTRACT = {
 export const SHOP_REBUY_CHECKOUT_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: { excluded: true, reason: SHOP_NATIVE_PARITY.ios.reason },
+		android: { excluded: true, reason: SHOP_NATIVE_PARITY.android.reason },
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	capabilityId: "shop_orders",

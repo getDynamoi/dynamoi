@@ -356,8 +356,10 @@ const submissionHandoffOnly = {
 export const SMART_CAMPAIGN_SUBMISSION_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: "exposed",
+		android: "exposed",
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	journeys: ["smart-campaign-human-native"],

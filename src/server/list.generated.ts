@@ -492,8 +492,10 @@ const currencyProof = {
 export const CAMPAIGN_LIST_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: "exposed",
+		android: "exposed",
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	capabilityId: "campaigns",
@@ -532,8 +534,10 @@ export const CAMPAIGN_LIST_CONTRACT = {
 export const CAMPAIGN_DETAIL_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: "exposed",
+		android: "exposed",
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	analyticsInputSchema: CampaignAnalyticsInputSchema,

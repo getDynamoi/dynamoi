@@ -58,8 +58,10 @@ const ContactSupportDataSchema = strictWire(
 export const SUPPORT_REQUEST_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: "exposed",
+		android: "exposed",
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	capabilityId: "agent_support",

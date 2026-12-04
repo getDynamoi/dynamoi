@@ -104,8 +104,10 @@ const mobile = {
 export const PLATFORM_ACTION_CENTER_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: "exposed",
+		android: "exposed",
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	capabilityId: "platform_action_center",

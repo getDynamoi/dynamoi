@@ -242,8 +242,10 @@ const DynamoiGetSmartLinkInputSchema =
 export const SMART_LINK_ANALYTICS_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: "exposed",
+		android: "exposed",
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	capabilityId: "smart_link_analytics",

@@ -31,8 +31,10 @@ const hostedCheckout = {
 export const FUNDING_CHECKOUT_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: { excluded: true, reason: hostedCheckout.reason },
+		ios: { excluded: true, reason: hostedCheckout.reason },
+		android: { excluded: true, reason: hostedCheckout.reason },
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	operationId: "billing.funding-checkout.handoff",

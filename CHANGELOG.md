@@ -7,6 +7,12 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.3.6] - 2026-12-03
+
+### Changed
+
+- Refresh generated contract metadata with explicit web, MCP, CLI, WebMCP, iOS, and Android dispositions. Tool schemas and profiles are unchanged.
+
 ## [1.3.5] - 2026-12-03
 
 ### Changed

@@ -71,8 +71,10 @@ const ShopStatusResponseSchema = superRefineWire(
 export const SHOP_PAUSE_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: { excluded: true, reason: SHOP_NATIVE_PARITY.ios.reason },
+		android: { excluded: true, reason: SHOP_NATIVE_PARITY.android.reason },
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	capabilityId: "shop_orders",
@@ -114,8 +116,10 @@ export const SHOP_PAUSE_CONTRACT = {
 export const SHOP_RESUME_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: { excluded: true, reason: SHOP_NATIVE_PARITY.ios.reason },
+		android: { excluded: true, reason: SHOP_NATIVE_PARITY.android.reason },
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	capabilityId: "shop_orders",
@@ -157,8 +161,10 @@ export const SHOP_RESUME_CONTRACT = {
 export const SHOP_RESTART_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: { excluded: true, reason: SHOP_NATIVE_PARITY.ios.reason },
+		android: { excluded: true, reason: SHOP_NATIVE_PARITY.android.reason },
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	capabilityId: "shop_orders",

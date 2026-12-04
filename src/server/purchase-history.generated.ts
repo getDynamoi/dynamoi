@@ -49,8 +49,10 @@ const ShopHistoryResponseSchema = strictWire(
 export const SHOP_HISTORY_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: { excluded: true, reason: SHOP_NATIVE_PARITY.ios.reason },
+		android: { excluded: true, reason: SHOP_NATIVE_PARITY.android.reason },
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	capabilityId: "shop_orders",

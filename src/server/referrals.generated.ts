@@ -118,8 +118,10 @@ const journeys = [
 export const REFERRALS_READ_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: "exposed",
+		android: "exposed",
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	capabilityId: "referrals",
@@ -162,8 +164,10 @@ export const REFERRALS_READ_CONTRACT = {
 export const REFERRALS_CLAIM_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: "exposed",
+		android: "exposed",
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	capabilityId: "referrals",

@@ -183,8 +183,10 @@ const partial = {
 export const GROWTH_AUDIT_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: "exposed",
+		android: "exposed",
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	journeys: ["growth-audit-sample-en-US"],

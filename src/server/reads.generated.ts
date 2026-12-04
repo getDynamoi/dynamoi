@@ -32,8 +32,10 @@ const PlatformStatusInputSchema = strictWire(
 export const ONBOARDING_PLATFORM_STATUS_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: "exposed",
+		android: "exposed",
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	capabilityId: "onboarding_and_auth",

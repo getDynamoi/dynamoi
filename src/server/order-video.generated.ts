@@ -59,8 +59,10 @@ const ShopVideoResponseSchema = superRefineWire(
 export const SHOP_ATTACH_VIDEO_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: { excluded: true, reason: SHOP_NATIVE_PARITY.ios.reason },
+		android: { excluded: true, reason: SHOP_NATIVE_PARITY.android.reason },
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	capabilityId: "shop_orders",
@@ -102,8 +104,10 @@ export const SHOP_ATTACH_VIDEO_CONTRACT = {
 export const SHOP_REPLACE_VIDEO_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: { excluded: true, reason: SHOP_NATIVE_PARITY.ios.reason },
+		android: { excluded: true, reason: SHOP_NATIVE_PARITY.android.reason },
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	capabilityId: "shop_orders",

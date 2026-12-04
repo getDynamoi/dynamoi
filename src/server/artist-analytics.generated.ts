@@ -95,8 +95,10 @@ const artistAnalyticsDescription =
 export const ARTIST_ANALYTICS_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: "exposed",
+		android: "exposed",
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	capabilityId: "artist_analytics",

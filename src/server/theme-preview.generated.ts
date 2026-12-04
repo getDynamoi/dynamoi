@@ -60,8 +60,10 @@ const smartLinkThemePreviewDescription =
 export const SMART_LINK_THEME_PREVIEW_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: "exposed",
+		android: "exposed",
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	capabilityId: "smart_link_theme_preview",

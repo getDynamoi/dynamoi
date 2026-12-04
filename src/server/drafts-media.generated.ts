@@ -88,8 +88,10 @@ const DRAFT_MEDIA_READ_TOOL = {
 export const DRAFT_REOPEN_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: "exposed",
+		android: "exposed",
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	journeys: ["campaign-draft-reopen"],
@@ -134,8 +136,10 @@ export const DRAFT_REOPEN_CONTRACT = {
 export const MEDIA_CATALOG_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: "exposed",
+		android: "exposed",
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	journeys: ["campaign-media-chooser"],
@@ -180,8 +184,10 @@ export const MEDIA_CATALOG_CONTRACT = {
 export const MEDIA_UPLOAD_START_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: "exposed",
+		android: "exposed",
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	journeys: [
@@ -233,8 +239,10 @@ export const MEDIA_UPLOAD_START_CONTRACT = {
 export const MEDIA_UPLOAD_STATUS_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: "exposed",
+		android: "exposed",
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	journeys: ["media-upload-unknown", "media-upload-race"],
@@ -280,8 +288,10 @@ export const MEDIA_UPLOAD_STATUS_CONTRACT = {
 export const MEDIA_UPLOAD_COMPLETE_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: "exposed",
+		android: "exposed",
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	journeys: ["media-upload-unknown", "media-upload-race"],
@@ -327,8 +337,10 @@ export const MEDIA_UPLOAD_COMPLETE_CONTRACT = {
 export const MEDIA_UPLOAD_ABORT_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: "exposed",
+		android: "exposed",
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	journeys: [

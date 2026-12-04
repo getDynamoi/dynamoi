@@ -8,8 +8,10 @@ import { ShopNativePromotionSchema, ShopNativeQuoteResponseSchema, ShopNativeChe
 export const SHOP_ORDERS_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: { excluded: true, reason: SHOP_NATIVE_PARITY.ios.reason },
+		android: { excluded: true, reason: SHOP_NATIVE_PARITY.android.reason },
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	capabilityId: "shop_orders",
@@ -47,8 +49,10 @@ export const SHOP_ORDERS_CONTRACT = {
 export const SHOP_QUOTE_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: { excluded: true, reason: SHOP_NATIVE_PARITY.ios.reason },
+		android: { excluded: true, reason: SHOP_NATIVE_PARITY.android.reason },
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	capabilityId: "shop_orders",
@@ -76,8 +80,10 @@ export const SHOP_QUOTE_CONTRACT = {
 export const SHOP_CHECKOUT_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: { excluded: true, reason: SHOP_NATIVE_PARITY.ios.reason },
+		android: { excluded: true, reason: SHOP_NATIVE_PARITY.android.reason },
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	capabilityId: "shop_orders",

@@ -44,8 +44,10 @@ const protocolOnly = {
 export const OPENAI_SEARCH_CONTRACT = {
 	surfaces: {
 		web: { excluded: true, reason: protocolOnly.reason },
-		mobile: { excluded: true, reason: protocolOnly.reason },
+		ios: { excluded: true, reason: protocolOnly.reason },
+		android: { excluded: true, reason: protocolOnly.reason },
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: { excluded: true, reason: protocolOnly.reason },
 	},
 	operationId: "agent.openai-search",
@@ -71,8 +73,10 @@ export const OPENAI_SEARCH_CONTRACT = {
 export const OPENAI_FETCH_CONTRACT = {
 	surfaces: {
 		web: { excluded: true, reason: protocolOnly.reason },
-		mobile: { excluded: true, reason: protocolOnly.reason },
+		ios: { excluded: true, reason: protocolOnly.reason },
+		android: { excluded: true, reason: protocolOnly.reason },
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: { excluded: true, reason: protocolOnly.reason },
 	},
 	operationId: "agent.openai-fetch",

@@ -181,8 +181,10 @@ const nativeRead = {
 export const ACCOUNT_OVERVIEW_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: "exposed",
+		android: "exposed",
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	capabilityId: "artist_context",
@@ -223,8 +225,10 @@ export const ACCOUNT_OVERVIEW_CONTRACT = {
 export const ARTIST_ROSTER_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: "exposed",
+		android: "exposed",
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	capabilityId: "artist_context",
@@ -267,8 +271,10 @@ export const ARTIST_ROSTER_CONTRACT = {
 export const ARTIST_CONTEXT_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: "exposed",
+		android: "exposed",
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	capabilityId: "artist_context",
@@ -319,8 +325,10 @@ const MobileArtistWorkspaceResponseSchema = Schema.Struct({
 export const ARTIST_WORKSPACE_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: "exposed",
+		android: "exposed",
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	capabilityId: "artist_context",

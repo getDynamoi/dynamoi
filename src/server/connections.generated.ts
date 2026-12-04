@@ -122,8 +122,10 @@ const exposure = {
 export const META_CONNECTION_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: "exposed",
+		android: "exposed",
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	capabilityId: "connected_apps",
@@ -152,8 +154,10 @@ export const META_CONNECTION_CONTRACT = {
 export const YOUTUBE_CONNECTION_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: "exposed",
+		android: "exposed",
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	capabilityId: "connected_apps",

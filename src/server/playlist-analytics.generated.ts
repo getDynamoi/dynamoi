@@ -101,8 +101,10 @@ const PlaylistAnalyticsMcpInputSchema = strictWire(
 export const PLAYLIST_ANALYTICS_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: "exposed",
+		android: "exposed",
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	journeys: ["native-reads"],

@@ -127,8 +127,10 @@ const settingsEvent = Schema.Struct({
 export const AUDIT_SETTINGS_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: "exposed",
+		android: "exposed",
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	capabilityId: "audit_log",

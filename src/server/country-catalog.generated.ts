@@ -39,8 +39,10 @@ const NativeResponseSchema = Schema.Struct({
 export const CAMPAIGN_COUNTRIES_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: "exposed",
+		android: "exposed",
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	journeys: ["campaign-countries-native"],

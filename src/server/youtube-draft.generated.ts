@@ -195,8 +195,10 @@ const paramsSchema = Schema.Struct({
 export const YOUTUBE_DRAFT_SETUP_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: "exposed",
+		android: "exposed",
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	journeys: [

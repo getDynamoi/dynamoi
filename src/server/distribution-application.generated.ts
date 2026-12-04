@@ -51,8 +51,10 @@ const pendingBehavior = {
 export const DISTRIBUTION_APPLICATION_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: "exposed",
+		android: "exposed",
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	journeys: ["distribution-application-submit"],

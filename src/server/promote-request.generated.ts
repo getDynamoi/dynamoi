@@ -54,8 +54,10 @@ const MobilePromoteRequestSchema = Schema.Struct({
 export const SMART_LINK_PROMOTE_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: "exposed",
+		android: "exposed",
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	capabilityId: "smart_link_promote_request",

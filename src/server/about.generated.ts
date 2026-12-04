@@ -37,8 +37,10 @@ const excluded = {
 export const AGENT_ABOUT_CONTRACT = {
 	surfaces: {
 		web: "exposed",
-		mobile: "exposed",
+		ios: { excluded: true, reason: excluded.reason },
+		android: { excluded: true, reason: excluded.reason },
 		mcp: "exposed",
+		cli: "exposed",
 		webmcp: "exposed",
 	},
 	capabilityId: "agent_orientation",

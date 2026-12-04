@@ -102,7 +102,7 @@ export const DRAFT_REOPEN_CONTRACT = {
 			fixtures: ["commerce-eur.json", "commerce-jpy.json"],
 			evidence: [
 				{
-					path: "packages/mobile-api-data/src/contract-smart-campaign-budget.ts",
+					path: "packages/application-api-contract/src/mobile/contract-smart-campaign-budget.ts",
 					symbols: ["budgetAmountMinor", "currencyExponent"],
 				},
 				{
@@ -114,7 +114,7 @@ export const DRAFT_REOPEN_CONTRACT = {
 					symbols: ["AppMoney", "currencyExponent"],
 				},
 				{
-					path: "packages/mobile-api-data/src/contract-youtube-campaign-setup.ts",
+					path: "packages/application-api-contract/src/mobile/contract-youtube-campaign-setup.ts",
 					symbols: ["maximumDailyBudgetMinor", "currencyExponent"],
 				},
 			],
@@ -148,7 +148,7 @@ export const MEDIA_CATALOG_CONTRACT = {
 			fixtures: ["commerce-eur.json", "commerce-jpy.json"],
 			evidence: [
 				{
-					path: "packages/mobile-api-data/src/contract-smart-campaign-budget.ts",
+					path: "packages/application-api-contract/src/mobile/contract-smart-campaign-budget.ts",
 					symbols: ["budgetAmountMinor", "currencyExponent"],
 				},
 				{
@@ -160,7 +160,7 @@ export const MEDIA_CATALOG_CONTRACT = {
 					symbols: ["AppMoney", "currencyExponent"],
 				},
 				{
-					path: "packages/mobile-api-data/src/contract-youtube-campaign-setup.ts",
+					path: "packages/application-api-contract/src/mobile/contract-youtube-campaign-setup.ts",
 					symbols: ["maximumDailyBudgetMinor", "currencyExponent"],
 				},
 			],
@@ -201,7 +201,7 @@ export const MEDIA_UPLOAD_START_CONTRACT = {
 			fixtures: ["commerce-eur.json", "commerce-jpy.json"],
 			evidence: [
 				{
-					path: "packages/mobile-api-data/src/contract-smart-campaign-budget.ts",
+					path: "packages/application-api-contract/src/mobile/contract-smart-campaign-budget.ts",
 					symbols: ["budgetAmountMinor", "currencyExponent"],
 				},
 				{
@@ -213,7 +213,7 @@ export const MEDIA_UPLOAD_START_CONTRACT = {
 					symbols: ["AppMoney", "currencyExponent"],
 				},
 				{
-					path: "packages/mobile-api-data/src/contract-youtube-campaign-setup.ts",
+					path: "packages/application-api-contract/src/mobile/contract-youtube-campaign-setup.ts",
 					symbols: ["maximumDailyBudgetMinor", "currencyExponent"],
 				},
 			],
@@ -248,7 +248,7 @@ export const MEDIA_UPLOAD_STATUS_CONTRACT = {
 			fixtures: ["commerce-eur.json", "commerce-jpy.json"],
 			evidence: [
 				{
-					path: "packages/mobile-api-data/src/contract-smart-campaign-budget.ts",
+					path: "packages/application-api-contract/src/mobile/contract-smart-campaign-budget.ts",
 					symbols: ["budgetAmountMinor", "currencyExponent"],
 				},
 				{
@@ -260,7 +260,7 @@ export const MEDIA_UPLOAD_STATUS_CONTRACT = {
 					symbols: ["AppMoney", "currencyExponent"],
 				},
 				{
-					path: "packages/mobile-api-data/src/contract-youtube-campaign-setup.ts",
+					path: "packages/application-api-contract/src/mobile/contract-youtube-campaign-setup.ts",
 					symbols: ["maximumDailyBudgetMinor", "currencyExponent"],
 				},
 			],
@@ -295,7 +295,7 @@ export const MEDIA_UPLOAD_COMPLETE_CONTRACT = {
 			fixtures: ["commerce-eur.json", "commerce-jpy.json"],
 			evidence: [
 				{
-					path: "packages/mobile-api-data/src/contract-smart-campaign-budget.ts",
+					path: "packages/application-api-contract/src/mobile/contract-smart-campaign-budget.ts",
 					symbols: ["budgetAmountMinor", "currencyExponent"],
 				},
 				{
@@ -307,7 +307,7 @@ export const MEDIA_UPLOAD_COMPLETE_CONTRACT = {
 					symbols: ["AppMoney", "currencyExponent"],
 				},
 				{
-					path: "packages/mobile-api-data/src/contract-youtube-campaign-setup.ts",
+					path: "packages/application-api-contract/src/mobile/contract-youtube-campaign-setup.ts",
 					symbols: ["maximumDailyBudgetMinor", "currencyExponent"],
 				},
 			],
@@ -348,7 +348,7 @@ export const MEDIA_UPLOAD_ABORT_CONTRACT = {
 			fixtures: ["commerce-eur.json", "commerce-jpy.json"],
 			evidence: [
 				{
-					path: "packages/mobile-api-data/src/contract-smart-campaign-budget.ts",
+					path: "packages/application-api-contract/src/mobile/contract-smart-campaign-budget.ts",
 					symbols: ["budgetAmountMinor", "currencyExponent"],
 				},
 				{
@@ -360,7 +360,7 @@ export const MEDIA_UPLOAD_ABORT_CONTRACT = {
 					symbols: ["AppMoney", "currencyExponent"],
 				},
 				{
-					path: "packages/mobile-api-data/src/contract-youtube-campaign-setup.ts",
+					path: "packages/application-api-contract/src/mobile/contract-youtube-campaign-setup.ts",
 					symbols: ["maximumDailyBudgetMinor", "currencyExponent"],
 				},
 			],

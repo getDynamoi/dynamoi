@@ -214,7 +214,7 @@ export const YOUTUBE_DRAFT_SETUP_CONTRACT = {
 			fixtures: ["commerce-eur.json", "commerce-jpy.json"],
 			evidence: [
 				{
-					path: "packages/mobile-api-data/src/contract-youtube-campaign-setup.ts",
+					path: "packages/application-api-contract/src/mobile/contract-youtube-campaign-setup.ts",
 					symbols: ["maximumDailyBudgetMinor", "currencyExponent"],
 				},
 				{

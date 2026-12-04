@@ -34,7 +34,7 @@ export const CAMPAIGN_DRAFTS_CONTRACT = {
 		currency: {
 			evidence: [
 				{
-					path: "packages/mobile-api-data/src/contract-smart-campaign-budget.ts",
+					path: "packages/application-api-contract/src/mobile/contract-smart-campaign-budget.ts",
 					symbols: ["budgetAmountMinor", "currencyExponent"],
 				},
 				{
@@ -46,7 +46,7 @@ export const CAMPAIGN_DRAFTS_CONTRACT = {
 					symbols: ["AppMoney", "currencyExponent"],
 				},
 				{
-					path: "packages/mobile-api-data/src/contract-youtube-campaign-setup.ts",
+					path: "packages/application-api-contract/src/mobile/contract-youtube-campaign-setup.ts",
 					symbols: ["maximumDailyBudgetMinor", "currencyExponent"],
 				},
 			],

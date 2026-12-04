@@ -7,6 +7,12 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.3.5] - 2026-12-03
+
+### Changed
+
+- Point generated mobile contract source metadata to its canonical application contract owner; public tool schemas and wire behavior remain unchanged.
+
 ## [1.3.4] - 2026-12-03
 
 ### Changed

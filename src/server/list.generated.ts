@@ -473,7 +473,7 @@ const currencyProof = {
 		fixtures: ["commerce-eur.json", "commerce-jpy.json"],
 		evidence: [
 			{
-				path: "packages/mobile-api-data/src/contract-campaigns.ts",
+				path: "packages/application-api-contract/src/mobile/contract-campaigns.ts",
 				symbols: ["amountMinor", "currencyExponent"],
 			},
 			{

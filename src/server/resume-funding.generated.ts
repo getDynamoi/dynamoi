@@ -91,7 +91,7 @@ export const CAMPAIGN_RESUME_FUNDING_CONTRACT = {
 		currency: {
 			evidence: [
 				{
-					path: "packages/mobile-api-data/src/contract-campaigns.ts",
+					path: "packages/application-api-contract/src/mobile/contract-campaigns.ts",
 					symbols: ["amountMinor", "currencyExponent"],
 				},
 				{

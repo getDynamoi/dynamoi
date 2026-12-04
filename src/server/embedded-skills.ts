@@ -4,7 +4,7 @@ import {
 	ProtocolError,
 	ProtocolErrorCode,
 } from "@modelcontextprotocol/server";
-import { Schema } from "effect";
+import { Effect, Schema } from "effect";
 import {
 	DYNAMOI_EMBEDDED_SKILLS,
 	type EmbeddedSkill,
@@ -32,9 +32,13 @@ const SkillsGetParams = Schema.toStandardSchemaV1(
 	Schema.Struct({ uri: Schema.String }),
 );
 
-function invalidParams(message: string): ProtocolError {
-	return new ProtocolError(ProtocolErrorCode.InvalidParams, message);
-}
+class InvalidSkillsParams extends Schema.TaggedError<
+	InvalidSkillsParams,
+	{ readonly brand: unique symbol }
+>()("InvalidSkillsParams", { message: Schema.String }) {}
+
+const invalidParams = (error: InvalidSkillsParams) =>
+	new ProtocolError(ProtocolErrorCode.InvalidParams, error.message);
 
 /** Advertised in `initialize` capabilities on every profile. */
 export const DYNAMOI_SKILLS_CAPABILITY = {
@@ -57,30 +61,43 @@ export function registerDynamoiEmbeddedSkills(
 	};
 	const cache = { cacheScope: "public", ttlMs: SKILLS_CACHE_HINT.ttlMs };
 
+	const list = Effect.fn("Mcp.skillsList")(function* (
+		params: { cursor?: string | undefined } | undefined,
+	) {
+		// The catalog is a single page, so no cursor is ever issued.
+		if (params?.cursor !== undefined) {
+			return yield* new InvalidSkillsParams({
+				message: "Invalid skills/list cursor",
+			});
+		}
+		return {
+			...cache,
+			resultType: "complete" as const,
+			skills: DYNAMOI_EMBEDDED_SKILLS.map(entry),
+		};
+	});
+	const get = Effect.fn("Mcp.skillsGet")(function* (uri: string) {
+		const skill = DYNAMOI_EMBEDDED_SKILLS.find(
+			(item) => skillUri(item) === uri,
+		);
+		if (!skill) {
+			return yield* new InvalidSkillsParams({
+				message: `Unknown skill: ${uri}`,
+			});
+		}
+		return { ...cache, skill: entry(skill) };
+	});
+
 	server.server.setRequestHandler(
 		"skills/list",
 		{ params: SkillsListParams },
-		(params) => {
-			// The catalog is a single page, so no cursor is ever issued.
-			if (params?.cursor !== undefined)
-				throw invalidParams("Invalid skills/list cursor");
-			return {
-				...cache,
-				resultType: "complete",
-				skills: DYNAMOI_EMBEDDED_SKILLS.map(entry),
-			};
-		},
+		(params) =>
+			Effect.runSync(list(params).pipe(Effect.mapError(invalidParams))),
 	);
 	server.server.setRequestHandler(
 		"skills/get",
 		{ params: SkillsGetParams },
-		({ uri }) => {
-			const skill = DYNAMOI_EMBEDDED_SKILLS.find(
-				(item) => skillUri(item) === uri,
-			);
-			if (!skill) throw invalidParams(`Unknown skill: ${uri}`);
-			return { ...cache, skill: entry(skill) };
-		},
+		({ uri }) => Effect.runSync(get(uri).pipe(Effect.mapError(invalidParams))),
 	);
 
 	for (const skill of DYNAMOI_EMBEDDED_SKILLS) {
@@ -94,7 +111,7 @@ export function registerDynamoiEmbeddedSkills(
 				mimeType: "text/markdown",
 				title: skill.name,
 			},
-			async () => ({
+			() => ({
 				contents: [
 					{ mimeType: "text/markdown", text: skill[toolProfile].text, uri },
 				],

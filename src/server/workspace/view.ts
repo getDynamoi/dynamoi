@@ -1,10 +1,14 @@
+import type * as Cause from "effect/Cause";
+import * as Effect from "effect/Effect";
+import * as Queue from "effect/Queue";
+import * as Result from "effect/Result";
 import { createWorkspaceReader } from "./access";
 import {
-	clearDeniedInitialContext,
+	initialDenial,
 	envelope,
 	errorMessage,
 	openLinkMessage,
-	type WorkspaceBridge,
+	WorkspaceReadError,
 } from "./boundary";
 import {
 	artists,
@@ -21,18 +25,18 @@ import {
 } from "./data";
 import { createWorkspaceRenderer, type Page } from "./render";
 
-export type { WorkspaceBridge } from "./boundary";
+import { updateWorkspaceModelContext, WorkspaceApp } from "./sdk";
+
+export type WorkspaceAction = Effect.Effect<void, never, WorkspaceApp>;
+export type ContextCommand = { epoch: number; text: string } | null;
 /** Selection generations prevent old responses crossing artist, route and record boundaries. */
 export function createWorkspaceView(
 	root: HTMLElement,
-	bridge: WorkspaceBridge,
+	status: HTMLElement,
+	contextQueue: Queue.Queue<ContextCommand, Cause.Done>,
+	dispatch: (action: WorkspaceAction) => void,
 ) {
 	const doc = root.ownerDocument;
-	const connectionStatus = doc.getElementById("connection");
-	if (!connectionStatus) {
-		throw new Error("Workspace connection status is missing.");
-	}
-	const status: HTMLElement = connectionStatus;
 	let roster: WorkspaceArtist[] = [];
 	let rosterCursor: string | undefined;
 	let rosterError: string | undefined;
@@ -56,31 +60,50 @@ export function createWorkspaceView(
 	let routeEpoch = 0;
 	let targetEpoch = 0;
 	let revoked = false;
-	let contextQueue: Promise<null> = Promise.resolve(null);
 	let shared = false;
 	let incomingPath: unknown;
 	const { node, button, renderList, renderDetail, renderArtistSelector } =
 		createWorkspaceRenderer(doc);
 	function clearShared() {
 		shareMessage = "";
-		if (!shared) {
+		if (shared) {
+			Queue.offerUnsafe(contextQueue, null);
+		}
+	}
+	const writeContext = Effect.fn("Workspace.writeContext")(function* (
+		command: ContextCommand,
+	) {
+		if (command && (disposed || command.epoch !== detailEpoch)) {
 			return;
 		}
-		contextQueue = contextQueue.then(async () => {
-			try {
-				await bridge.updateModelContext({ content: [] });
-				shared = false;
-			} catch {
-				if (!disposed) {
-					shareMessage =
-						"The host could not clear conversation context. Clear it in your host before continuing.";
-					status.textContent = shareMessage;
-					render();
-				}
-			}
-			return null;
-		});
-	}
+		const app = yield* WorkspaceApp;
+		if (command) {
+			// Once admitted, the host may apply this write even if its response fails.
+			shared = true;
+		}
+		const result = yield* Effect.result(
+			updateWorkspaceModelContext(app, {
+				content: command ? [{ text: command.text, type: "text" }] : [],
+			}),
+		);
+		const succeeded = Result.isSuccess(result);
+		if (!command && succeeded) {
+			shared = false;
+		}
+		if (disposed || (command && command.epoch !== detailEpoch)) {
+			return;
+		}
+		if (command) {
+			shareMessage = succeeded
+				? "Selected record is available for your next conversation turn."
+				: "This host could not share the selection. Use the individual read tools in your conversation.";
+		} else if (!succeeded) {
+			shareMessage =
+				"The host could not clear conversation context. Clear it in your host before continuing.";
+			status.textContent = shareMessage;
+		}
+		render();
+	});
 	function invalidate(clearContext = true) {
 		pageEpoch += 1;
 		detailEpoch += 1;
@@ -94,17 +117,17 @@ export function createWorkspaceView(
 		}
 	}
 	const read = createWorkspaceReader(
-		bridge,
 		() => ({
 			artistId: artist?.id,
 			canRead,
 			connected,
-			detailEpoch,
 			disposed,
 			targetEpoch,
 		}),
 		(message) => {
 			targetEpoch += 1;
+			routeEpoch += 1;
+			rosterEpoch += 1;
 			invalidate();
 			canRead = false;
 			canShare = false;
@@ -127,54 +150,48 @@ export function createWorkspaceView(
 			render();
 		},
 	);
-	async function loadRoster() {
-		rosterEpoch += 1;
-		const epoch = rosterEpoch;
-		try {
-			const data = await read("dynamoi_list_artists", {
+	const loadRoster = Effect.fn("Workspace.loadRoster")(function* () {
+		const epoch = ++rosterEpoch;
+		const result = yield* Effect.result(
+			read("dynamoi_list_artists", {
 				format: "json",
 				limit: 50,
 				...(rosterCursor ? { cursor: rosterCursor } : {}),
-			});
-			if (disposed || epoch !== rosterEpoch) {
-				return;
-			}
-			const ids = new Set(roster.map((row) => row.id));
-			if (
-				!Array.isArray(data.artists) ||
-				artists(data.artists).length !== data.artists.length
-			) {
-				throw new Error(
-					"This read returned an incomplete artist roster. Retry before treating it as complete.",
-				);
-			}
-			roster = [
-				...roster,
-				...artists(data.artists).filter((row) => !ids.has(row.id)),
-			];
-			rosterCursor = cursor(data.nextCursor);
-			rosterError = undefined;
-		} catch (error) {
-			if (!disposed && epoch === rosterEpoch) {
-				rosterError = errorMessage(error);
+			}),
+		);
+		if (disposed || epoch !== rosterEpoch) {
+			return;
+		}
+		if (Result.isFailure(result)) {
+			rosterError = errorMessage(result.failure);
+		} else {
+			const data = result.success;
+			const rows = artists(data.artists);
+			if (!Array.isArray(data.artists) || rows.length !== data.artists.length) {
+				rosterError =
+					"This read returned an incomplete artist roster. Retry before treating it as complete.";
+			} else {
+				const ids = new Set(roster.map((row) => row.id));
+				roster = [...roster, ...rows.filter((row) => !ids.has(row.id))];
+				rosterCursor = cursor(data.nextCursor);
+				rosterError = undefined;
 			}
 		}
 		render();
-	}
-	async function loadPage(append = false) {
+	});
+	const loadPage = Effect.fn("Workspace.loadPage")(function* (append = false) {
 		if (!artist) {
 			return;
 		}
-		pageEpoch += 1;
-		const epoch = pageEpoch;
+		const epoch = ++pageEpoch;
 		const artistId = artist.id;
 		const kind = tab;
 		const previous = append ? page.rows : [];
 		const next = append ? page.next : undefined;
 		page = { loading: true, rows: previous };
 		render();
-		try {
-			const data = await read(
+		const result = yield* Effect.result(
+			read(
 				kind === "campaign"
 					? "dynamoi_list_campaigns"
 					: "dynamoi_list_smart_links",
@@ -184,20 +201,24 @@ export function createWorkspaceView(
 					limit: 20,
 					...(next ? { cursor: next } : {}),
 				},
-			);
-			if (disposed || epoch !== pageEpoch) {
-				return;
-			}
+			),
+		);
+		if (disposed || epoch !== pageEpoch) {
+			return;
+		}
+		if (Result.isFailure(result)) {
+			page = {
+				error: errorMessage(result.failure),
+				loading: false,
+				next,
+				rows: previous,
+			};
+		} else {
+			const data = result.success;
 			const items = kind === "campaign" ? data.campaigns : data.smartLinks;
 			const rows = (Array.isArray(items) ? items : [])
 				.slice(0, 50)
-				.flatMap((item) => {
-					try {
-						return [projectRecord(kind, item, artistId)];
-					} catch {
-						return [];
-					}
-				});
+				.flatMap((item) => projectRecord(kind, item, artistId) ?? []);
 			const skipped = Array.isArray(items) ? items.length - rows.length : 1;
 			const ids = new Set(previous.map((row) => row.id));
 			page = {
@@ -211,28 +232,13 @@ export function createWorkspaceView(
 					: {}),
 				rows: [...previous, ...rows.filter((row) => !ids.has(row.id))],
 			};
-		} catch (error) {
-			if (!disposed && epoch === pageEpoch) {
-				page = {
-					error: errorMessage(error),
-					loading: false,
-					next,
-					rows: previous,
-				};
-			}
 		}
 		render();
-	}
-	async function chooseInitialArtist(preserveContext = true) {
-		const selected =
-			preserveContext && shared
-				? undefined
-				: initialArtist(roster, rosterCursor);
-		if (selected) {
-			await chooseArtist(selected, !preserveContext);
-		}
-	}
-	async function chooseArtist(value: WorkspaceArtist, clearContext = true) {
+	});
+	const chooseArtist = Effect.fn("Workspace.chooseArtist")(function* (
+		value: WorkspaceArtist,
+		clearContext = true,
+	) {
 		targetEpoch += 1;
 		invalidate(clearContext);
 		status.textContent = "Read-only workspace";
@@ -244,169 +250,194 @@ export function createWorkspaceView(
 			name: value.name,
 		};
 		render();
-		await loadPage();
-	}
-	async function chooseRecord(kind: "campaign" | "smartlink", id: string) {
+		yield* loadPage();
+	});
+	const chooseInitialArtist = Effect.fn("Workspace.chooseInitialArtist")(
+		function* (preserveContext = true) {
+			const selected =
+				preserveContext && shared
+					? undefined
+					: initialArtist(roster, rosterCursor);
+			if (selected) {
+				yield* chooseArtist(selected, !preserveContext);
+			}
+		},
+	);
+	const readRecord = Effect.fn("Workspace.readRecord")(function* (
+		kind: "campaign" | "smartlink",
+		id: string,
+		artistId: string,
+		epoch: number,
+	) {
+		const knownType = page.rows.find((row) => row.id === id)?.campaignType;
+		const ownershipError = () =>
+			new WorkspaceReadError({
+				message:
+					"This record is outside the selected artist. Choose it from an authorized artist.",
+			});
+		let data = yield* read(
+			kind === "campaign" ? "dynamoi_get_campaign" : "dynamoi_get_smart_link",
+			kind === "campaign"
+				? {
+						campaignId: id,
+						format: "json",
+						includeAnalytics: true,
+						includeChannelResults: knownType === "YOUTUBE",
+					}
+				: { format: "json", includeAnalytics: true, playLinkId: id },
+		);
+		if (disposed || epoch !== detailEpoch) {
+			return;
+		}
+		if (data.artistId !== artistId || data.id !== id) {
+			return yield* ownershipError();
+		}
+		if (
+			kind === "campaign" &&
+			knownType !== "YOUTUBE" &&
+			data.campaignType === "YOUTUBE"
+		) {
+			const channelData = yield* read("dynamoi_get_campaign", {
+				campaignId: id,
+				format: "json",
+				includeAnalytics: false,
+				includeChannelResults: true,
+			});
+			if (disposed || epoch !== detailEpoch) {
+				return;
+			}
+			if (channelData.artistId !== artistId || channelData.id !== id) {
+				return yield* ownershipError();
+			}
+			data = { ...data, channelResults: channelData.channelResults };
+		}
+		return projectRecord(kind, data, artistId, "detail");
+	});
+	const chooseRecord = Effect.fn("Workspace.chooseRecord")(function* (
+		kind: "campaign" | "smartlink",
+		id: string,
+	) {
 		if (!(artist && UUID.test(id))) {
 			return;
 		}
-		const artistId = artist.id;
-		detailEpoch += 1;
-		const epoch = detailEpoch;
+		const epoch = ++detailEpoch;
 		clearShared();
 		detail = undefined;
 		selectedId = id;
 		detailLoading = true;
 		detailError = undefined;
 		render();
-		try {
-			const knownType = page.rows.find((row) => row.id === id)?.campaignType;
-			let data = await read(
-				kind === "campaign" ? "dynamoi_get_campaign" : "dynamoi_get_smart_link",
-				kind === "campaign"
-					? {
-							campaignId: id,
-							format: "json",
-							includeAnalytics: true,
-							includeChannelResults: knownType === "YOUTUBE",
-						}
-					: { format: "json", includeAnalytics: true, playLinkId: id },
-			);
-			if (disposed || epoch !== detailEpoch) {
-				return;
-			}
-			if (data.artistId !== artistId || data.id !== id) {
-				throw new Error(
-					"This record is outside the selected artist. Choose it from an authorized artist.",
-				);
-			}
-			if (
-				kind === "campaign" &&
-				knownType !== "YOUTUBE" &&
-				data.campaignType === "YOUTUBE"
-			) {
-				const channelData = await read("dynamoi_get_campaign", {
-					campaignId: id,
-					format: "json",
-					includeAnalytics: false,
-					includeChannelResults: true,
-				});
-				if (disposed || epoch !== detailEpoch) {
-					return;
-				}
-				if (channelData.artistId !== artistId || channelData.id !== id) {
-					throw new Error(
-						"This record is outside the selected artist. Choose it from an authorized artist.",
-					);
-				}
-				data = { ...data, channelResults: channelData.channelResults };
-			}
-			detail = projectRecord(kind, data, artistId, "detail");
-		} catch (error) {
-			if (!disposed && epoch === detailEpoch) {
-				detailError = errorMessage(error);
-			}
+		const result = yield* Effect.result(readRecord(kind, id, artist.id, epoch));
+		if (disposed || epoch !== detailEpoch) {
+			return;
 		}
-		if (!disposed && epoch === detailEpoch) {
-			detailLoading = false;
-			render();
+		if (Result.isFailure(result)) {
+			detailError = errorMessage(result.failure);
+		} else if (result.success) {
+			detail = result.success;
+		} else {
+			detailError = "This record could not be loaded.";
 		}
-	}
-	async function useInConversation() {
+		detailLoading = false;
+		render();
+	});
+	function useInConversation() {
 		if (!(detail && canShare) || disposed) {
 			return;
 		}
-		const record = detail;
-		const epoch = detailEpoch;
+		Queue.offerUnsafe(contextQueue, {
+			epoch: detailEpoch,
+			text: selectedContext(detail),
+		});
 		shareMessage = "Sharing selected record…";
 		render();
-		contextQueue = contextQueue.then(async () => {
-			if (disposed || epoch !== detailEpoch) {
-				return null;
-			}
-			shared = true;
-			try {
-				await bridge.updateModelContext({
-					content: [{ text: selectedContext(record), type: "text" }],
-				});
-				if (!disposed && epoch === detailEpoch) {
-					shareMessage =
-						"Selected record is available for your next conversation turn.";
-				}
-			} catch {
-				if (!disposed && epoch === detailEpoch) {
-					shareMessage =
-						"This host could not share the selection. Use the individual read tools in your conversation.";
-				}
-			}
-			render();
-			return null;
-		});
-		await contextQueue;
 	}
-	async function route(value: unknown, clearContext = true) {
+	const route = Effect.fn("Workspace.route")(function* (
+		value: unknown,
+		clearContext = true,
+	) {
 		targetEpoch += 1;
 		incomingPath = value;
-		routeEpoch += 1;
-		const epoch = routeEpoch;
+		const epoch = ++routeEpoch;
 		invalidate(clearContext);
 		artist = undefined;
 		render();
-		try {
-			const parsed = parseDeepLink(value);
-			if (!(initialized && connected && canRead)) {
-				return;
-			}
-			if (!parsed) {
-				await chooseInitialArtist(!clearContext);
-				return;
-			}
-			// Reauthorize incoming artist even when present in an earlier roster.
-			const data = await read("dynamoi_list_artists", {
+		const parsed = parseDeepLink(value);
+		if (parsed === undefined) {
+			detailError = "Unsupported workspace link.";
+			render();
+			return;
+		}
+		if (!(initialized && connected && canRead)) {
+			return;
+		}
+		if (!parsed) {
+			yield* chooseInitialArtist(!clearContext);
+			return;
+		}
+		// Reauthorize incoming artist even when present in an earlier roster.
+		const result = yield* Effect.result(
+			read("dynamoi_list_artists", {
 				artistId: parsed.artistId,
 				format: "json",
-			});
-			if (disposed || epoch !== routeEpoch) {
-				return;
-			}
-			if (data.id !== parsed.artistId || !text(data.name)) {
-				throw new Error("This record could not be loaded.");
-			}
-			const selected = { id: parsed.artistId, name: text(data.name) };
-			if (!roster.some((row) => row.id === selected.id)) {
-				roster = [...roster, selected];
-			}
-			tab = parsed.kind ?? "campaign";
-			await chooseArtist(selected, clearContext);
-			if (!disposed && epoch === routeEpoch && parsed.kind && parsed.id) {
-				await chooseRecord(parsed.kind, parsed.id);
-			}
-		} catch (error) {
-			if (!disposed && epoch === routeEpoch) {
-				detailError = errorMessage(error);
-				render();
-			}
+			}),
+		);
+		if (disposed || epoch !== routeEpoch) {
+			return;
 		}
-	}
-	async function openPublicLink() {
+		if (Result.isFailure(result)) {
+			detailError = errorMessage(result.failure);
+			render();
+			return;
+		}
+		const data = result.success;
+		const name = text(data.name);
+		if (data.id !== parsed.artistId || !name) {
+			detailError = "This record could not be loaded.";
+			render();
+			return;
+		}
+		const selected = { id: parsed.artistId, name };
+		if (!roster.some((row) => row.id === selected.id)) {
+			roster = [...roster, selected];
+		}
+		tab = parsed.kind ?? "campaign";
+		yield* chooseArtist(selected, clearContext);
+		if (!disposed && epoch === routeEpoch && parsed.kind && parsed.id) {
+			yield* chooseRecord(parsed.kind, parsed.id);
+		}
+	});
+	const openPublicLink = Effect.fn("Workspace.openPublicLink")(function* () {
 		const url = publicLink(detail?.url);
 		const epoch = detailEpoch;
 		if (!(url && canOpen && detail?.isPublic === true) || disposed) {
 			return;
 		}
-		const message = await openLinkMessage(bridge, url);
+		const message = yield* openLinkMessage(url);
 		if (!disposed && epoch === detailEpoch) {
 			shareMessage = message;
+			render();
 		}
-		render();
-	}
-	function selectTab(kind: "campaign" | "smartlink") {
+	});
+	const selectTab = Effect.fn("Workspace.selectTab")(function* (
+		kind: "campaign" | "smartlink",
+	) {
 		routeEpoch += 1;
 		incomingPath = undefined;
 		invalidate();
 		tab = kind;
-		void loadPage();
-	}
+		yield* loadPage();
+	});
+	const selectArtist = Effect.fn("Workspace.selectArtist")(function* (
+		id: string,
+	) {
+		routeEpoch += 1;
+		incomingPath = undefined;
+		const selected = roster.find((row) => row.id === id);
+		if (selected) {
+			yield* chooseArtist(selected);
+		}
+	});
 	function render() {
 		if (disposed) {
 			return;
@@ -437,24 +468,17 @@ export function createWorkspaceView(
 			return;
 		}
 		const { label, select } = renderArtistSelector(roster, artist?.id, canRead);
-		select.onchange = () => {
-			routeEpoch += 1;
-			incomingPath = undefined;
-			const selected = roster.find((row) => row.id === select.value);
-			if (selected) {
-				void chooseArtist(selected);
-			}
-		};
+		select.onchange = () => dispatch(selectArtist(select.value));
 		root.append(label, select);
 		if (rosterCursor) {
 			root.append(
-				button("More artists", () => void loadRoster(), "artists-more"),
+				button("More artists", () => dispatch(loadRoster()), "artists-more"),
 			);
 		}
 		if (rosterError) {
 			root.append(
 				node("p", rosterError),
-				button("Retry artists", () => void loadRoster()),
+				button("Retry artists", () => dispatch(loadRoster())),
 			);
 		}
 		if (!canRead) {
@@ -472,26 +496,34 @@ export function createWorkspaceView(
 			["campaign", "Campaigns"],
 			["smartlink", "Smart Links"],
 		] as const) {
-			const control = button(title, () => selectTab(kind), kind);
+			const control = button(title, () => dispatch(selectTab(kind)), kind);
 			control.setAttribute("aria-pressed", String(tab === kind));
 			nav.append(control);
 		}
 		root.append(nav);
 		const columns = node("div");
 		columns.className = "columns";
-		const list = renderList({ chooseRecord, loadPage, page, selectedId, tab });
+		const selectRecord = (kind: "campaign" | "smartlink", id: string) =>
+			dispatch(chooseRecord(kind, id));
+		const list = renderList({
+			chooseRecord: selectRecord,
+			loadPage: (append) => dispatch(loadPage(append)),
+			page,
+			selectedId,
+			tab,
+		});
 		const panel = renderDetail({
 			canOpen,
 			canShare,
-			chooseRecord,
+			chooseRecord: selectRecord,
 			detail,
 			detailError,
 			detailLoading,
-			openPublicLink,
+			openPublicLink: () => dispatch(openPublicLink()),
 			selectedId,
 			shareMessage,
 			tab,
-			useInConversation,
+			useInConversation: () => dispatch(Effect.sync(useInConversation)),
 		});
 		columns.append(list, panel);
 		root.append(columns);
@@ -502,8 +534,12 @@ export function createWorkspaceView(
 		}
 	}
 	return {
+		writeContext,
 		// Pure teardown leaves the deliberate attachment with the host; target/auth changes clear it.
 		dispose() {
+			if (disposed) {
+				return;
+			}
 			targetEpoch += 1;
 			routeEpoch += 1;
 			rosterEpoch += 1;
@@ -512,7 +548,10 @@ export function createWorkspaceView(
 			disposed = true;
 			root.replaceChildren();
 		},
-		hostContext(context: Record<string, unknown>, hydration = false) {
+		hostContext: Effect.fn("Workspace.hostContext")(function* (
+			context: Record<string, unknown>,
+			hydration = false,
+		) {
 			if (context.theme === "dark" || context.theme === "light") {
 				doc.documentElement.style.colorScheme = context.theme;
 			}
@@ -526,49 +565,51 @@ export function createWorkspaceView(
 			if ((hydration || !connected) && shared) {
 				incomingPath = undefined;
 			} else if (Object.hasOwn(context, "openai/deepLink")) {
-				void route(context["openai/deepLink"], !(hydration || !connected));
+				yield* route(context["openai/deepLink"], !(hydration || !connected));
 			}
-		},
-		initial(result: unknown) {
+		}),
+		initial: Effect.fn("Workspace.initial")(function* (result: unknown) {
 			targetEpoch += 1;
 			rosterEpoch += 1;
 			routeEpoch += 1;
 			invalidate(false);
 			artist = undefined;
-			try {
-				const data = envelope(result);
-				if (
-					!Array.isArray(data.artists) ||
-					data.artists.length > 50 ||
-					artists(data.artists).length !== data.artists.length
-				) {
-					throw new Error(
-						"This read returned an incomplete artist roster. Retry before treating this account as empty.",
-					);
-				}
-				roster = artists(data.artists);
+			const response = envelope(result);
+			const data = Result.isSuccess(response) ? response.success : undefined;
+			const rows = artists(data?.artists);
+			if (
+				Array.isArray(data?.artists) &&
+				data.artists.length <= 50 &&
+				rows.length === data.artists.length
+			) {
+				roster = rows;
 				rosterCursor = cursor(data.nextCursor);
 				initialized = true;
 				revoked = false;
 				if (connected && canRead) {
-					if (incomingPath === undefined) {
-						void chooseInitialArtist();
-					} else {
-						void route(incomingPath);
-					}
+					render();
+					yield* incomingPath === undefined
+						? chooseInitialArtist()
+						: route(incomingPath);
+					return;
 				}
-			} catch (error) {
-				revoked = clearDeniedInitialContext(result, clearShared);
+			} else {
+				revoked = initialDenial(result) !== undefined;
+				if (revoked) {
+					clearShared();
+				}
 				initialized = false;
 				roster = [];
 				connected = false;
 				canRead = false;
 				canShare = false;
-				status.textContent = errorMessage(error);
+				status.textContent = Result.isFailure(response)
+					? errorMessage(response.failure)
+					: "This read returned an incomplete artist roster. Retry before treating this account as empty.";
 			}
 			render();
-		},
-		setConnected(
+		}),
+		setConnected: Effect.fn("Workspace.setConnected")(function* (
 			readSupported: boolean,
 			contextSupported: boolean,
 			linksSupported: boolean,
@@ -582,13 +623,12 @@ export function createWorkspaceView(
 			}
 			render();
 			if (initialized && !artist && canRead) {
-				if (incomingPath === undefined) {
-					void chooseInitialArtist();
-				} else {
-					void route(incomingPath);
-				}
+				yield* incomingPath === undefined
+					? chooseInitialArtist()
+					: route(incomingPath);
 			}
-		},
+		}),
+
 		unsupported() {
 			connected = false;
 			canRead = false;

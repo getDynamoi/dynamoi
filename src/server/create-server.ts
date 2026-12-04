@@ -135,8 +135,8 @@ import {
 import {
 	registerWorkspaceResource,
 	WORKSPACE_METADATA,
-	WORKSPACE_TOOL_DEFINITION,
-} from "./workspace/tool";
+} from "./workspace/resource";
+import { WORKSPACE_TOOL_DEFINITION } from "./workspace/tool";
 type DynamoiToolSecurityScheme =
 	| {
 			scopes: string[];
@@ -1497,7 +1497,7 @@ export function createDynamoiMcpServer(options: {
 			mimeType: DYNAMOI_ABOUT_RESOURCE.mimeType,
 			title: DYNAMOI_ABOUT_RESOURCE.title,
 		},
-		async (uri) => ({
+		(uri) => ({
 			contents: [
 				{
 					mimeType: DYNAMOI_ABOUT_RESOURCE.mimeType,

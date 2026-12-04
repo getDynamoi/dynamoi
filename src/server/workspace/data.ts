@@ -1,5 +1,6 @@
+import * as Result from "effect/Result";
+import * as Schema from "effect/Schema";
 import { ChannelResultsSchema } from "../channel-results-schema";
-import { safeParseWire } from "../wire-schema.generated";
 /** Allowlisted presentation data. Never forward arbitrary domain records to the model. */
 export type WorkspaceArtist = {
 	id: string;
@@ -128,10 +129,12 @@ export type WorkspaceRoute = {
 	id?: string;
 };
 /** Host has already decoded the app-relative path. Reject alternate/encoded forms. */
-export function parseDeepLink(hostState: unknown): WorkspaceRoute | null {
+export function parseDeepLink(
+	hostState: unknown,
+): WorkspaceRoute | null | undefined {
 	const state = object(hostState);
 	if (Object.keys(state).length !== 1 || !Object.hasOwn(state, "url")) {
-		throw new Error("Unsupported workspace link.");
+		return undefined;
 	}
 	const value = state["url"];
 	if (value === "/") {
@@ -142,7 +145,7 @@ export function parseDeepLink(hostState: unknown): WorkspaceRoute | null {
 		value.length > 180 ||
 		/[%?#\\\s]/.test(value)
 	) {
-		throw new Error("Unsupported workspace link.");
+		return undefined;
 	}
 	const match = /^\/artists\/([^/]+)(?:\/(campaigns|links)\/([^/]+))?$/.exec(
 		value,
@@ -151,7 +154,7 @@ export function parseDeepLink(hostState: unknown): WorkspaceRoute | null {
 		!(match && UUID.test(match[1] ?? "")) ||
 		(match[3] && !UUID.test(match[3]))
 	) {
-		throw new Error("Unsupported workspace link.");
+		return undefined;
 	}
 	return {
 		artistId: match[1] ?? "",
@@ -171,18 +174,17 @@ function projectChannel(
 	kind: WorkspaceRecord["kind"],
 	warnings: string[],
 ): Pick<WorkspaceRecord, "channel" | "channelAvailability"> {
-	const parsedChannel = safeParseWire(
-		ChannelResultsSchema,
+	const parsedChannel = Schema.decodeUnknownResult(ChannelResultsSchema)(
 		row["channelResults"],
 	);
 	let channel: WorkspaceRecord["channel"];
 	let channelAvailability: WorkspaceRecord["channelAvailability"];
 	if (
 		kind === "campaign" &&
-		parsedChannel.success &&
-		parsedChannel.data.status !== "available"
+		Result.isSuccess(parsedChannel) &&
+		parsedChannel.success.status !== "available"
 	) {
-		const observed = parsedChannel.data;
+		const observed = parsedChannel.success;
 		const asOf = day(observed.provenance.asOfDate);
 		const observedThrough =
 			observed.status === "pending"
@@ -206,7 +208,7 @@ function projectChannel(
 	} else if (
 		kind === "campaign" &&
 		row["channelResults"] !== undefined &&
-		!parsedChannel.success
+		Result.isFailure(parsedChannel)
 	) {
 		warnings.push(
 			"YouTube channel results could not be verified; uncertain totals are omitted.",
@@ -214,10 +216,10 @@ function projectChannel(
 	}
 	if (
 		kind === "campaign" &&
-		parsedChannel.success &&
-		parsedChannel.data.status === "available"
+		Result.isSuccess(parsedChannel) &&
+		parsedChannel.success.status === "available"
 	) {
-		const observed = parsedChannel.data;
+		const observed = parsedChannel.success;
 		const channelMetrics: { label: string; value: number }[] = [];
 		const views = count(observed.channelMetrics.views);
 		const subscribers = count(observed.channelMetrics.subscribersGained);
@@ -248,10 +250,10 @@ export function projectRecord(
 	rawRecord: unknown,
 	authorizedArtistId?: string,
 	mode: "summary" | "detail" = "summary",
-): WorkspaceRecord {
+): WorkspaceRecord | undefined {
 	const row = object(rawRecord);
 	if (typeof row["id"] !== "string" || !UUID.test(row["id"])) {
-		throw new Error("This record could not be loaded.");
+		return undefined;
 	}
 	const metrics: NonNullable<WorkspaceRecord["metrics"]> = [];
 	const analytics = object(row["analytics"]);

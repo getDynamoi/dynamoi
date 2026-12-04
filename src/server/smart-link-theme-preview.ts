@@ -44,7 +44,7 @@ export function registerSmartLinkThemePreviewResource(
 			mimeType: "text/html;profile=mcp-app",
 			title: "Smart Link Theme Preview",
 		},
-		async () => ({
+		() => ({
 			contents: [
 				{
 					_meta: {

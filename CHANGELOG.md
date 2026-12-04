@@ -7,6 +7,12 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.3.8] - 2026-12-04
+
+### Changed
+
+- Run the read-only Artist Workspace on native Effect and serve static MCP references synchronously.
+
 ## [1.3.7] - 2026-12-03
 
 ### Changed

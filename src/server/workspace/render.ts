@@ -40,8 +40,8 @@ export function createWorkspaceRenderer(doc: Document) {
 		page: Page;
 		tab: "campaign" | "smartlink";
 		selectedId?: string | undefined;
-		loadPage: (append?: boolean) => Promise<void>;
-		chooseRecord: (kind: "campaign" | "smartlink", id: string) => Promise<void>;
+		loadPage: (append?: boolean) => void;
+		chooseRecord: (kind: "campaign" | "smartlink", id: string) => void;
 	}) {
 		const list = node("section");
 		list.setAttribute(
@@ -57,7 +57,7 @@ export function createWorkspaceRenderer(doc: Document) {
 			error.setAttribute("role", "alert");
 			list.append(
 				error,
-				button("Retry records", () => void loadPage(page.rows.length > 0)),
+				button("Retry records", () => loadPage(page.rows.length > 0)),
 			);
 		}
 		if (!(page.loading || page.error || page.warning || page.rows.length > 0)) {
@@ -75,14 +75,14 @@ export function createWorkspaceRenderer(doc: Document) {
 			warning.setAttribute("role", "alert");
 			list.append(
 				warning,
-				button("Retry records", () => void loadPage()),
+				button("Retry records", () => loadPage()),
 			);
 		}
 		const rows = node("ul");
 		rows.className = "rows";
 		for (const row of page.rows) {
 			const li = node("li");
-			const item = button("", () => void chooseRecord(tab, row.id), row.id);
+			const item = button("", () => chooseRecord(tab, row.id), row.id);
 			item.className = "row";
 			item.append(node("span", row.name));
 			if (row.status) {
@@ -94,11 +94,7 @@ export function createWorkspaceRenderer(doc: Document) {
 		}
 		list.append(rows);
 		if (page.next) {
-			const more = button(
-				"More records",
-				() => void loadPage(true),
-				"records-more",
-			);
+			const more = button("More records", () => loadPage(true), "records-more");
 			more.disabled = page.loading;
 			more.className = "more";
 			list.append(more);
@@ -178,9 +174,9 @@ export function createWorkspaceRenderer(doc: Document) {
 		shareMessage: string;
 		canShare: boolean;
 		canOpen: boolean;
-		openPublicLink: () => Promise<void>;
-		chooseRecord: (kind: "campaign" | "smartlink", id: string) => Promise<void>;
-		useInConversation: () => Promise<void>;
+		openPublicLink: () => void;
+		chooseRecord: (kind: "campaign" | "smartlink", id: string) => void;
+		useInConversation: () => void;
 	}) {
 		const metricsTitle = detail?.sampleResults
 			? "Sample results"
@@ -198,10 +194,7 @@ export function createWorkspaceRenderer(doc: Document) {
 			panel.append(error);
 			if (selectedId) {
 				panel.append(
-					button(
-						"Retry details",
-						() => void chooseRecord(tab, selectedId ?? ""),
-					),
+					button("Retry details", () => chooseRecord(tab, selectedId ?? "")),
 				);
 			}
 		}
@@ -257,7 +250,7 @@ export function createWorkspaceRenderer(doc: Document) {
 			if (detail.url) {
 				const link = button(
 					"Open public Smart Link",
-					() => void openPublicLink(),
+					() => openPublicLink(),
 					"open-link",
 				);
 				link.disabled = !canOpen;
@@ -275,7 +268,7 @@ export function createWorkspaceRenderer(doc: Document) {
 			actions.className = "actions";
 			const share = button(
 				"Use in conversation",
-				() => void useInConversation(),
+				() => useInConversation(),
 				"share",
 			);
 			share.disabled = !canShare;

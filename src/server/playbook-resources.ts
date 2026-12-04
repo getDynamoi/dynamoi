@@ -10,7 +10,7 @@ export function registerPlaybookResources(server: McpServer) {
 			mimeType: "application/json",
 			title: "Playbook: Spotify Artist",
 		},
-		async (uri) => ({
+		(uri) => ({
 			contents: [
 				{
 					mimeType: "application/json",
@@ -73,7 +73,7 @@ export function registerPlaybookResources(server: McpServer) {
 			mimeType: "application/json",
 			title: "Playbook: YouTube Creator",
 		},
-		async (uri) => ({
+		(uri) => ({
 			contents: [
 				{
 					mimeType: "application/json",
@@ -130,7 +130,7 @@ export function registerPlaybookResources(server: McpServer) {
 			mimeType: "application/json",
 			title: "Playbook: Label or Manager",
 		},
-		async (uri) => ({
+		(uri) => ({
 			contents: [
 				{
 					mimeType: "application/json",
@@ -184,7 +184,7 @@ export function registerPlaybookResources(server: McpServer) {
 			mimeType: "application/json",
 			title: "Playbook: Onboarding Decision Tree",
 		},
-		async (uri) => ({
+		(uri) => ({
 			contents: [
 				{
 					mimeType: "application/json",

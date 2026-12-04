@@ -1,4 +1,3 @@
-import type { McpServer } from "@modelcontextprotocol/server";
 import { Schema } from "effect";
 import {
 	ARTIST_WORKSPACE_CONTRACT,
@@ -14,13 +13,6 @@ import {
 } from "../../schemas";
 import type { ResultEnvelope } from "../../types";
 import { artists, cursor, object, type WorkspaceData } from "./data";
-import { WORKSPACE_STYLE } from "./style";
-import { WORKSPACE_SCRIPT_GZIP } from "./workspace-script.generated";
-const WORKSPACE_RESOURCE_URI = "ui://dynamoi/artist-workspace-v1.html";
-export const WORKSPACE_METADATA = {
-	"openai/ui": { entrypoints: [{ type: "global" }, { type: "thread" }] },
-	ui: { resourceUri: WORKSPACE_RESOURCE_URI },
-} as const;
 const WorkspaceOutputSchema = superRefineWire(
 	strictWire(
 		Schema.Struct({
@@ -151,48 +143,4 @@ export async function openWorkspace(
 		...(nextCursor ? { nextCursor } : {}),
 	};
 	return { data, status: "success" };
-}
-// Cache only the resolved immutable asset, never a request-bound stream or Promise.
-let workspaceScript: string | undefined;
-async function workspaceHtml(): Promise<string> {
-	if (workspaceScript === undefined) {
-		const bytes = Uint8Array.from(atob(WORKSPACE_SCRIPT_GZIP), (value) =>
-			value.charCodeAt(0),
-		);
-		workspaceScript = await new Response(
-			new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")),
-		).text();
-	}
-
-	return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="text-scale" content="scale"><title>Dynamoi workspace</title><style>${WORKSPACE_STYLE}</style></head><body><main id="workspace"><header><h1>Dynamoi workspace</h1><p>Artists, campaigns and Smart Links</p></header><p role="status" id="connection">Connecting to your host…</p><section id="content" aria-label="Artist workspace"></section><noscript>This workspace needs JavaScript. Use Dynamoi’s individual read tools to inspect your account.</noscript></main><script>${workspaceScript.replaceAll("</script", "<\\/script")}</script></body></html>`;
-}
-export function registerWorkspaceResource(
-	server: McpServer,
-	uiDomain = "https://dynamoi.com",
-): void {
-	server.registerResource(
-		"artist-workspace",
-		WORKSPACE_RESOURCE_URI,
-		{
-			description: "Read-only artist, campaign and Smart Link workspace.",
-			mimeType: "text/html;profile=mcp-app",
-			title: "Dynamoi Artist Workspace",
-		},
-		async () => ({
-			contents: [
-				{
-					_meta: {
-						ui: {
-							csp: { connectDomains: [], resourceDomains: [] },
-							domain: uiDomain,
-							prefersBorder: true,
-						},
-					},
-					mimeType: "text/html;profile=mcp-app",
-					text: await workspaceHtml(),
-					uri: WORKSPACE_RESOURCE_URI,
-				},
-			],
-		}),
-	);
 }

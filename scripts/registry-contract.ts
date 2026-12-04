@@ -1,5 +1,7 @@
-import { readFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import path from "node:path";
+import { Duration, Effect } from "effect";
+import { runMcpHostEffect } from "../src/server/effect-boundary";
 
 const EXPECTED_MCP_NAME = "io.github.getDynamoi/dynamoi";
 const EXPECTED_PACKAGE_NAME = "@dynamoi/mcp";
@@ -173,47 +175,81 @@ function validateRegistryServer(
 	}
 }
 
-export async function inspectRegistryVersionResponse(
+const inspectRegistryVersionResponseEffect = (
+	contract: RegistryContract,
+	response: Response,
+): Effect.Effect<RegistryVersionPresence, unknown> =>
+	Effect.gen(function* () {
+		if (response.status === 404) {
+			return "absent" as const;
+		}
+		if (!response.ok) {
+			return yield* Effect.fail(
+				new Error(
+					`MCP Registry version lookup returned HTTP ${response.status}.`,
+				),
+			);
+		}
+		const json = yield* Effect.tryPromise({
+			try: () => response.json() as Promise<unknown>,
+			catch: (cause) => cause,
+		});
+		return yield* Effect.try({
+			try: () => {
+				const body = asObject(json, "MCP Registry version response");
+				const server = asObject(
+					body.server,
+					"MCP Registry version response.server",
+				);
+				validateRegistryServer(contract, server);
+				return "current" as const;
+			},
+			catch: (cause) => cause,
+		});
+	});
+
+export function inspectRegistryVersionResponse(
 	contract: RegistryContract,
 	response: Response,
 ): Promise<RegistryVersionPresence> {
-	if (response.status === 404) {
-		return "absent";
-	}
-	if (!response.ok) {
-		throw new Error(
-			`MCP Registry version lookup returned HTTP ${response.status}.`,
-		);
-	}
-	const body = asObject(await response.json(), "MCP Registry version response");
-	const server = asObject(body.server, "MCP Registry version response.server");
-	validateRegistryServer(contract, server);
-	return "current";
+	return runMcpHostEffect(
+		inspectRegistryVersionResponseEffect(contract, response),
+	);
 }
 
-export async function waitForContract({
+type RetryEffectOptions = {
+	attempts: number;
+	check: Effect.Effect<void, unknown>;
+	delayMs: number;
+	sleep?: (delayMs: number) => Effect.Effect<void, unknown>;
+};
+
+const waitForContractEffect = ({
 	attempts,
 	check,
 	delayMs,
-	sleep = (duration) =>
-		new Promise((resolve) => {
-			setTimeout(resolve, duration);
-		}),
-}: RetryOptions): Promise<void> {
-	if (!Number.isInteger(attempts) || attempts < 1) {
-		throw new Error("Retry attempts must be a positive integer.");
-	}
-	if (!Number.isFinite(delayMs) || delayMs < 0) {
-		throw new Error("Retry delay must be a non-negative number.");
-	}
+	sleep = (duration) => Effect.sleep(Duration.millis(duration)),
+}: RetryEffectOptions): Effect.Effect<void, unknown> =>
+	Effect.gen(function* () {
+		if (!Number.isInteger(attempts) || attempts < 1) {
+			return yield* Effect.fail(
+				new Error("Retry attempts must be a positive integer."),
+			);
+		}
+		if (!Number.isFinite(delayMs) || delayMs < 0) {
+			return yield* Effect.fail(
+				new Error("Retry delay must be a non-negative number."),
+			);
+		}
 
-	let lastError: unknown;
-	for (let attempt = 1; attempt <= attempts; attempt += 1) {
-		try {
+		let lastError: unknown;
+		for (let attempt = 1; attempt <= attempts; attempt += 1) {
 			// propagation checks must remain ordered and bounded
-			await check();
-			return;
-		} catch (error) {
+			const outcome = yield* check.pipe(Effect.result);
+			if (outcome._tag === "Success") {
+				return;
+			}
+			const error: unknown = outcome.failure;
 			lastError = error;
 			if (attempt === attempts) {
 				break;
@@ -222,22 +258,56 @@ export async function waitForContract({
 			process.stderr.write(
 				`Contract check ${attempt}/${attempts} failed: ${error instanceof Error ? error.message : String(error)}. Retrying in ${boundedDelay}ms.\n`,
 			);
-			await sleep(boundedDelay);
+			yield* sleep(boundedDelay);
 		}
-	}
-	if (lastError instanceof Error) {
-		throw new Error(lastError.message, { cause: lastError });
-	}
-	throw new Error(`Contract check failed: ${String(lastError)}`);
+		if (lastError instanceof Error) {
+			return yield* Effect.fail(
+				new Error(lastError.message, { cause: lastError }),
+			);
+		}
+		return yield* Effect.fail(
+			new Error(`Contract check failed: ${String(lastError)}`),
+		);
+	});
+
+export function waitForContract({
+	attempts,
+	check,
+	delayMs,
+	sleep,
+}: RetryOptions): Promise<void> {
+	return runMcpHostEffect(
+		waitForContractEffect({
+			attempts,
+			check: Effect.tryPromise({
+				try: () => check(),
+				catch: (cause) => cause,
+			}),
+			delayMs,
+			...(sleep
+				? {
+						sleep: (duration: number) =>
+							Effect.tryPromise({
+								try: () => sleep(duration),
+								catch: (cause) => cause,
+							}),
+					}
+				: {}),
+		}),
+	);
 }
 
-async function readContract(packageRoot: string): Promise<RegistryContract> {
-	const [packageText, serverText] = await Promise.all([
-		readFile(path.join(packageRoot, "package.json"), "utf8"),
-		readFile(path.join(packageRoot, "server.json"), "utf8"),
-	]);
-	return validateLocalContract(JSON.parse(packageText), JSON.parse(serverText));
-}
+const readContract = (packageRoot: string) =>
+	Effect.try({
+		try: () =>
+			validateLocalContract(
+				JSON.parse(
+					readFileSync(path.join(packageRoot, "package.json"), "utf8"),
+				),
+				JSON.parse(readFileSync(path.join(packageRoot, "server.json"), "utf8")),
+			),
+		catch: (cause) => cause,
+	});
 
 type RegistryJsonValue =
 	| boolean
@@ -247,16 +317,26 @@ type RegistryJsonValue =
 	| RegistryJsonValue[]
 	| { [key: string]: RegistryJsonValue };
 
-async function fetchJson(url: URL | string): Promise<RegistryJsonValue> {
-	const response = await fetch(url, {
-		headers: { accept: "application/json" },
-		redirect: "error",
+const fetchJson = (url: URL | string) =>
+	Effect.gen(function* () {
+		const response = yield* Effect.tryPromise({
+			try: () =>
+				fetch(url, {
+					headers: { accept: "application/json" },
+					redirect: "error",
+				}),
+			catch: (cause) => cause,
+		});
+		if (!response.ok) {
+			return yield* Effect.fail(
+				new Error(`GET ${url} returned HTTP ${response.status}.`),
+			);
+		}
+		return yield* Effect.tryPromise({
+			try: () => response.json() as Promise<RegistryJsonValue>,
+			catch: (cause) => cause,
+		});
 	});
-	if (!response.ok) {
-		throw new Error(`GET ${url} returned HTTP ${response.status}.`);
-	}
-	return response.json();
-}
 
 function parsePositiveInteger(
 	value: string | undefined,
@@ -283,10 +363,10 @@ function exactRegistryVersionUrl(contract: RegistryContract): URL {
 	);
 }
 
-async function main(): Promise<void> {
+const main = Effect.gen(function* () {
 	const [command = "local", ...args] = process.argv.slice(2);
 	const packageRoot = process.cwd();
-	const contract = await readContract(packageRoot);
+	const contract = yield* readContract(packageRoot);
 	if (command === "local") {
 		process.stdout.write(
 			`Local MCP Registry contract is aligned at ${contract.mcpName}@${contract.version}.\n`,
@@ -299,14 +379,17 @@ async function main(): Promise<void> {
 	if (command === "npm") {
 		const packagePath = encodeURIComponent(contract.packageName);
 		const versionPath = encodeURIComponent(contract.version);
-		await waitForContract({
+		yield* waitForContractEffect({
 			attempts,
-			check: async () => {
-				const metadata = await fetchJson(
+			check: Effect.gen(function* () {
+				const metadata = yield* fetchJson(
 					`https://registry.npmjs.org/${packagePath}/${versionPath}`,
 				);
-				validateNpmMetadata(contract, metadata);
-			},
+				yield* Effect.try({
+					try: () => validateNpmMetadata(contract, metadata),
+					catch: (cause) => cause,
+				});
+			}),
 			delayMs,
 		});
 		process.stdout.write(
@@ -315,12 +398,17 @@ async function main(): Promise<void> {
 		return;
 	}
 	if (command === "registry-presence") {
-		const presence = await inspectRegistryVersionResponse(
+		const response = yield* Effect.tryPromise({
+			try: () =>
+				fetch(exactRegistryVersionUrl(contract), {
+					headers: { accept: "application/json" },
+					redirect: "error",
+				}),
+			catch: (cause) => cause,
+		});
+		const presence = yield* inspectRegistryVersionResponseEffect(
 			contract,
-			await fetch(exactRegistryVersionUrl(contract), {
-				headers: { accept: "application/json" },
-				redirect: "error",
-			}),
+			response,
 		);
 		process.stdout.write(`${presence}\n`);
 		return;
@@ -328,11 +416,15 @@ async function main(): Promise<void> {
 	if (command === "registry") {
 		const registryUrl = new URL(REGISTRY_API_URL);
 		registryUrl.searchParams.set("search", contract.mcpName);
-		await waitForContract({
+		yield* waitForContractEffect({
 			attempts,
-			check: async () => {
-				validateRegistryResponse(contract, await fetchJson(registryUrl));
-			},
+			check: Effect.gen(function* () {
+				const response = yield* fetchJson(registryUrl);
+				yield* Effect.try({
+					try: () => validateRegistryResponse(contract, response),
+					catch: (cause) => cause,
+				});
+			}),
 			delayMs,
 		});
 		process.stdout.write(
@@ -340,11 +432,13 @@ async function main(): Promise<void> {
 		);
 		return;
 	}
-	throw new Error(
-		`Unknown command ${command}. Use local, npm, registry-presence, or registry.`,
+	return yield* Effect.fail(
+		new Error(
+			`Unknown command ${command}. Use local, npm, registry-presence, or registry.`,
+		),
 	);
-}
+});
 
 if (import.meta.main) {
-	await main();
+	await runMcpHostEffect(main);
 }

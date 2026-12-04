@@ -62,6 +62,7 @@ export type DistributionRequirementKey =
 	| "spotify_connection"
 	| "spotify_followers"
 	| "monthly_listeners"
+	| "artist_control_proof"
 	| "meta_identity"
 	| "youtube_identity";
 
@@ -89,7 +90,7 @@ export type GetDistributionApplicationData = {
 		nextAction?: string;
 	}>;
 	metRequirementCount: number;
-	totalRequirementCount: 5;
+	totalRequirementCount: 4;
 	allRequirementsMet: boolean;
 	supportedCountryCodes: string[];
 	additionalSubmissionFields: string[];

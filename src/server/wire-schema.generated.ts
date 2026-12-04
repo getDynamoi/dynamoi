@@ -613,13 +613,7 @@ function isWireRecord(input: unknown): input is Record<PropertyKey, unknown> {
 	);
 }
 
-export type WireJsonValue =
-	| string
-	| number
-	| boolean
-	| null
-	| WireJsonValue[]
-	| { [key: string]: WireJsonValue };
+export type WireJsonValue = Schema.MutableJson;
 export const WireJson: Schema.Codec<WireJsonValue> = Schema.suspend(() =>
 	Schema.Union([
 		Schema.String,

@@ -7,6 +7,12 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.3.4] - 2026-12-03
+
+### Changed
+
+- Use Effect's canonical mutable JSON type in generated contract support without changing runtime decoding or public tool payloads.
+
 ## [1.3.3] - 2026-12-03
 
 ### Changed

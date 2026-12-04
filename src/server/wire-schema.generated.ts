@@ -462,13 +462,24 @@ export function omitWire<F extends Schema.Struct.Fields, K extends keyof F>(
 
 
 
+export type NativeJsonExtensionDisposition = {
+	readonly owner: "@repo/application-api-contract/campaign/analytics-wire#CampaignAnalyticsErrorSchema";
+	readonly reason: string;
+};
+
 export function passthroughWire<F extends Schema.Struct.Fields>(
 	schema: Schema.Struct<F>,
+	nativeJsonExtension?: NativeJsonExtensionDisposition,
 ) {
 	return Object.assign(
 		Schema.StructWithRest(Schema.Struct(schema.fields), [
 			Schema.Record(Schema.String, Schema.Unknown),
-		]).annotate({ "x-dynamoi-passthrough": true }),
+		]).annotate({
+			"x-dynamoi-passthrough": true,
+			...(nativeJsonExtension
+				? { "dynamoi/native-json-extension": nativeJsonExtension }
+				: {}),
+		}),
 		{ fields: schema.fields },
 	);
 }

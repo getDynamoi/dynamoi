@@ -102,6 +102,12 @@ const CampaignAnalyticsErrorSchema = passthroughWire(
 		validationCode: optionalWire(Schema.String),
 		validationStage: optionalWire(Schema.String),
 	}),
+	{
+		owner:
+			"@repo/application-api-contract/campaign/analytics-wire#CampaignAnalyticsErrorSchema",
+		reason:
+			"Preserve additional fields in existing campaign analytics error responses for installed-client compatibility.",
+	},
 );
 /** Original campaign-analytics envelope; nullable money and counts are never filled in. */
 export const MobileCampaignAnalyticsEnvelopeSchema = Schema.Union(

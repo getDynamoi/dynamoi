@@ -1,4 +1,4 @@
-import { Schema } from "effect";
+import { Effect, Schema } from "effect";
 import {
 	ARTIST_WORKSPACE_CONTRACT,
 	addRecoverySafetyIssues,
@@ -12,6 +12,7 @@ import {
 	WireUuid,
 } from "../../schemas";
 import type { ResultEnvelope } from "../../types";
+import { invokeMcpAdapter, runMcpHostEffect } from "../effect-boundary";
 import { artists, cursor, object, type WorkspaceData } from "./data";
 const WorkspaceOutputSchema = superRefineWire(
 	strictWire(
@@ -87,34 +88,88 @@ export type WorkspaceReaders = {
 	getCurrentUser(input: unknown): Promise<ResultEnvelope<object>>;
 	listArtists(input: unknown): Promise<ResultEnvelope<object>>;
 };
-export async function openWorkspace(
+export type NativeWorkspaceReaders<E> = {
+	getCurrentUser(input: unknown): Effect.Effect<ResultEnvelope<object>, E>;
+	listArtists(input: unknown): Effect.Effect<ResultEnvelope<object>, E>;
+};
+
+export function openWorkspace(
 	adapter: WorkspaceReaders,
 ): Promise<ResultEnvelope<WorkspaceData>> {
-	const overview = await adapter.getCurrentUser({ format: "json" });
+	return runMcpHostEffect(
+		openWorkspaceEffect({
+			getCurrentUser: (input) =>
+				invokeMcpAdapter(() => adapter.getCurrentUser(input)),
+			listArtists: (input) =>
+				invokeMcpAdapter(() => adapter.listArtists(input)),
+		}),
+	);
+}
+
+const INCOMPLETE_OVERVIEW =
+	"Your workspace overview returned incomplete data. Retry this read.";
+
+export class WorkspaceReadFailure extends Schema.TaggedError<
+	WorkspaceReadFailure,
+	{ readonly brand: unique symbol }
+>()("WorkspaceReadFailure", { message: Schema.String }) {}
+
+function isWorkspaceArtistCount(artistCount: unknown): artistCount is number {
+	return (
+		typeof artistCount === "number" &&
+		Number.isFinite(artistCount) &&
+		Number.isInteger(artistCount) &&
+		artistCount >= 0
+	);
+}
+
+export const composeWorkspaceData = Effect.fn("Mcp.composeWorkspaceData")(
+	function* (artistCount: number, roster: unknown) {
+		if (!isWorkspaceArtistCount(artistCount))
+			return yield* Effect.fail(
+				new WorkspaceReadFailure({ message: INCOMPLETE_OVERVIEW }),
+			);
+		const raw = object(roster);
+		const validArtists = artists(raw["artists"]);
+		if (
+			!Array.isArray(raw["artists"]) ||
+			raw["artists"].length > 50 ||
+			validArtists.length !== raw["artists"].length
+		) {
+			return yield* Effect.fail(
+				new WorkspaceReadFailure({
+					message:
+						"Your artist roster returned incomplete data. Retry before treating this account as empty.",
+				}),
+			);
+		}
+		const nextCursor = cursor(raw["nextCursor"]);
+		const data: WorkspaceData = {
+			artistCount,
+			artists: validArtists,
+			...(nextCursor ? { nextCursor } : {}),
+		};
+		return data;
+	},
+);
+
+export const openWorkspaceEffect = Effect.fn("Mcp.openWorkspace")(function* <E>(
+	adapter: NativeWorkspaceReaders<E>,
+): Effect.fn.Return<ResultEnvelope<WorkspaceData>, E> {
+	const overview = yield* adapter.getCurrentUser({ format: "json" });
 	if (overview.status === "error") {
 		return overview;
 	}
 	if (overview.status !== "success") {
 		return {
-			message:
-				"Your workspace overview returned incomplete data. Retry this read.",
+			message: INCOMPLETE_OVERVIEW,
 			status: "error",
 		};
 	}
 	const artistCount = object(overview.data)["artistCount"];
-	if (
-		typeof artistCount !== "number" ||
-		!Number.isFinite(artistCount) ||
-		!Number.isInteger(artistCount) ||
-		artistCount < 0
-	) {
-		return {
-			message:
-				"Your workspace overview returned incomplete data. Retry this read.",
-			status: "error",
-		};
-	}
-	const roster = await adapter.listArtists({ format: "json", limit: 50 });
+	if (!isWorkspaceArtistCount(artistCount))
+		return { message: INCOMPLETE_OVERVIEW, status: "error" };
+	const roster = yield* adapter.listArtists({ format: "json", limit: 50 });
 	if (roster.status === "error") {
 		return roster;
 	}
@@ -124,23 +179,10 @@ export async function openWorkspace(
 			status: "error",
 		};
 	}
-	const raw = object(roster.data);
-	if (
-		!Array.isArray(raw["artists"]) ||
-		raw["artists"].length > 50 ||
-		artists(raw["artists"]).length !== raw["artists"].length
-	) {
-		return {
-			message:
-				"Your artist roster returned incomplete data. Retry before treating this account as empty.",
-			status: "error",
-		};
-	}
-	const nextCursor = cursor(raw["nextCursor"]);
-	const data: WorkspaceData = {
-		artistCount,
-		artists: artists(raw["artists"]),
-		...(nextCursor ? { nextCursor } : {}),
-	};
-	return { data, status: "success" };
-}
+	return yield* composeWorkspaceData(artistCount, roster.data).pipe(
+		Effect.map((data) => ({ data, status: "success" as const })),
+		Effect.catch((failure) =>
+			Effect.succeed({ message: failure.message, status: "error" as const }),
+		),
+	);
+});

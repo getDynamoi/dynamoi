@@ -7,6 +7,10 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Run MCP dispatch, workspace reads, and HTTP transport on Effect 4 with stateless request cleanup.
+
 ## [1.3.8] - 2026-12-04
 
 ### Changed

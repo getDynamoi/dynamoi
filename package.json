@@ -66,6 +66,7 @@
 		"dist/server/audit-log.generated.d.ts",
 		"dist/server/channel-results-schema.d.ts",
 		"dist/server/create-server.d.ts",
+		"dist/server/effect-boundary.d.ts",
 		"dist/server/url-elicitation.d.ts",
 		"dist/server/distribution-tools.d.ts",
 		"dist/server/funding-consent.generated.d.ts",

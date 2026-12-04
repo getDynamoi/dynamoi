@@ -1,164 +1,82 @@
 import { type McpServer, ResourceTemplate } from "@modelcontextprotocol/server";
-import type { Phase3Adapter } from "./create-server";
+import { Effect } from "effect";
+import type { ResultEnvelope } from "../types";
+import type { NativePhase3Adapter, Phase3Adapter } from "./create-server";
+import { invokeMcpAdapter, type McpHostRunner } from "./effect-boundary";
 import { registerDynamoiReferenceResources } from "./reference-resources";
 import { safeParseWire, WireUuid } from "./wire-schema.generated";
 
 export function registerDynamoiResources(
 	server: McpServer,
-	adapter: Phase3Adapter,
+	adapter: Phase3Adapter | NativePhase3Adapter,
+	run: McpHostRunner,
 ) {
 	registerDynamoiReferenceResources(server);
 
-	// Dynamic resources: lightweight equivalents to get_* tools
-	server.registerResource(
+	const register = (
+		name: string,
+		template: string,
+		title: string,
+		field: string,
+		read: (
+			id: string,
+		) =>
+			| Promise<ResultEnvelope<unknown>>
+			| Effect.Effect<ResultEnvelope<unknown>, Error>,
+	) => {
+		const readResource = Effect.fn("Mcp.readResource")(function* (
+			uri: URL,
+			value: string | string[] | undefined,
+		) {
+			const parsed = safeParseWire(WireUuid, value);
+			const envelope = parsed.success
+				? yield* invokeMcpAdapter(() => read(parsed.data))
+				: { message: `Invalid ${field}`, status: "error" };
+			return {
+				contents: [
+					{
+						mimeType: "application/json",
+						text: JSON.stringify(envelope),
+						uri: uri.href,
+					},
+				],
+			};
+		});
+		server.registerResource(
+			name,
+			new ResourceTemplate(template, { list: () => ({ resources: [] }) }),
+			{ mimeType: "application/json", title },
+			(uri, variables, ctx) =>
+				run(readResource(uri, variables[field]), ctx.mcpReq.signal),
+		);
+	};
+
+	register(
 		"artist-resource",
-		new ResourceTemplate("dynamoi://artist/{artistId}", {
-			list: () => ({ resources: [] }),
-		}),
-		{ mimeType: "application/json", title: "Artist" },
-		async (uri, variables) => {
-			const artistId = variables["artistId"];
-			const parsed = safeParseWire(WireUuid, artistId);
-			if (!parsed.success) {
-				return {
-					contents: [
-						{
-							mimeType: "application/json",
-							text: JSON.stringify({
-								message: "Invalid artistId",
-								status: "error",
-							}),
-							uri: uri.href,
-						},
-					],
-				};
-			}
-			const envelope = await adapter.getArtist({
-				artistId: parsed.data,
-			});
-			return {
-				contents: [
-					{
-						mimeType: "application/json",
-						text: JSON.stringify(envelope),
-						uri: uri.href,
-					},
-				],
-			};
-		},
+		"dynamoi://artist/{artistId}",
+		"Artist",
+		"artistId",
+		(artistId) => adapter.getArtist({ artistId }),
 	);
-
-	server.registerResource(
+	register(
 		"campaign-resource",
-		new ResourceTemplate("dynamoi://campaign/{campaignId}", {
-			list: () => ({ resources: [] }),
-		}),
-		{ mimeType: "application/json", title: "Campaign" },
-		async (uri, variables) => {
-			const campaignId = variables["campaignId"];
-			const parsed = safeParseWire(WireUuid, campaignId);
-			if (!parsed.success) {
-				return {
-					contents: [
-						{
-							mimeType: "application/json",
-							text: JSON.stringify({
-								message: "Invalid campaignId",
-								status: "error",
-							}),
-							uri: uri.href,
-						},
-					],
-				};
-			}
-			const envelope = await adapter.getCampaign({
-				campaignId: parsed.data,
-			});
-			return {
-				contents: [
-					{
-						mimeType: "application/json",
-						text: JSON.stringify(envelope),
-						uri: uri.href,
-					},
-				],
-			};
-		},
+		"dynamoi://campaign/{campaignId}",
+		"Campaign",
+		"campaignId",
+		(campaignId) => adapter.getCampaign({ campaignId }),
 	);
-
-	server.registerResource(
+	register(
 		"smart-link-resource",
-		new ResourceTemplate("dynamoi://smart-link/{playLinkId}", {
-			list: () => ({ resources: [] }),
-		}),
-		{ mimeType: "application/json", title: "Smart Link" },
-		async (uri, variables) => {
-			const ownedSmartLinkId = variables["playLinkId"];
-			const parsed = safeParseWire(WireUuid, ownedSmartLinkId);
-			if (!parsed.success) {
-				return {
-					contents: [
-						{
-							mimeType: "application/json",
-							text: JSON.stringify({
-								message: "Invalid playLinkId",
-								status: "error",
-							}),
-							uri: uri.href,
-						},
-					],
-				};
-			}
-			const envelope = await adapter.getSmartLink({
-				playLinkId: parsed.data,
-			});
-			return {
-				contents: [
-					{
-						mimeType: "application/json",
-						text: JSON.stringify(envelope),
-						uri: uri.href,
-					},
-				],
-			};
-		},
+		"dynamoi://smart-link/{playLinkId}",
+		"Smart Link",
+		"playLinkId",
+		(playLinkId) => adapter.getSmartLink({ playLinkId }),
 	);
-
-	server.registerResource(
+	register(
 		"smart-link-artist-settings-resource",
-		new ResourceTemplate("dynamoi://artist/{artistId}/smart-link-settings", {
-			list: () => ({ resources: [] }),
-		}),
-		{ mimeType: "application/json", title: "Smart Link Artist Settings" },
-		async (uri, variables) => {
-			const artistId = variables["artistId"];
-			const parsed = safeParseWire(WireUuid, artistId);
-			if (!parsed.success) {
-				return {
-					contents: [
-						{
-							mimeType: "application/json",
-							text: JSON.stringify({
-								message: "Invalid artistId",
-								status: "error",
-							}),
-							uri: uri.href,
-						},
-					],
-				};
-			}
-			const envelope = await adapter.getSmartLinkArtistSettings({
-				artistId: parsed.data,
-			});
-			return {
-				contents: [
-					{
-						mimeType: "application/json",
-						text: JSON.stringify(envelope),
-						uri: uri.href,
-					},
-				],
-			};
-		},
+		"dynamoi://artist/{artistId}/smart-link-settings",
+		"Smart Link Artist Settings",
+		"artistId",
+		(artistId) => adapter.getSmartLinkArtistSettings({ artistId }),
 	);
 }

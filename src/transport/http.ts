@@ -6,6 +6,9 @@ import {
 	WebStandardStreamableHTTPServerTransport,
 } from "@modelcontextprotocol/server";
 
+import { Effect, Exit, Scope } from "effect";
+import { McpHostFailure, runMcpHostEffect } from "../server/effect-boundary";
+
 type HandleOptions = {
 	createServer: () => McpServer;
 	request: Request;
@@ -29,6 +32,60 @@ function methodNotAllowed(): Response {
 	);
 }
 
+function detectLegacyHttpRequest(options: HandleOptions) {
+	return Effect.tryPromise({
+		try: () => isLegacyRequest(options.request, options.parsedBody),
+		catch: (cause) => new McpHostFailure({ cause }),
+	});
+}
+
+function connectLegacyTransport(
+	server: McpServer,
+	transport: WebStandardStreamableHTTPServerTransport,
+) {
+	return Effect.tryPromise({
+		try: () => server.connect(transport),
+		catch: (cause) => new McpHostFailure({ cause }),
+	}).pipe(Effect.uninterruptible);
+}
+
+function requestLegacyTransport(
+	transport: WebStandardStreamableHTTPServerTransport,
+	request: Request,
+	parsedBody: unknown,
+) {
+	return Effect.tryPromise({
+		try: () => transport.handleRequest(request, { parsedBody }),
+		catch: (cause) => new McpHostFailure({ cause }),
+	});
+}
+
+function closeLegacyServer(server: McpServer) {
+	return Effect.tryPromise({
+		try: () => server.close(),
+		catch: (cause) => new McpHostFailure({ cause }),
+	});
+}
+
+function readLegacyResponseChunk(
+	reader: ReadableStreamDefaultReader<Uint8Array>,
+) {
+	return Effect.tryPromise({
+		try: () => reader.read(),
+		catch: (cause) => new McpHostFailure({ cause }),
+	});
+}
+
+function cancelLegacyResponse(
+	reader: ReadableStreamDefaultReader<Uint8Array>,
+	reason: unknown,
+) {
+	return Effect.tryPromise({
+		try: () => reader.cancel(reason),
+		catch: (cause) => new McpHostFailure({ cause }),
+	});
+}
+
 // CUSTOM INTEROP SHIM (2025-era clients such as ChatGPT):
 // MCP SDK v2 serves 2026-07-28 requests through `createMcpHandler`, which does
 // not check Accept. Its 2025-era path (`WebStandardStreamableHTTPServerTransport`,
@@ -37,7 +94,9 @@ function methodNotAllowed(): Response {
 // fallback always streams SSE. ChatGPT's 2025-era requests send
 // `Accept: application/json` only, so this path normalizes Accept for the SDK
 // check and keeps JSON response mode for clients that did not ask for SSE.
-async function handleLegacyRequest(options: HandleOptions): Promise<Response> {
+const handleLegacyRequest = Effect.fn("Mcp.serveLegacy")(function* (
+	options: HandleOptions,
+) {
 	const accept = options.request.headers.get("accept");
 	const acceptsEventStream = accept?.includes("text/event-stream") ?? false;
 	const acceptsJson =
@@ -66,39 +125,73 @@ async function handleLegacyRequest(options: HandleOptions): Promise<Response> {
 		enableJsonResponse,
 		sessionIdGenerator: undefined,
 	});
-	let closed = false;
-	const close = () => {
-		if (!closed) {
-			closed = true;
-			options.request.signal.removeEventListener("abort", close);
-			void server.close().catch(console.error);
-		}
+	const scope = yield* Scope.make();
+	const signal = options.request.signal;
+	const close = yield* Effect.cached(Scope.close(scope, Exit.void));
+	const onAbort = () => {
+		void runMcpHostEffect(close);
 	};
-	options.request.signal.addEventListener("abort", close, { once: true });
+	yield* Scope.addFinalizer(
+		scope,
+		closeLegacyServer(server).pipe(
+			Effect.catch((error) => Effect.sync(() => console.error(error.cause))),
+			Effect.ensuring(
+				Effect.sync(() => signal.removeEventListener("abort", onAbort)),
+			),
+		),
+	);
 
-	let response: Response;
-	try {
-		await server.connect(transport);
-		response = await transport.handleRequest(effectiveRequest, {
-			parsedBody: options.parsedBody,
-		});
-	} catch (error) {
-		close();
-		throw error;
-	}
+	const response = yield* Effect.gen(function* () {
+		yield* connectLegacyTransport(server, transport);
+		if (signal.aborted) throw signal.reason;
+		signal.addEventListener("abort", onAbort, { once: true });
+		return yield* requestLegacyTransport(
+			transport,
+			effectiveRequest,
+			options.parsedBody,
+		);
+	}).pipe(
+		Effect.onExit((exit) => (Exit.isFailure(exit) ? close : Effect.void)),
+	);
 	if (!(response.body && isEventStream(response))) {
-		close();
+		yield* close;
 		return response;
 	}
-	return new Response(
-		response.body.pipeThrough(new TransformStream({ flush: close })),
-		{
-			headers: response.headers,
-			status: response.status,
-			statusText: response.statusText,
-		},
+
+	const reader = response.body.getReader();
+	const release = yield* Effect.cached(
+		close.pipe(Effect.ensuring(Effect.sync(() => reader.releaseLock()))),
 	);
-}
+	const pull = Effect.fn("Mcp.readLegacyResponse")(function* (
+		controller: ReadableStreamDefaultController<Uint8Array>,
+	) {
+		const chunk = yield* readLegacyResponseChunk(reader).pipe(
+			Effect.onExit((exit) => (Exit.isFailure(exit) ? release : Effect.void)),
+		);
+		if (chunk.done) {
+			yield* release;
+			controller.close();
+		} else {
+			controller.enqueue(chunk.value);
+		}
+	});
+	const body = new ReadableStream<Uint8Array>({
+		pull: (controller) => runMcpHostEffect(pull(controller)),
+		cancel: (reason) =>
+			runMcpHostEffect(
+				cancelLegacyResponse(reader, reason).pipe(
+					Effect.ignore,
+					Effect.ensuring(release),
+				),
+			),
+	});
+
+	return new Response(body, {
+		headers: response.headers,
+		status: response.status,
+		statusText: response.statusText,
+	});
+});
 
 function isEventStream(response: Response): boolean {
 	return (response.headers.get("content-type") ?? "").includes(
@@ -128,27 +221,42 @@ function getModernHandler(): McpHttpHandler {
 	return modernHandler;
 }
 
+function fetchModernRequest(handler: McpHttpHandler, options: HandleOptions) {
+	return Effect.tryPromise({
+		try: () =>
+			handler.fetch(options.request, { parsedBody: options.parsedBody }),
+		catch: (cause) => new McpHostFailure({ cause }),
+	}).pipe(Effect.uninterruptible);
+}
+
 /**
  * Serves one stateless MCP POST. 2026-07-28 requests go through the SDK's
  * per-request handler; 2025-era requests (including `initialize`) go through
  * the legacy transport above. GET and DELETE have no stream or session to
  * serve, so both eras answer them with 405.
  */
-export async function handleMcpHttpRequest(
+export function handleMcpHttpRequest(
 	options: HandleOptions,
 ): Promise<Response> {
+	return runMcpHostEffect(handleMcpHttpRequestEffect(options));
+}
+
+export const handleMcpHttpRequestEffect = Effect.fn("Mcp.serveHttp")(function* (
+	options: HandleOptions,
+) {
 	if (options.request.method.toUpperCase() !== "POST") {
 		return methodNotAllowed();
 	}
-	if (await isLegacyRequest(options.request, options.parsedBody)) {
-		return handleLegacyRequest(options);
-	}
-	modernServerFactories.set(options.request, options.createServer);
-	try {
-		return await getModernHandler().fetch(options.request, {
-			parsedBody: options.parsedBody,
-		});
-	} finally {
-		modernServerFactories.delete(options.request);
-	}
-}
+	const legacy = yield* detectLegacyHttpRequest(options);
+	if (legacy) return yield* handleLegacyRequest(options);
+	return yield* Effect.acquireUseRelease(
+		Effect.sync(() =>
+			modernServerFactories.set(options.request, options.createServer),
+		),
+		() => fetchModernRequest(getModernHandler(), options),
+		() =>
+			Effect.sync(() => {
+				modernServerFactories.delete(options.request);
+			}),
+	);
+});

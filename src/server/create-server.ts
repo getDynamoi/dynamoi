@@ -6,7 +6,7 @@ import {
 	type ServerOptions,
 	type Tool,
 } from "@modelcontextprotocol/server";
-import { Schema } from "effect";
+import { Cause, Context, Effect, Layer, Schema } from "effect";
 import {
 	DYNAMOI_BETTER_AUTH_MCP_SCOPES,
 	DYNAMOI_MCP_TOOL_SCOPES,
@@ -126,6 +126,13 @@ import {
 	DYNAMOI_MCP_INSTRUCTIONS,
 } from "./instructions";
 import { registerDynamoiPrompts } from "./prompts";
+import {
+	invokeMcpAdapter,
+	McpHostFailure,
+	type McpHostRunner,
+	mcpHostCause,
+	runMcpHostEffect,
+} from "./effect-boundary";
 import { registerDynamoiResources } from "./resources";
 import {
 	requestUrlElicitation,
@@ -627,18 +634,28 @@ export type Phase3Adapter = {
 	contactSupport(input: unknown): Promise<ResultEnvelope<ContactSupportData>>;
 	sendFeedback(input: unknown): Promise<ResultEnvelope<SendFeedbackData>>;
 };
+type NativeTool<Method, E> = Method extends (
+	input: infer Input,
+) => Promise<infer Output>
+	? (input: Input) => Effect.Effect<Output, E>
+	: Method;
+
+export type NativePhase3Adapter<E = McpHostFailure> = {
+	[Key in keyof Phase3Adapter]: NativeTool<Phase3Adapter[Key], E>;
+};
+type McpAdapter = Phase3Adapter | NativePhase3Adapter;
+
+class McpAdapterService extends Context.Service<
+	McpAdapterService,
+	McpAdapter
+>()("@dynamoi/mcp/Adapter") {}
+
 type DynamoiToolDispatcher = (
-	adapter: Phase3Adapter & {
-		about(
-			input: unknown,
-		): Promise<
-			| ReturnType<typeof getDynamoiAbout>
-			| Extract<ResultEnvelope<never>, { status: "error" }>
-		>;
-	},
+	adapter: McpAdapter,
 	input: unknown,
 	toolProfile?: DynamoiMcpToolProfile,
-) => Promise<WireEnvelope<unknown>>;
+) =>
+	Promise<WireEnvelope<unknown>> | Effect.Effect<WireEnvelope<unknown>, Error>;
 type ErrorRecoveryMetadata = Partial<
 	Omit<
 		Extract<
@@ -893,7 +910,9 @@ const DYNAMOI_TOOL_DISPATCHERS = {
 		adapter.getMetaCampaignGroups(input),
 	dynamoi_get_campaign_management: (adapter, input) =>
 		adapter.getCampaignManagement(input),
-	dynamoi_about: (adapter, input) => adapter.about(input),
+	dynamoi_about: (adapter, _input, toolProfile) =>
+		adapter.about?.({ toolProfile }) ??
+		Effect.succeed(getDynamoiAbout({ toolProfile })),
 	dynamoi_check_spotify_popularity: (adapter, input) =>
 		adapter.checkSpotifyPopularity(input),
 	dynamoi_audit_youtube_channel: (adapter, input) =>
@@ -1030,27 +1049,15 @@ const DEFAULT_OBSERVER_TIMEOUT_MS = 3000;
  * after the timeout and any late rejection is swallowed, so it can never
  * become an unhandled rejection or a second outcome.
  */
-async function runObserverBounded(
-	observe: () => Promise<void> | void,
+const runObserverBounded = (
+	observe: () => Effect.Effect<void, McpHostFailure>,
 	timeoutMs: number,
-): Promise<void> {
-	let timer: ReturnType<typeof setTimeout> | undefined;
-	const observed = (async () => {
-		try {
-			await observe();
-		} catch {
-			// Observability must never change a tool result.
-		}
-	})();
-	const timedOut = new Promise<void>((resolve) => {
-		timer = setTimeout(resolve, timeoutMs);
-	});
-	try {
-		await Promise.race([observed, timedOut]);
-	} finally {
-		clearTimeout(timer);
-	}
-}
+) =>
+	Effect.suspend(observe).pipe(
+		Effect.ignoreCause,
+		Effect.timeoutOption(timeoutMs),
+		Effect.asVoid,
+	);
 function snapshotForObserver(value: unknown) {
 	try {
 		return structuredClone(value);
@@ -1281,19 +1288,19 @@ function toAdvertisedJsonSchema(
 type AdvertisedTool = Tool & {
 	securitySchemes: DynamoiToolMetadata["securitySchemes"];
 };
-export function createDynamoiMcpServer(options: {
-	adapter: Phase3Adapter;
+type ToolObservation = {
+	durationMs: number;
+	error?: unknown;
+	result?: unknown;
+	toolName: string;
+};
+
+type McpServerOptions = {
 	/**
 	 * Runs before a tool dispatches. A returned result answers the call
 	 * instead, for example an OAuth step-up challenge the host detected.
 	 */
 	authorizeToolCall?: (toolName: string) => CallToolResult | undefined;
-	onToolCall?: (input: {
-		durationMs: number;
-		error?: unknown;
-		result?: unknown;
-		toolName: string;
-	}) => Promise<void> | void;
 	/** Bounds how long a tool response waits for `onToolCall`. */
 	observerTimeoutMs?: number;
 	oauthScopes?: readonly string[];
@@ -1305,7 +1312,63 @@ export function createDynamoiMcpServer(options: {
 	toolProfile?: DynamoiMcpToolProfile;
 	uiDomain?: string | undefined;
 	websiteUrl?: string;
-}): McpServer {
+};
+
+function observeLegacyToolCall(
+	observe: (input: ToolObservation) => Promise<void> | void,
+	input: ToolObservation,
+) {
+	return Effect.tryPromise({
+		try: () => Promise.resolve(observe(input)),
+		catch: (cause) => new McpHostFailure({ cause }),
+	});
+}
+
+export function createDynamoiMcpServer(
+	options: McpServerOptions & {
+		adapter: Phase3Adapter;
+		onToolCall?: (input: ToolObservation) => Promise<void> | void;
+	},
+): McpServer {
+	const { onToolCall: observe, ...serverOptions } = options;
+	return createMcpServer({
+		...serverOptions,
+		...(observe
+			? {
+					onToolCall: (input) => observeLegacyToolCall(observe, input),
+				}
+			: {}),
+	});
+}
+
+export function createNativeDynamoiMcpServer(
+	options: McpServerOptions & {
+		adapter: McpAdapter;
+		onToolCall?: (
+			input: ToolObservation,
+		) => Effect.Effect<void, McpHostFailure>;
+		runCallback?: McpHostRunner;
+	},
+): McpServer {
+	return createMcpServer(options);
+}
+
+function createMcpServer(
+	options: McpServerOptions & {
+		adapter: McpAdapter;
+		onToolCall?: (
+			input: ToolObservation,
+		) => Effect.Effect<void, McpHostFailure>;
+		runCallback?: McpHostRunner;
+	},
+): McpServer {
+	const runCallback = options.runCallback ?? runMcpHostEffect;
+	const adapterLayer = Layer.succeed(McpAdapterService, options.adapter);
+	const observer = options.onToolCall;
+	const observe = (input: ToolObservation) =>
+		observer
+			? runObserverBounded(() => observer(input), observerTimeoutMs)
+			: Effect.void;
 	const toolProfile = options.toolProfile ?? "directory";
 	const observerTimeoutMs =
 		options.observerTimeoutMs ?? DEFAULT_OBSERVER_TIMEOUT_MS;
@@ -1379,6 +1442,55 @@ export function createDynamoiMcpServer(options: {
 			toolProfile,
 		});
 		toolRegistrations.push({ annotations, def, meta, outputSchema, title });
+		const call = Effect.fn("Mcp.callTool")(function* (
+			input: unknown,
+			ctx: ServerContext,
+		) {
+			const denied = options.authorizeToolCall?.(def.name);
+			if (denied) return denied;
+			// Round 2 answers from sealed state without dispatching the tool.
+			const resumed = urlElicitation
+				? resumeUrlElicitation(def.name, ctx, urlElicitation)
+				: undefined;
+			if (resumed) return resumed;
+			const adapter = yield* McpAdapterService;
+			const startedAt = Date.now();
+			return yield* Effect.gen(function* () {
+				const envelope = yield* invokeMcpAdapter<WireEnvelope<unknown>, Error>(
+					() => dispatcher(adapter, input, toolProfile),
+				);
+				const finalized = asValidatedTextResult({
+					envelope,
+					outputSchema:
+						toolProfile === "full" ? outputSchema : def.outputSchema,
+					toolName: def.name,
+				});
+				yield* observe({
+					durationMs: Date.now() - startedAt,
+					result: snapshotForObserver(finalized.structuredContent),
+					toolName: def.name,
+				});
+				const elicited = urlElicitation
+					? yield* requestUrlElicitation({
+							ctx,
+							finalized,
+							options: urlElicitation,
+							toolName: def.name,
+						})
+					: undefined;
+				return elicited ?? finalized;
+			}).pipe(
+				Effect.tapCause((cause) =>
+					Cause.hasInterruptsOnly(cause)
+						? Effect.void
+						: observe({
+								durationMs: Date.now() - startedAt,
+								error: snapshotForObserver(mcpHostCause(cause)),
+								toolName: def.name,
+							}),
+				),
+			);
+		});
 		server.registerTool(
 			def.name,
 			{
@@ -1389,71 +1501,11 @@ export function createDynamoiMcpServer(options: {
 				outputSchema: cachedMcpWireSchema(outputSchema),
 				title,
 			},
-			async (input: unknown, ctx: ServerContext) => {
-				const denied = options.authorizeToolCall?.(def.name);
-				if (denied) {
-					return denied;
-				}
-				// Round 2 answers from sealed state; the tool never runs twice.
-				const resumed = urlElicitation
-					? resumeUrlElicitation(def.name, ctx, urlElicitation)
-					: undefined;
-				if (resumed) {
-					return resumed;
-				}
-				const startedAt = Date.now();
-				try {
-					const invocationAdapter =
-						def.name === "dynamoi_about"
-							? {
-									about: () =>
-										options.adapter.about
-											? options.adapter.about({ toolProfile })
-											: Promise.resolve(getDynamoiAbout({ toolProfile })),
-								}
-							: options.adapter;
-					const envelope = await dispatcher(
-						invocationAdapter as Parameters<DynamoiToolDispatcher>[0],
-						input,
-					);
-					const finalized = asValidatedTextResult({
-						envelope,
-						outputSchema:
-							toolProfile === "full" ? outputSchema : def.outputSchema,
-						toolName: def.name,
-					});
-					await runObserverBounded(
-						() =>
-							options.onToolCall?.({
-								durationMs: Date.now() - startedAt,
-								result: snapshotForObserver(finalized.structuredContent),
-								toolName: def.name,
-							}),
-						observerTimeoutMs,
-					);
-					const elicited = urlElicitation
-						? await requestUrlElicitation({
-								ctx,
-								finalized,
-								options: urlElicitation,
-								toolName: def.name,
-							})
-						: undefined;
-					return elicited ?? finalized;
-				} catch (error) {
-					// Preserve the dispatcher failure when observability also fails.
-					await runObserverBounded(
-						() =>
-							options.onToolCall?.({
-								durationMs: Date.now() - startedAt,
-								error: snapshotForObserver(error),
-								toolName: def.name,
-							}),
-						observerTimeoutMs,
-					);
-					throw error;
-				}
-			},
+			(input: unknown, ctx: ServerContext) =>
+				runCallback(
+					Effect.provide(call(input, ctx), adapterLayer),
+					ctx.mcpReq.signal,
+				),
 		);
 	}
 	// OpenAI reads per-tool auth from a top-level `securitySchemes` field that
@@ -1515,7 +1567,7 @@ export function createDynamoiMcpServer(options: {
 	registerDynamoiEmbeddedSkills(server, toolProfile);
 	if (toolProfile === "full") {
 		registerDynamoiPrompts(server);
-		registerDynamoiResources(server, options.adapter);
+		registerDynamoiResources(server, options.adapter, runCallback);
 	}
 	return server;
 }

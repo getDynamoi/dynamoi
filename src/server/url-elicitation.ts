@@ -1,3 +1,5 @@
+import { Effect } from "effect";
+import { McpHostFailure } from "./effect-boundary";
 import {
 	CLIENT_CAPABILITIES_META_KEY,
 	type CallToolResult,
@@ -139,46 +141,59 @@ export function resumeUrlElicitation(
 	);
 }
 
+function mintUrlElicitationState(
+	codec: RequestStateCodec<UrlElicitationState>,
+	state: UrlElicitationState,
+) {
+	return Effect.tryPromise({
+		try: () => codec.mint(state),
+		catch: (cause) => new McpHostFailure({ cause }),
+	});
+}
+
 /**
  * Round 1: when the host supports URL elicitation, trade a handoff result for
  * an input-required response that seals the finalized result. Returns
  * `undefined` to send the plain-URL result unchanged.
  */
-export async function requestUrlElicitation(input: {
-	ctx: ServerContext;
-	finalized: CallToolResult;
-	options: UrlElicitationOptions;
-	toolName: string;
-}): Promise<ReturnType<typeof inputRequired> | undefined> {
-	const { ctx, finalized, options, toolName } = input;
-	if (!isUrlElicitationTool(toolName)) return undefined;
-	// The SDK types the envelope as an empty object; the key is the wire contract.
-	const envelope = ctx.mcpReq.envelope as
-		Record<string, { elicitation?: { url?: unknown } } | undefined> | undefined;
-	if (
-		envelope?.[CLIENT_CAPABILITIES_META_KEY]?.elicitation?.url === undefined
-	) {
-		return undefined;
-	}
-	const url = extractHandoffUrl(toolName, finalized);
-	if (!url) return undefined;
-	const requestState = await options.requestState.mint({
-		finalized,
-		principalId: options.principalId ?? null,
-		toolName,
-	});
-	if (Buffer.byteLength(requestState) > MAX_SEALED_STATE_BYTES)
-		return undefined;
-	return inputRequired({
-		inputRequests: {
-			[HANDOFF_KEY]: inputRequired.elicitUrl({
-				message: "Open this Dynamoi link in your browser to continue.",
-				url,
-			}),
-		},
-		requestState,
-	});
-}
+export const requestUrlElicitation = Effect.fn("Mcp.requestUrlElicitation")(
+	function* (input: {
+		ctx: ServerContext;
+		finalized: CallToolResult;
+		options: UrlElicitationOptions;
+		toolName: string;
+	}) {
+		const { ctx, finalized, options, toolName } = input;
+		if (!isUrlElicitationTool(toolName)) return undefined;
+		// The SDK types the envelope as an empty object; the key is the wire contract.
+		const envelope = ctx.mcpReq.envelope as
+			| Record<string, { elicitation?: { url?: unknown } } | undefined>
+			| undefined;
+		if (
+			envelope?.[CLIENT_CAPABILITIES_META_KEY]?.elicitation?.url === undefined
+		) {
+			return undefined;
+		}
+		const url = extractHandoffUrl(toolName, finalized);
+		if (!url) return undefined;
+		const requestState = yield* mintUrlElicitationState(options.requestState, {
+			finalized,
+			principalId: options.principalId ?? null,
+			toolName,
+		});
+		if (Buffer.byteLength(requestState) > MAX_SEALED_STATE_BYTES)
+			return undefined;
+		return inputRequired({
+			inputRequests: {
+				[HANDOFF_KEY]: inputRequired.elicitUrl({
+					message: "Open this Dynamoi link in your browser to continue.",
+					url,
+				}),
+			},
+			requestState,
+		});
+	},
+);
 
 /** Builds the signed 15-minute state codec from a server-held 32-byte key. */
 export function createUrlElicitationOptions(input: {

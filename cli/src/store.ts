@@ -1,7 +1,9 @@
+import { Config, Context, Effect, Layer, Option, Schema } from "effect";
 import { spawn } from "node:child_process";
-import { chmod, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdir, readFile, rm, writeFile } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
+import { type CliError, fromError, parseJson } from "./errors.js";
 
 export type Credentials = {
 	accessToken: string;
@@ -16,27 +18,46 @@ const SERVICE = "dynamoi-cli";
 const ACCOUNT = "default";
 
 /** Runs a keychain helper with the secret on stdin when its CLI allows it. */
-function exec(
+const exec = Effect.fn("cli.keychainHelper")(function* (
 	cmd: string,
 	args: string[],
 	stdin?: string,
-): Promise<string | null> {
-	return new Promise((resolve) => {
+) {
+	const result = yield* Effect.callback<string | null>((resume) => {
 		const child = spawn(cmd, args, { stdio: ["pipe", "pipe", "ignore"] });
 		let out = "";
-		const timer = setTimeout(() => child.kill(), 5000);
-		child.stdout.on("data", (chunk) => {
+		let failed = false;
+		const onData = (chunk: Buffer) => {
 			out += chunk;
-		});
-		child.on("error", () => resolve(null));
-		child.on("close", (code) => {
-			clearTimeout(timer);
-			resolve(code === 0 ? out : null);
-		});
-		child.stdin.on("error", () => undefined);
+		};
+		const onError = () => {
+			failed = true;
+		};
+		const onStdinError = () => undefined;
+		const onClose = (code: number | null) => {
+			cleanup();
+			resume(Effect.succeed(!failed && code === 0 ? out : null));
+		};
+		const cleanup = () => {
+			child.stdout.off("data", onData);
+			child.off("error", onError);
+			child.off("close", onClose);
+			child.stdin.off("error", onStdinError);
+		};
+		child.stdout.on("data", onData);
+		child.on("error", onError);
+		child.once("close", onClose);
+		child.stdin.on("error", onStdinError);
 		child.stdin.end(stdin);
-	});
-}
+		return Effect.callback<void>((done) => {
+			child.once("close", () => done(Effect.void));
+			child.kill("SIGKILL");
+			child.stdout.destroy();
+			child.stdin.destroy();
+		});
+	}).pipe(Effect.timeoutOption("5 seconds"));
+	return Option.getOrNull(result);
+});
 
 const keychain =
 	process.platform === "darwin"
@@ -105,50 +126,92 @@ const keychain =
 				}
 			: null;
 
-function credentialsFile(): string {
-	const config = process.env.XDG_CONFIG_HOME || path.join(homedir(), ".config");
-	return path.join(config, "dynamoi", "credentials.json");
-}
+const credentialsFile = Effect.fn("cli.credentialsFile")(function* () {
+	const config = yield* Config.String("XDG_CONFIG_HOME").pipe(
+		Config.withDefault(""),
+	);
+	return path.join(
+		config || path.join(homedir(), ".config"),
+		"dynamoi",
+		"credentials.json",
+	);
+});
 
-function parse(raw: string | null): Credentials | null {
-	try {
-		const value = JSON.parse(raw ?? "") as Partial<Credentials>;
-		return typeof value.accessToken === "string" &&
-			typeof value.clientId === "string"
-			? (value as Credentials)
-			: null;
-	} catch {
-		return null;
-	}
-}
+const hasCredentialKeys = Schema.is(
+	Schema.Struct({ accessToken: Schema.String, clientId: Schema.String }),
+);
+const parse = Effect.fn("cli.parseCredentials")(function* (raw: string | null) {
+	if (raw === null) return null;
+	const value = yield* parseJson(raw).pipe(Effect.orElseSucceed(() => null));
+	// Older stores only require these two string fields. Access and refresh
+	// still handle missing or stale expiry and scope as before.
+	return hasCredentialKeys(value) ? (value as Credentials) : null;
+});
+
+const fsWrite = (
+	register: (done: (error: NodeJS.ErrnoException | null) => void) => void,
+) =>
+	Effect.callback<void, CliError>((resume) => {
+		register((error) =>
+			resume(error ? Effect.fail(fromError(error)) : Effect.void),
+		);
+	});
+
+const remove = (file: string) =>
+	fsWrite((done) => rm(file, { force: true }, done));
 
 /** OS keychain first, then a 0600 file under the XDG config directory. */
-export async function loadCredentials(): Promise<Credentials | null> {
-	const fromKeychain = parse((await keychain?.read()) ?? null);
-	if (fromKeychain) {
-		return fromKeychain;
-	}
-	try {
-		return parse(await readFile(credentialsFile(), "utf8"));
-	} catch {
-		// No credentials file: the user is signed out.
-		return null;
-	}
-}
+const load = Effect.fn("cli.loadCredentials")(
+	function* () {
+		const fromKeychain = yield* parse(keychain ? yield* keychain.read() : null);
+		if (fromKeychain) return fromKeychain;
+		const file = yield* credentialsFile().pipe(Effect.mapError(fromError));
+		const raw = yield* Effect.callback<string | null>((resume, signal) => {
+			readFile(file, { encoding: "utf8", signal }, (error, text) =>
+				resume(Effect.succeed(error ? null : text)),
+			);
+		});
+		return yield* parse(raw);
+	},
+	Effect.orElseSucceed(() => null),
+);
 
-export async function saveCredentials(credentials: Credentials): Promise<void> {
+const save = Effect.fn("cli.saveCredentials")(function* (
+	credentials: Credentials,
+) {
 	const secret = JSON.stringify(credentials);
-	if (keychain && (await keychain.write(secret)) !== null) {
-		await rm(credentialsFile(), { force: true });
+	const keychainSaved = keychain && (yield* keychain.write(secret)) !== null;
+	const file = yield* credentialsFile().pipe(Effect.mapError(fromError));
+	if (keychainSaved) {
+		yield* remove(file);
 		return;
 	}
-	const file = credentialsFile();
-	await mkdir(path.dirname(file), { mode: 0o700, recursive: true });
-	await writeFile(file, secret, { mode: 0o600 });
-	await chmod(file, 0o600);
-}
+	yield* Effect.gen(function* () {
+		yield* fsWrite((done) =>
+			mkdir(path.dirname(file), { mode: 0o700, recursive: true }, done),
+		);
+		yield* fsWrite((done) => writeFile(file, secret, { mode: 0o600 }, done));
+		yield* fsWrite((done) => chmod(file, 0o600, done));
+	}).pipe(Effect.uninterruptible);
+});
 
-export async function clearCredentials(): Promise<void> {
-	await keychain?.clear();
-	await rm(credentialsFile(), { force: true });
-}
+const clear = Effect.fn("cli.clearCredentials")(function* () {
+	if (keychain) yield* keychain.clear();
+	const file = yield* credentialsFile().pipe(Effect.mapError(fromError));
+	yield* remove(file).pipe(Effect.uninterruptible);
+});
+
+export class CredentialStore extends Context.Service<
+	CredentialStore,
+	{
+		readonly load: Effect.Effect<Credentials | null>;
+		readonly save: (credentials: Credentials) => Effect.Effect<void, CliError>;
+		readonly clear: Effect.Effect<void, CliError>;
+	}
+>()("dynamoi/cli/CredentialStore") {}
+
+export const credentialStoreLayer = Layer.succeed(CredentialStore, {
+	load: load(),
+	save,
+	clear: clear(),
+});

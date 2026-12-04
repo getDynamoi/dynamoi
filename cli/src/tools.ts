@@ -1,4 +1,6 @@
-import type { JsonSchema, Tool } from "./mcp.ts";
+import { Effect } from "effect";
+import { cliError, parseJson } from "./errors.js";
+import type { JsonSchema, Tool } from "./mcp.js";
 
 /** The live catalog and generated coverage use the same command eligibility. */
 export const isToolCommand = (tool: Pick<Tool, "name">): boolean =>
@@ -18,11 +20,12 @@ export const flagName = (property: string): string =>
 const properties = (tool: Tool) =>
 	Object.entries(tool.inputSchema.properties ?? {});
 
-const kind = (schema: JsonSchema): string => {
+const kind = (schema: JsonSchema | boolean): string => {
+	if (typeof schema === "boolean") return "json";
 	if (schema.const === true) {
 		return "boolean";
 	}
-	const type = Array.isArray(schema.type) ? schema.type[0] : schema.type;
+	const type = typeof schema.type === "string" ? schema.type : schema.type?.[0];
 	return type ?? "json";
 };
 
@@ -30,7 +33,11 @@ const kind = (schema: JsonSchema): string => {
 const isConsentField = (property: string): boolean =>
 	/^(confirm|authorize|accepted?)/u.test(property);
 
-function convert(property: string, schema: JsonSchema, raw: string): unknown {
+const convert = Effect.fn("cli.convertFlag")(function* (
+	property: string,
+	schema: JsonSchema | boolean,
+	raw: string,
+) {
 	switch (kind(schema)) {
 		case "string":
 			return raw;
@@ -38,23 +45,21 @@ function convert(property: string, schema: JsonSchema, raw: string): unknown {
 		case "number": {
 			const value = Number(raw);
 			if (raw.trim() === "" || Number.isNaN(value)) {
-				throw new Error(`--${flagName(property)} must be a number.`);
+				return yield* cliError(`--${flagName(property)} must be a number.`);
 			}
 			return value;
 		}
 		case "boolean":
 			if (raw !== "true" && raw !== "false") {
-				throw new Error(`--${flagName(property)} must be true or false.`);
+				return yield* cliError(
+					`--${flagName(property)} must be true or false.`,
+				);
 			}
 			return raw === "true";
 		default:
-			try {
-				return JSON.parse(raw);
-			} catch {
-				return raw;
-			}
+			return yield* parseJson(raw).pipe(Effect.orElseSucceed(() => raw));
 	}
-}
+});
 
 export type ParsedArgs = {
 	flags: Record<string, unknown>;
@@ -62,7 +67,10 @@ export type ParsedArgs = {
 };
 
 /** Builds a tool's arguments from `--flag value` pairs using only its input schema. */
-export function parseArgs(tool: Tool, argv: string[]): ParsedArgs {
+export const parseArgs = Effect.fn("cli.parseArgs")(function* (
+	tool: Tool,
+	argv: string[],
+) {
 	const byFlag = new Map(
 		properties(tool).map(([p, s]) => [flagName(p), [p, s] as const]),
 	);
@@ -71,18 +79,21 @@ export function parseArgs(tool: Tool, argv: string[]): ParsedArgs {
 		global: { help: false, json: false },
 	};
 	let i = 0;
-	const nextValue = (message: string) => {
-		const value = argv[i + 1];
-		if (value === undefined || value.startsWith("--")) {
-			throw new Error(message);
-		}
-		i += 1;
-		return value;
-	};
+	const nextValue = (message: string) =>
+		Effect.suspend(() => {
+			const value = argv[i + 1];
+			if (value === undefined || value.startsWith("--")) {
+				return Effect.fail(cliError(message));
+			}
+			i += 1;
+			return Effect.succeed(value);
+		});
 	for (; i < argv.length; i += 1) {
 		const arg = argv[i] as string;
 		if (!arg.startsWith("--")) {
-			throw new Error(`Unexpected argument "${arg}". Flags start with --.`);
+			return yield* cliError(
+				`Unexpected argument "${arg}". Flags start with --.`,
+			);
 		}
 		const eq = arg.indexOf("=");
 		let name = arg.slice(2, eq === -1 ? undefined : eq);
@@ -92,14 +103,15 @@ export function parseArgs(tool: Tool, argv: string[]): ParsedArgs {
 			continue;
 		}
 		if (name === "input") {
-			const value = inline ?? nextValue("--input needs a JSON object value.");
-			const inputValue: unknown = JSON.parse(value);
+			const value =
+				inline ?? (yield* nextValue("--input needs a JSON object value."));
+			const inputValue = yield* parseJson(value);
 			if (
 				typeof inputValue !== "object" ||
 				inputValue === null ||
 				Array.isArray(inputValue)
 			) {
-				throw new Error("--input must be a JSON object.");
+				return yield* cliError("--input must be a JSON object.");
 			}
 			for (const [key, entry] of Object.entries(inputValue)) {
 				if (
@@ -124,34 +136,37 @@ export function parseArgs(tool: Tool, argv: string[]): ParsedArgs {
 		}
 		const entry = byFlag.get(name);
 		if (!entry) {
-			throw new Error(
+			return yield* cliError(
 				`Unknown flag --${name}. Try \`dynamoi help ${commandName(tool)}\`.`,
 			);
 		}
 		const [property, schema] = entry;
 		if (kind(schema) === "boolean") {
 			inline ??= negated ? "false" : "true";
-			parsed.flags[property] = convert(property, schema, inline);
+			parsed.flags[property] = yield* convert(property, schema, inline);
 			continue;
 		}
-		const raw = inline ?? nextValue(`--${name} needs a value.`);
+		const raw = inline ?? (yield* nextValue(`--${name} needs a value.`));
 		if (kind(schema) === "array") {
-			const itemKind = schema.items ? kind(schema.items) : "string";
+			const itemSchema = typeof schema === "boolean" ? undefined : schema.items;
+			const itemKind = itemSchema ? kind(itemSchema) : "string";
 			const items =
 				itemKind === "json" || itemKind === "object" ? [raw] : raw.split(",");
 			const list = (parsed.flags[property] as unknown[] | undefined) ?? [];
 			parsed.flags[property] = [
 				...list,
-				...items.map((item) =>
-					schema.items ? convert(property, schema.items, item) : item,
-				),
+				...(itemSchema
+					? yield* Effect.forEach(items, (item) =>
+							convert(property, itemSchema, item),
+						)
+					: items),
 			];
 			continue;
 		}
-		parsed.flags[property] = convert(property, schema, raw);
+		parsed.flags[property] = yield* convert(property, schema, raw);
 	}
 	return parsed;
-}
+});
 
 export function missingRequired(
 	tool: Tool,
@@ -186,10 +201,11 @@ export function describeTool(tool: Tool): string {
 		lines.push("Flags:");
 	}
 	for (const [property, schema] of rows) {
-		const type = schema.enum ? schema.enum.join("|") : kind(schema);
+		const detail = typeof schema === "boolean" ? {} : schema;
+		const type = detail.enum ? detail.enum.join("|") : kind(schema);
 		const note = [
 			required.has(property) ? "required" : "",
-			schema.description ?? "",
+			detail.description ?? "",
 		]
 			.filter(Boolean)
 			.join(". ");

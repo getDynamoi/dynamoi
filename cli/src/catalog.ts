@@ -1,5 +1,7 @@
-import type { Tool } from "./mcp.ts";
-import { commandName } from "./tools.ts";
+import { Effect } from "effect";
+import { cliError } from "./errors.js";
+import type { Tool } from "./mcp.js";
+import { commandName } from "./tools.js";
 
 const words = (value: string) => value.toLowerCase().match(/[a-z0-9]+/gu) ?? [];
 const stopWords = new Set([
@@ -22,12 +24,6 @@ const stopWords = new Set([
 
 /** Search only the current server catalog; selection never grants call authority. */
 export function searchCatalog(tools: Tool[], query: string, limit = 10) {
-	if (!query.trim() || query.length > 256) {
-		throw new Error("--query must contain 1 to 256 characters.");
-	}
-	if (!Number.isInteger(limit) || limit < 1 || limit > 10) {
-		throw new Error("--limit must be an integer from 1 to 10.");
-	}
 	const terms = [
 		...new Set(words(query).filter((term) => !stopWords.has(term))),
 	];
@@ -66,7 +62,9 @@ export function searchCatalog(tools: Tool[], query: string, limit = 10) {
 	};
 }
 
-export function parseCatalogArgs(args: string[]) {
+export const parseCatalogArgs = Effect.fn("cli.parseCatalogArgs")(function* (
+	args: string[],
+) {
 	let query: string | undefined;
 	let limit = 10;
 	let json = false;
@@ -79,7 +77,7 @@ export function parseCatalogArgs(args: string[]) {
 		const equals = arg.indexOf("=");
 		const flag = equals < 0 ? arg : arg.slice(0, equals);
 		if (flag !== "--query" && flag !== "--limit") {
-			throw new Error(
+			return yield* cliError(
 				`Unknown tools flag ${flag}. Use --query, --limit or --json.`,
 			);
 		}
@@ -88,7 +86,7 @@ export function parseCatalogArgs(args: string[]) {
 		}
 		const value = equals < 0 ? args[index] : arg.slice(equals + 1);
 		if (value === undefined || value.startsWith("--")) {
-			throw new Error(`${flag} needs a value.`);
+			return yield* cliError(`${flag} needs a value.`);
 		}
 		if (flag === "--query") {
 			query = value;
@@ -100,10 +98,20 @@ export function parseCatalogArgs(args: string[]) {
 		query === undefined &&
 		args.some((arg) => arg === "--limit" || arg.startsWith("--limit="))
 	) {
-		throw new Error("--limit requires --query.");
+		return yield* cliError("--limit requires --query.");
 	}
 	return { json, limit, query };
-}
+});
+export const validateCatalogSearch = Effect.fn("cli.validateCatalogSearch")(
+	function* (query: string, limit: number) {
+		if (!query.trim() || query.length > 256) {
+			return yield* cliError("--query must contain 1 to 256 characters.");
+		}
+		if (!Number.isInteger(limit) || limit < 1 || limit > 10) {
+			return yield* cliError("--limit must be an integer from 1 to 10.");
+		}
+	},
+);
 
 export function renderCatalogSearch(
 	result: ReturnType<typeof searchCatalog>,

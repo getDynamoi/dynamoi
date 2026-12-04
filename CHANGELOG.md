@@ -7,6 +7,12 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.3.7] - 2026-12-03
+
+### Changed
+
+- Run the standalone CLI on native Effect 4, including transport, sign-in, credentials, and local preview targeting.
+
 ## [1.3.6] - 2026-12-03
 
 ### Changed

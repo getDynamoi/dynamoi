@@ -1,15 +1,20 @@
 #!/usr/bin/env node
+import { Cause, Effect, Exit, Layer } from "effect";
+import { FetchHttpClient, HttpClient } from "effect/http";
 import pkg from "../package.json" with { type: "json" };
 import {
 	parseCatalogArgs,
 	renderCatalogSearch,
 	searchCatalog,
-} from "./catalog.ts";
-import { callTool, createRpc, listTools } from "./mcp.ts";
-import { readLocalTarget } from "./local-target.ts";
-import { accessToken, login, revoke, userInfo } from "./oauth.ts";
-import { runTool, terminal } from "./run.ts";
-import { clearCredentials, loadCredentials } from "./store.ts";
+	validateCatalogSearch,
+} from "./catalog.js";
+import { errorMessage } from "./errors.js";
+import { listTools, rpcLayer } from "./mcp.js";
+import { readLocalTarget } from "./local-target.js";
+import { accessToken, login, revoke, userInfo } from "./oauth.js";
+import { runTool } from "./run.js";
+import { Terminal, terminalLayer } from "./terminal.js";
+import { CredentialStore, credentialStoreLayer } from "./store.js";
 import {
 	commandName,
 	describeTool,
@@ -17,19 +22,9 @@ import {
 	missingRequired,
 	parseArgs,
 	pendingConsent,
-} from "./tools.ts";
+} from "./tools.js";
 
 const VERSION = pkg.version;
-
-process.stdout.on("error", (error: NodeJS.ErrnoException) => {
-	if (error.code === "EPIPE") {
-		process.exit(0);
-	}
-	throw error;
-});
-
-const out = (line: string) => process.stdout.write(`${line}\n`);
-const err = (line: string) => process.stderr.write(`${line}\n`);
 
 const USAGE = `dynamoi ${VERSION}: Music promotion and distribution, built for AI agents.
 
@@ -43,50 +38,62 @@ Usage:
   dynamoi --preview-manifest <run.json> --bearer-file <0600-file> <command>
                                 Use a ready local synthetic preview only`;
 
-async function main(args: string[]): Promise<number> {
-	const { argv, target } = readLocalTarget(args);
-	const request = createRpc(target);
+const main = Effect.fn("cli.main")(function* (args: string[]) {
+	const { argv, target } = yield* readLocalTarget(args);
+	return yield* commandProgram(argv, Boolean(target)).pipe(
+		Effect.provide(rpcLayer(target)),
+	);
+});
+
+const commandProgram = Effect.fn("cli.command")(function* (
+	argv: string[],
+	preview: boolean,
+) {
+	const { out, err } = yield* Terminal;
+	const store = yield* CredentialStore;
 	const [command, ...rest] = argv;
 	if (
 		(command === "help" && rest.length === 0) ||
 		(command === "tools" && rest.includes("--help"))
 	) {
-		out(USAGE);
+		yield* out(USAGE);
 		return 0;
 	}
 	switch (command) {
 		case undefined:
 		case "--help":
 		case "-h":
-			out(USAGE);
+			yield* out(USAGE);
 			return 0;
 		case "--version":
 		case "-v":
-			out(VERSION);
+			yield* out(VERSION);
 			return 0;
 		case "login": {
-			await login(out);
-			const token = await accessToken();
-			out(`Signed in${token ? ` as ${(await userInfo(token)).email}` : ""}.`);
+			yield* login();
+			const token = yield* accessToken();
+			yield* out(
+				`Signed in${token ? ` as ${(yield* userInfo(token)).email}` : ""}.`,
+			);
 			return 0;
 		}
 		case "logout": {
-			const stored = await loadCredentials();
+			const stored = yield* store.load;
 			if (stored) {
-				await revoke(stored);
+				yield* revoke(stored);
 			}
-			await clearCredentials();
-			out("Signed out.");
+			yield* store.clear;
+			yield* out("Signed out.");
 			return 0;
 		}
 		case "whoami": {
-			const token = await accessToken();
+			const token = yield* accessToken();
 			if (!token) {
-				err("Not signed in. Run `dynamoi login`.");
+				yield* err("Not signed in. Run `dynamoi login`.");
 				return 1;
 			}
-			const info = await userInfo(token);
-			out(
+			const info = yield* userInfo(token);
+			yield* out(
 				rest.includes("--json")
 					? JSON.stringify(info)
 					: `${info.name ?? ""} <${info.email ?? info.sub}>`.trim(),
@@ -97,8 +104,9 @@ async function main(args: string[]): Promise<number> {
 			break;
 	}
 
-	const catalogArgs = command === "tools" ? parseCatalogArgs(rest) : undefined;
-	const tools = await listTools(request);
+	const catalogArgs =
+		command === "tools" ? yield* parseCatalogArgs(rest) : undefined;
+	const tools = yield* listTools();
 	const find = (name: string | undefined) =>
 		tools.find(
 			(candidate) =>
@@ -107,14 +115,15 @@ async function main(args: string[]): Promise<number> {
 		);
 	if (command === "tools") {
 		if (catalogArgs?.query !== undefined) {
+			yield* validateCatalogSearch(catalogArgs.query, catalogArgs.limit);
 			const result = searchCatalog(tools, catalogArgs.query, catalogArgs.limit);
-			out(
+			yield* out(
 				catalogArgs.json ? JSON.stringify(result) : renderCatalogSearch(result),
 			);
 			return 0;
 		}
 		if (catalogArgs?.json) {
-			out(
+			yield* out(
 				JSON.stringify(
 					tools.map(({ name, description, inputSchema }) => ({
 						description,
@@ -126,12 +135,12 @@ async function main(args: string[]): Promise<number> {
 			return 0;
 		}
 		for (const tool of tools) {
-			out(
+			yield* out(
 				`${commandName(tool).padEnd(40)}${(tool.description ?? "").slice(0, 100)}`,
 			);
 		}
-		if (!target && !(await loadCredentials())) {
-			err(
+		if (!preview && !(yield* store.load)) {
+			yield* err(
 				"\nSign in with `dynamoi login` to see every tool your account can use.",
 			);
 		}
@@ -140,7 +149,7 @@ async function main(args: string[]): Promise<number> {
 	if (command === "help") {
 		const tool = find(rest[0]);
 		if (!tool) {
-			out(
+			yield* out(
 				rest.includes("--json")
 					? JSON.stringify({
 							error: `Unknown command "${rest[0]}". Run \`dynamoi tools\` to list what is available.`,
@@ -149,48 +158,96 @@ async function main(args: string[]): Promise<number> {
 			);
 			return rest[0] ? 1 : 0;
 		}
-		out(rest.includes("--json") ? JSON.stringify(tool) : describeTool(tool));
+		yield* out(
+			rest.includes("--json") ? JSON.stringify(tool) : describeTool(tool),
+		);
 		return 0;
 	}
 	const tool = find(command);
 	if (!tool) {
-		err(
+		yield* err(
 			`Unknown command "${command}". Run \`dynamoi tools\` to list what is available.`,
 		);
 		return 1;
 	}
-	const parsed = parseArgs(tool, rest);
+	const parsed = yield* parseArgs(tool, rest);
 	if (parsed.global.help) {
-		out(parsed.global.json ? JSON.stringify(tool) : describeTool(tool));
+		yield* out(parsed.global.json ? JSON.stringify(tool) : describeTool(tool));
 		return 0;
 	}
 	const missing = missingRequired(tool, parsed.flags).filter(
 		(p) => !pendingConsent(tool, parsed.flags).askable.includes(p),
 	);
 	if (missing.length > 0) {
-		err(
+		yield* err(
 			`Missing required flags: ${missing.map((p) => `--${flagName(p)}`).join(", ")}`,
 		);
 		return 2;
 	}
-	const result = await runTool(tool, parsed.flags, terminal, (name, input) =>
-		callTool(name, input, request),
-	);
+	const result = yield* runTool(tool, parsed.flags);
 	const text = (result.content ?? [])
 		.map((part) => part.text ?? "")
 		.filter(Boolean)
 		.join("\n");
 	if (parsed.global.json) {
-		out(JSON.stringify(result.structuredContent ?? result, null, 2));
+		yield* out(JSON.stringify(result.structuredContent ?? result, null, 2));
 	} else {
-		out(text || JSON.stringify(result.structuredContent ?? result, null, 2));
+		yield* out(
+			text || JSON.stringify(result.structuredContent ?? result, null, 2),
+		);
 	}
 	return result.isError ? 1 : 0;
+});
+
+function runCliHost(args: string[]): void {
+	const controller = new AbortController();
+	let signalExit: number | undefined;
+	let finished = false;
+	const stop = (code: number) => {
+		signalExit ??= code;
+		controller.abort();
+	};
+	const interrupt = () => stop(130);
+	const terminate = () => stop(143);
+	const brokenOutput = (error: NodeJS.ErrnoException) => {
+		const code = error.code === "EPIPE" ? 0 : 1;
+		if (code === 1) process.stderr.write(`${errorMessage(error)}\n`);
+		if (finished) process.exitCode = code;
+		else stop(code);
+	};
+	process.stdout.on("error", brokenOutput);
+	process.once("SIGINT", interrupt);
+	process.once("SIGTERM", terminate);
+
+	const dependencies = Layer.mergeAll(
+		terminalLayer,
+		credentialStoreLayer,
+		// @effect-diagnostics-next-line unstableApiUsage:off -- Pinned Effect 4.2 native HTTP boundary; wire and scoped lifetime fixtures cover this API.
+		FetchHttpClient.layer,
+	);
+	const program = main(args).pipe(
+		Effect.provide(dependencies),
+		// @effect-diagnostics-next-line unstableApiUsage:off -- Pinned Effect 4.2 native HTTP boundary; wire and scoped lifetime fixtures cover this API.
+		Effect.provideService(HttpClient.TracerPropagationEnabled, false),
+		Effect.scoped,
+	);
+	// Keep the stdout error handler through stream drain after the program exits.
+	Effect.runCallback(program, {
+		signal: controller.signal,
+		onExit: (result) => {
+			finished = true;
+			process.off("SIGINT", interrupt);
+			process.off("SIGTERM", terminate);
+			if (signalExit !== undefined) {
+				process.exitCode = signalExit;
+			} else if (Exit.isSuccess(result)) {
+				process.exitCode = result.value;
+			} else {
+				process.stderr.write(`${errorMessage(Cause.squash(result.cause))}\n`);
+				process.exitCode = 1;
+			}
+		},
+	});
 }
 
-main(process.argv.slice(2))
-	.then((code) => process.exit(code))
-	.catch((error: unknown) => {
-		err(error instanceof Error ? error.message : String(error));
-		process.exit(1);
-	});
+runCliHost(process.argv.slice(2));

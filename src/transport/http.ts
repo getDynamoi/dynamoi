@@ -158,7 +158,7 @@ const handleLegacyRequest = Effect.fn("Mcp.serveLegacy")(function* (
 
 	const response = yield* Effect.gen(function* () {
 		yield* connectLegacyTransport(server, transport);
-		if (signal.aborted) throw signal.reason;
+		if (signal.aborted) return yield* Effect.interrupt;
 		signal.addEventListener("abort", onAbort, { once: true });
 		return yield* requestLegacyTransport(
 			transport,

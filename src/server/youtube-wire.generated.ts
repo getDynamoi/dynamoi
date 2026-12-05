@@ -2,7 +2,10 @@
 import { enumWire, nullableWire, WireIsoDate, WireIsoDateTime, WireUrl, WireUuid, coercedWireNumber, lengthWire, minWire, optionalWire, pipeWire, refineWire, trimWire } from "./wire-schema.generated";
 import { Schema } from "effect";
 
-import { MobileCampaignBudgetPresentationSchema } from "./budget-presentation.generated";
+import {
+	CampaignDailyMaximumStatusSchema,
+	MobileCampaignBudgetPresentationSchema,
+} from "./budget-presentation.generated";
 import {
 	WireCatalogCurrencySchema as MobileCatalogCurrencySchema,
 	CurrencyExponentSchema as MobileCurrencyExponentSchema,
@@ -136,7 +139,7 @@ export const MobileYouTubeCampaignSetupResponseSchema = Schema.Struct({
 		currency: MobileCatalogCurrencySchema,
 		currencyExponent: optionalWire(MobileCurrencyExponentSchema),
 		maximumDailyBudgetCents: Schema.Finite.check(Schema.isInt()).check(
-			Schema.isGreaterThan(0),
+			Schema.isGreaterThanOrEqualTo(0),
 		),
 		maximumDailyBudgetMinor: optionalWire(MobileMinorAmountSchema),
 		minimumCampaignDays: Schema.Finite.check(Schema.isInt()).check(
@@ -151,6 +154,7 @@ export const MobileYouTubeCampaignSetupResponseSchema = Schema.Struct({
 			Schema.isGreaterThan(0),
 		),
 		minimumTotalBudgetMinor: optionalWire(MobileMinorAmountSchema),
+		dailyMaximumStatus: optionalWire(CampaignDailyMaximumStatusSchema),
 	}),
 	channel: nullableWire(MobileYouTubeCampaignChannelSchema),
 	draft: nullableWire(MobileYouTubeCampaignDraftSummarySchema),

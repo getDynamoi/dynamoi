@@ -65,6 +65,12 @@ const MobileSpotifyGrowthAuditMarketSummarySchema = Schema.Struct({
 	upcomingEvents: Schema.Finite.check(Schema.isInt()).check(
 		Schema.isGreaterThanOrEqualTo(0),
 	),
+	monthlyListenerBaselineDate: optionalWire(nullableWire(Schema.String)),
+	comparisonWindowDays: optionalWire(Schema.Literal(28)),
+	playlistReachBasis: optionalWire(Schema.Literal("provider_reported_reach")),
+	playlistReachSourcePlatforms: optionalWire(
+		Schema.mutable(Schema.Array(Schema.String)),
+	),
 });
 const MobileSpotifyGrowthAuditVisualizationsSchema = Schema.Struct({
 	listenerTrend: Schema.mutable(
@@ -173,6 +179,13 @@ const MobileSpotifyGrowthAuditResponseSchema = Schema.Struct({
 		webPath: nullableWire(Schema.String),
 	}),
 	status: MobileSpotifyGrowthAuditStatusSchema,
+	metricFreshness: optionalWire(
+		Schema.Struct({
+			currentPlaylists: enumWire(["available", "stale", "unknown"]),
+			monthlyListeners: enumWire(["available", "stale", "unknown"]),
+			playlistReach: enumWire(["available", "stale", "unknown"]),
+		}),
+	),
 });
 
 const partial = {

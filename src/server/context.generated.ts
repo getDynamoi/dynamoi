@@ -44,6 +44,7 @@ const MobileArtistSmartLinkSettingsSchema = Schema.Struct({
 	isEnabled: Schema.Boolean,
 });
 const MobileArtistMembershipSchema = Schema.Struct({
+	effectiveRole: optionalWire(enumWire(["admin", "editor", "viewer"])),
 	artistId: Schema.String,
 	artistImageUrl: nullableWire(WireUrl),
 	artistName: Schema.String,

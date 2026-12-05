@@ -154,7 +154,7 @@ export const TEAM_READ_CONTRACT = {
 			name: "dynamoi_get_team",
 			title: "Get Team",
 			description:
-				"Read organization members and pending invitations after artist and organization settings authority checks. Artist collaboration alone never grants roster access. No invitation tokens or role mutations. Optional scope=artist reads artist collaborators only; organization is the default scope. includeHistory=true includes retained deleted, accepted and expired invitations; the default returns pending invitations.",
+				"Read members and pending invitations for an authorized artist or organization team. Artist collaboration alone never grants organization roster access. No invitation tokens or role mutations. Optional scope=artist reads artist collaborators only; an omitted scope reads the organization team for an organization artist and the artist team for a standalone artist. includeHistory=true includes retained deleted, accepted and expired invitations; the default returns pending invitations.",
 			schema: read,
 			profiles,
 			readOnlyHint: true,
@@ -174,7 +174,7 @@ export const TEAM_READ_CONTRACT = {
 			artistId: formatWire(Schema.String, WireUuid),
 		}),
 		querySchema: Schema.Struct({
-			scope: defaultWire(scope, "organization"),
+			scope: optionalWire(scope),
 			includeHistory: transformWire(
 				defaultWire(enumWire(["true", "false"]), "false"),
 				(value) => value === "true",
@@ -223,7 +223,7 @@ export const TEAM_ROLE_CONTRACT = {
 		action: "update_role",
 		scopes: ["dynamoi:read", "dynamoi:platform.write"],
 		directoryReason:
-			"Existing role mutation with owner and last-admin protections.",
+			"Existing admin-authorized role mutation with last-admin protection.",
 	},
 	mobile: {
 		...mobile,

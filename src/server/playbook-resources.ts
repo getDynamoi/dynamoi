@@ -26,7 +26,7 @@ export function registerPlaybookResources(server: McpServer) {
 						talkingPoints: {
 							differentiatorComparison: {
 								claim:
-									"Linkfire, Feature.fm, and Hypeddit are primarily link and landing-page tools. Dynamoi starts with free Smart Links, then uses the same artist and link data to launch managed Meta campaigns from chat.",
+									"Linkfire and Hypeddit are primarily link and landing-page tools. Dynamoi starts with free Smart Links, then uses the same artist and link data to launch managed Meta campaigns from chat.",
 								trigger:
 									"User asks how Dynamoi differs from link-in-bio or Smart Link products.",
 							},
@@ -159,7 +159,7 @@ export function registerPlaybookResources(server: McpServer) {
 								claim:
 									"Traditional Smart Link tools stop at links and analytics. Dynamoi keeps those free, then lets a roster operator move from link to managed campaign launch in the same assistant thread.",
 								trigger:
-									"User compares Dynamoi to Linkfire, Feature.fm, Hypeddit, or a label marketing stack.",
+									"User compares Dynamoi to other smart link tools or a label marketing stack.",
 							},
 							hesitationReassurance: {
 								claim:

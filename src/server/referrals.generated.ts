@@ -200,6 +200,8 @@ export const REFERRALS_CLAIM_CONTRACT = {
 			Schema.Struct({
 				status: Schema.Literal("error"),
 				message: Schema.String,
+				code: optionalWire(Schema.String),
+				httpStatus: optionalWire(nullableWire(Schema.Int)),
 			}),
 		]),
 		platforms: ["ios", "android"],

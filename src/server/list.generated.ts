@@ -291,6 +291,10 @@ const MobileCampaignSchema = Schema.Struct({
 			Schema.Struct({
 				budgetAllocation: MobileMoneyDisplaySchema,
 				name: MobileCampaignPlatformSchema,
+				/** Additive display identity; name retains the deployed provider enum. */
+				displayPlatform: optionalWire(
+					enumWire(["META", "GOOGLE", "SPOTIFY", "YOUTUBE"]),
+				),
 				status: Schema.String,
 			}),
 		),

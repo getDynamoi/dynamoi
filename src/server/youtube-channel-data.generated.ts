@@ -170,6 +170,7 @@ const MobileYouTubeChannelDataRowSchema = Schema.Struct({
 	subscribersGained: nullableInt,
 	subscribersLost: nullableInt,
 	title: nullableString,
+	/** Legacy grouping retained for shipped clients; prefer trafficSourceCategory. */
 	trafficClass: nullableWire(enumWire(["organic", "paid"])),
 	trafficSourceType: nullableString,
 	videoId: nullableString,
@@ -177,6 +178,10 @@ const MobileYouTubeChannelDataRowSchema = Schema.Struct({
 	videosRemovedFromPlaylists: nullableInt,
 	views: nullableInt,
 	viewsPerPlaylistStart: nullableNumber,
+	/** Provider traffic-source grouping, not campaign attribution or organic causality. */
+	trafficSourceCategory: optionalWire(
+		nullableWire(enumWire(["advertising", "other"])),
+	),
 });
 
 const MobileYouTubeChannelDataCoverageSchema = Schema.Struct({
@@ -275,6 +280,10 @@ const MobileYouTubeAdsenseSchema = Schema.Struct({
 	formats: nullableWire(MobileYouTubeAdsenseFormatsSchema),
 	/** Null without a YouTube campaign. */
 	recovery: nullableWire(MobileYouTubeAdsenseRecoverySchema),
+	/** Selected dashboard window for formats and countries; recovery retains its own dates. */
+	windowDays: optionalWire(Schema.Finite.check(Schema.isInt())),
+	windowFromDay: optionalWire(Schema.String),
+	windowThroughDay: optionalWire(Schema.String),
 });
 
 const MobileYouTubeChannelDataResponseSchema = Schema.Struct({

@@ -2,6 +2,7 @@
 import {
 	enumWire,
 	nullableWire,
+	optionalWire,
 	WireUuid,
 	defaultWire,
 	minWire,
@@ -62,6 +63,24 @@ const MobileAudienceAnalyticsResponseSchema = Schema.Struct({
 			Schema.isGreaterThanOrEqualTo(0),
 		),
 	}),
+	/** Legacy fans/free/paid values count audience records, not distinct people. */
+	countBasis: optionalWire(Schema.Literal("audience_records")),
+	sourceStatus: optionalWire(
+		enumWire(["available", "not_connected", "synthetic"]),
+	),
+	dateRange: optionalWire(
+		Schema.Struct({ start: Schema.String, end: Schema.String }),
+	),
+	/** Distinct normalized valid emails across this selected window; unknown records are not people. */
+	identitySummary: optionalWire(
+		Schema.Struct({
+			identifiedEmailUsers: minWire(Schema.Finite.check(Schema.isInt()), 0),
+			unidentifiedRecords: minWire(Schema.Finite.check(Schema.isInt()), 0),
+		}),
+	),
+	omittedCountryRecords: optionalWire(
+		minWire(Schema.Finite.check(Schema.isInt()), 0),
+	),
 });
 export const AUDIENCE_ANALYTICS_CONTRACT = {
 	surfaces: {

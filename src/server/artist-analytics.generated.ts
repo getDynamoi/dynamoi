@@ -18,6 +18,7 @@ import type { ApplicationContract } from "./surface-registry.generated";
 import {
 	DateRangeSchema,
 	MobileAnalyticsQuerySchema,
+	MobileAudienceSaveFallbackSchema,
 	MobileAnalyticsCountryPointSchema,
 	MobileAnalyticsServicePointSchema,
 	MobileAnalyticsDailyPointSchema,
@@ -79,6 +80,18 @@ const MobileSmartLinkAnalyticsSummaryResponseSchema = Schema.Struct({
 				youtubeVideoPlays: Schema.Finite.check(Schema.isInt()).check(
 					Schema.isGreaterThanOrEqualTo(0),
 				),
+				saveUsers: optionalWire(
+					Schema.Finite.check(Schema.isInt()).check(
+						Schema.isGreaterThanOrEqualTo(0),
+					),
+				),
+				youtubeVideoPlayUsers: optionalWire(
+					Schema.Finite.check(Schema.isInt()).check(
+						Schema.isGreaterThanOrEqualTo(0),
+					),
+				),
+				audienceSaveFallback: optionalWire(MobileAudienceSaveFallbackSchema),
+				serviceClickRateExceedsOne: optionalWire(nullableWire(Schema.Boolean)),
 			}),
 		),
 	),
@@ -89,6 +102,14 @@ const MobileSmartLinkAnalyticsSummaryResponseSchema = Schema.Struct({
 			10,
 		),
 	),
+	dateRange: optionalWire(
+		Schema.Struct({ start: Schema.String, end: Schema.String }),
+	),
+	includesCurrentUtcDay: optionalWire(Schema.Boolean),
+	uniqueMetricAggregation: optionalWire(
+		Schema.Literal("sum_daily_per_link_uniques"),
+	),
+	rateBasis: optionalWire(Schema.Literal("independent_daily_user_counts")),
 });
 const artistAnalyticsDescription =
 	'Use this for "how is my release doing?" and "are my ads working?" questions about an artist\'s Dynamoi campaigns. Use this when the user wants artist-level performance across all campaigns, including 30-day rollups or daily breakdowns. Pass granularity=DAILY when the user asks for a daily breakdown. Pass format=summary when the user wants a written rollup, a strongest-campaign verdict, or a direct answer you can relay immediately. If this tool already returned the requested strongest-campaign comparison, stop and answer instead of calling more analytics tools. For one campaign\'s metrics, use dynamoi_get_campaign with includeAnalytics=true.';

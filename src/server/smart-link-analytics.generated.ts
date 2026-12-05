@@ -51,6 +51,14 @@ export const MobileAnalyticsTrafficPointSchema = Schema.Struct({
 		Schema.isGreaterThanOrEqualTo(0),
 	),
 });
+const AnalyticsCountSchema = Schema.Finite.check(Schema.isInt()).check(
+	Schema.isGreaterThanOrEqualTo(0),
+);
+export const MobileAudienceSaveFallbackSchema = Schema.Struct({
+	records: AnalyticsCountSchema,
+	identifiedUsers: AnalyticsCountSchema,
+	unidentifiedRecords: AnalyticsCountSchema,
+});
 export const MobileAnalyticsTotalsSchema = Schema.Struct({
 	musicServiceClicks: nullableWire(
 		Schema.Finite.check(Schema.isInt()).check(Schema.isGreaterThanOrEqualTo(0)),
@@ -68,6 +76,16 @@ export const MobileAnalyticsTotalsSchema = Schema.Struct({
 	),
 	youtubeVideoPlays: Schema.Finite.check(Schema.isInt()).check(
 		Schema.isGreaterThanOrEqualTo(0),
+	),
+	saveUsers: optionalWire(AnalyticsCountSchema),
+	youtubeVideoPlayUsers: optionalWire(AnalyticsCountSchema),
+	audienceSaveFallback: optionalWire(MobileAudienceSaveFallbackSchema),
+	serviceClickRateExceedsOne: optionalWire(nullableWire(Schema.Boolean)),
+	saveRateExceedsOne: optionalWire(nullableWire(Schema.Boolean)),
+	saveRateUnavailableReason: optionalWire(
+		nullableWire(
+			enumWire(["zero_denominator", "unidentified_audience_records"]),
+		),
 	),
 });
 export const MobileAnalyticsDailyPointSchema = Schema.Struct({
@@ -88,6 +106,9 @@ export const MobileAnalyticsDailyPointSchema = Schema.Struct({
 	youtubeVideoPlays: Schema.Finite.check(Schema.isInt()).check(
 		Schema.isGreaterThanOrEqualTo(0),
 	),
+	saveUsers: optionalWire(AnalyticsCountSchema),
+	youtubeVideoPlayUsers: optionalWire(AnalyticsCountSchema),
+	audienceSaveFallback: optionalWire(MobileAudienceSaveFallbackSchema),
 });
 export const MobileAnalyticsServicePointSchema = Schema.Struct({
 	clicks: nullableWire(
@@ -124,6 +145,14 @@ const MobileAnalyticsResponseSchema = Schema.Struct({
 			10,
 		),
 	),
+	dateRange: optionalWire(
+		Schema.Struct({ start: Schema.String, end: Schema.String }),
+	),
+	includesCurrentUtcDay: optionalWire(Schema.Boolean),
+	uniqueMetricAggregation: optionalWire(
+		Schema.Literal("sum_daily_per_link_uniques"),
+	),
+	rateBasis: optionalWire(Schema.Literal("independent_daily_user_counts")),
 });
 const IsoDateSchema = Schema.String.check(
 	Schema.isPattern(/^\d{4}-\d{2}-\d{2}$/, {

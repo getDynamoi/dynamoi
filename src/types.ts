@@ -334,6 +334,11 @@ export type GetSmartLinkSummaryData = {
 };
 
 export type SmartLinkAnalyticsTotals = {
+	audienceSaveFallback?: {
+		records: number;
+		identifiedUsers: number;
+		unidentifiedRecords: number;
+	};
 	anonymousVisits: number;
 	streamingServiceClicks: number | null;
 	streamingServiceClickUsers: number | null;
@@ -345,6 +350,7 @@ export type SmartLinkAnalyticsTotals = {
 };
 
 export type GetSmartLinkAnalyticsData = {
+	includesCurrentUtcDay?: boolean;
 	countsAvailability?: "available" | "incomplete";
 	playLinkId: string;
 	artistId: string;

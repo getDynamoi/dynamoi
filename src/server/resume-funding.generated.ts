@@ -14,6 +14,9 @@ import {
 import { Schema } from "effect";
 
 import type { ApplicationContract } from "./surface-registry.generated";
+const OptionalMinor = optionalWire(
+	Schema.Finite.check(Schema.isInt()).check(Schema.isGreaterThanOrEqualTo(0)),
+);
 const MobileCampaignFundingBreakdownResponseSchema = Schema.Struct({
 	appliedCreditsCents: Schema.Finite.check(Schema.isInt()).check(
 		Schema.isGreaterThanOrEqualTo(0),
@@ -53,6 +56,9 @@ const MobileCampaignFundingBreakdownResponseSchema = Schema.Struct({
 		budget: Schema.String,
 		deliveryWindow: Schema.String,
 		netImmediateCharge: Schema.String,
+		appliedPromotionalCredits: optionalWire(Schema.String),
+		appliedCampaignFunds: optionalWire(Schema.String),
+		minimumTopUp: optionalWire(Schema.String),
 	}),
 	isTotal: Schema.Boolean,
 	netImmediateChargeCents: Schema.Finite.check(Schema.isInt()).check(
@@ -76,6 +82,13 @@ const MobileCampaignFundingBreakdownResponseSchema = Schema.Struct({
 			"payment_method_required",
 		]),
 	),
+	pricingStatus: optionalWire(enumWire(["available", "unavailable"])),
+	/** Existing funding, including settled cash and promotional credit. */
+	appliedFundsMinor: OptionalMinor,
+	appliedPromotionalCreditsMinor: OptionalMinor,
+	/** Other existing funds, including previously funded window allocations. */
+	appliedCampaignFundsMinor: OptionalMinor,
+	minimumTopUpMinor: OptionalMinor,
 });
 
 export const CAMPAIGN_RESUME_FUNDING_CONTRACT = {

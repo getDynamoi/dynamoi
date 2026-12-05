@@ -1,5 +1,5 @@
 import type { UpdateCampaignData } from "./flow-types";
-import type { BulkSmartLinkResponse } from "./server/intake-native.generated";
+import type { BulkSmartLinkMcpResponse } from "./server/intake-native.generated";
 
 export type * from "./flow-types";
 export type * from "./readiness-types";
@@ -402,7 +402,7 @@ export type CreateSmartLinkFromSpotifyData = GetSmartLinkData & {
 	workflowWarning: string | null;
 };
 
-export type CreateSmartLinksFromSpotifyArtistData = BulkSmartLinkResponse;
+export type CreateSmartLinksFromSpotifyArtistData = BulkSmartLinkMcpResponse;
 
 export type UpdateSmartLinkData = GetSmartLinkData & {
 	renderWarning: string | null;

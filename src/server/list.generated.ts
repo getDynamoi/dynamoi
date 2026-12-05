@@ -260,6 +260,20 @@ const MobileCampaignAnalyticsSchema = Schema.Struct({
 });
 const MobileCampaignSchema = Schema.Struct({
 	actions: Schema.Struct({
+		canDecreaseTotal: optionalWire(Schema.Boolean),
+		/** Only unavailable capabilities appear; keys match the can* fields. */
+		unavailableReasons: optionalWire(
+			Schema.Struct({
+				canArchive: optionalWire(Schema.String),
+				canEditBudget: optionalWire(Schema.String),
+				canEditLocations: optionalWire(Schema.String),
+				canPause: optionalWire(Schema.String),
+				canRequestChanges: optionalWire(Schema.String),
+				canResume: optionalWire(Schema.String),
+				canUnarchive: optionalWire(Schema.String),
+				canDecreaseTotal: optionalWire(Schema.String),
+			}),
+		),
 		canArchive: Schema.Boolean,
 		canEditBudget: Schema.Boolean,
 		canEditLocations: Schema.Boolean,

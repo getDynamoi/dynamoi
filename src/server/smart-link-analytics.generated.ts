@@ -50,6 +50,13 @@ export const MobileAnalyticsTrafficPointSchema = Schema.Struct({
 	views: Schema.Finite.check(Schema.isInt()).check(
 		Schema.isGreaterThanOrEqualTo(0),
 	),
+	attributionKey: optionalWire(Schema.String),
+	attributionStatus: optionalWire(
+		enumWire(["complete", "legacy", "ambiguous", "aggregate"]),
+	),
+	term: optionalWire(nullableWire(Schema.String)),
+	content: optionalWire(nullableWire(Schema.String)),
+	origin: optionalWire(nullableWire(Schema.String)),
 });
 const AnalyticsCountSchema = Schema.Finite.check(Schema.isInt()).check(
 	Schema.isGreaterThanOrEqualTo(0),
@@ -125,6 +132,18 @@ export const MobileAnalyticsCountryPointSchema = Schema.Struct({
 		Schema.isGreaterThanOrEqualTo(0),
 	),
 });
+export const MobileAnalyticsBreakdownCoverageSchema = Schema.Struct({
+	basis: Schema.Literal("recorded_user_contributions"),
+	serviceUsersMayOverlap: Schema.Boolean,
+	countryUsersMayOverlap: Schema.Boolean,
+	trafficUsersMayOverlap: Schema.Boolean,
+	trafficScope: Schema.Literal("user_tagged"),
+	omittedServiceClickUserContributions: nullableWire(AnalyticsCountSchema),
+	omittedCountryViewUserContributions: AnalyticsCountSchema,
+	omittedCountryClickUserContributions: nullableWire(AnalyticsCountSchema),
+	omittedTrafficViewUserContributions: AnalyticsCountSchema,
+	omittedTrafficClickUserContributions: nullableWire(AnalyticsCountSchema),
+});
 const MobileAnalyticsResponseSchema = Schema.Struct({
 	byCountry: Schema.mutable(Schema.Array(MobileAnalyticsCountryPointSchema)),
 	byService: Schema.mutable(Schema.Array(MobileAnalyticsServicePointSchema)),
@@ -153,6 +172,7 @@ const MobileAnalyticsResponseSchema = Schema.Struct({
 		Schema.Literal("sum_daily_per_link_uniques"),
 	),
 	rateBasis: optionalWire(Schema.Literal("independent_daily_user_counts")),
+	breakdownCoverage: optionalWire(MobileAnalyticsBreakdownCoverageSchema),
 });
 const IsoDateSchema = Schema.String.check(
 	Schema.isPattern(/^\d{4}-\d{2}-\d{2}$/, {

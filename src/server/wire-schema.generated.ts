@@ -449,7 +449,15 @@ export function extendWire<
 >(schema: Schema.Struct<F>, fields: E) {
 	return preserveObjectMode(schema, schema.mapFields(Struct.assign(fields)));
 }
-
+export function pickWire<F extends Schema.Struct.Fields, K extends keyof F>(
+	schema: Schema.Struct<F>,
+	mask: { [P in K]: true },
+) {
+	return preserveObjectMode(
+		schema,
+		schema.mapFields(Struct.pick(Object.keys(mask) as K[])),
+	);
+}
 export function omitWire<F extends Schema.Struct.Fields, K extends keyof F>(
 	schema: Schema.Struct<F>,
 	mask: { [P in K]: true },
@@ -459,9 +467,21 @@ export function omitWire<F extends Schema.Struct.Fields, K extends keyof F>(
 		schema.mapFields(Struct.omit(Object.keys(mask) as K[])),
 	);
 }
-
-
-
+interface OptionalWireLambda extends Struct.Lambda {
+	<S extends Schema.Constraint>(schema: S): Schema.optional<S>;
+	readonly "~lambda.out": this["~lambda.in"] extends Schema.Constraint
+		? Schema.optional<this["~lambda.in"]>
+		: never;
+}
+const optionalFields = Struct.lambda<OptionalWireLambda>(optionalWire);
+export function partialWire<F extends Schema.Struct.Fields>(
+	schema: Schema.Struct<F>,
+) {
+	return preserveObjectMode(
+		schema,
+		schema.mapFields(Struct.map(optionalFields)),
+	);
+}
 export type NativeJsonExtensionDisposition = {
 	readonly owner: "@repo/application-api-contract/campaign/analytics-wire#CampaignAnalyticsErrorSchema";
 	readonly reason: string;
@@ -552,7 +572,12 @@ export const WireUuid = Schema.String.check(
 		{ message: "Invalid UUID" },
 	),
 ).annotate({ format: "uuid" });
-
+export const WireUuidV4 = Schema.String.check(
+	Schema.isPattern(
+		/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/u,
+		{ message: "Invalid UUID" },
+	),
+).annotate({ format: "uuid" });
 export const WireEmail = Schema.String.check(
 	Schema.isPattern(
 		new RegExp(

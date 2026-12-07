@@ -21,7 +21,7 @@ import {
 import { Schema } from "effect";
 
 import type { ApplicationContract } from "./surface-registry.generated";
-import { SMART_CAMPAIGN_SUBMISSION_CONTRACT } from "./submission.generated";
+import { SMART_CAMPAIGN_SUBMISSION_CONTRACT } from "./../campaign/submission";
 /**
  * Observed channel data from the YouTube Analytics warehouse, one dataset per
  * request. Rows are not attributed to any campaign.

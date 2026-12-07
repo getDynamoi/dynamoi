@@ -58,8 +58,14 @@
 		"dist/campaign/analytics-wire.js",
 		"dist/campaign/budget-presentation.d.ts",
 		"dist/campaign/budget-presentation.js",
+		"dist/campaign/budget-review.d.ts",
+		"dist/campaign/budget-review.js",
 		"dist/campaign/country-catalog.d.ts",
 		"dist/campaign/country-catalog.js",
+		"dist/campaign/funding-consent.d.ts",
+		"dist/campaign/funding-consent.js",
+		"dist/campaign/funding-preview.d.ts",
+		"dist/campaign/funding-preview.js",
 		"dist/campaign/list.d.ts",
 		"dist/campaign/list.js",
 		"dist/campaign/management-read.d.ts",
@@ -70,8 +76,16 @@
 		"dist/campaign/meta-analytics-wire.js",
 		"dist/campaign/meta-groups.d.ts",
 		"dist/campaign/meta-groups.js",
+		"dist/campaign/readiness-input.d.ts",
+		"dist/campaign/readiness-input.js",
 		"dist/campaign/resume-funding.d.ts",
 		"dist/campaign/resume-funding.js",
+		"dist/campaign/submission.d.ts",
+		"dist/campaign/submission.js",
+		"dist/campaign/update-input-wire.d.ts",
+		"dist/campaign/update-input-wire.js",
+		"dist/campaign/youtube-draft.d.ts",
+		"dist/campaign/youtube-draft.js",
 		"dist/consent.d.ts",
 		"dist/consent.js",
 		"dist/flow-types.d.ts",
@@ -100,7 +114,6 @@
 		"dist/server/drafts-media.generated.d.ts",
 		"dist/server/effect-boundary.d.ts",
 		"dist/server/embedded-skills.d.ts",
-		"dist/server/funding-consent.generated.d.ts",
 		"dist/server/messaging.d.ts",
 		"dist/server/openai-tools.d.ts",
 		"dist/server/output-schemas.d.ts",
@@ -116,7 +129,6 @@
 		"dist/server/smart-link-tools.d.ts",
 		"dist/server/support-tools.d.ts",
 		"dist/server/tools.d.ts",
-		"dist/server/update-input-wire.generated.d.ts",
 		"dist/server/url-elicitation.d.ts",
 		"dist/server/wire-creative-agent-wire.generated.d.ts",
 		"dist/server/workflow-tools.d.ts",
@@ -345,6 +357,41 @@
 			"types": "./dist/campaign/resume-funding.d.ts",
 			"import": "./dist/campaign/resume-funding.js",
 			"default": "./dist/campaign/resume-funding.js"
+		},
+		"./campaign/funding-consent": {
+			"types": "./dist/campaign/funding-consent.d.ts",
+			"import": "./dist/campaign/funding-consent.js",
+			"default": "./dist/campaign/funding-consent.js"
+		},
+		"./campaign/submission": {
+			"types": "./dist/campaign/submission.d.ts",
+			"import": "./dist/campaign/submission.js",
+			"default": "./dist/campaign/submission.js"
+		},
+		"./campaign/readiness-input": {
+			"types": "./dist/campaign/readiness-input.d.ts",
+			"import": "./dist/campaign/readiness-input.js",
+			"default": "./dist/campaign/readiness-input.js"
+		},
+		"./campaign/update-input-wire": {
+			"types": "./dist/campaign/update-input-wire.d.ts",
+			"import": "./dist/campaign/update-input-wire.js",
+			"default": "./dist/campaign/update-input-wire.js"
+		},
+		"./campaign/youtube-draft": {
+			"types": "./dist/campaign/youtube-draft.d.ts",
+			"import": "./dist/campaign/youtube-draft.js",
+			"default": "./dist/campaign/youtube-draft.js"
+		},
+		"./campaign/budget-review": {
+			"types": "./dist/campaign/budget-review.d.ts",
+			"import": "./dist/campaign/budget-review.js",
+			"default": "./dist/campaign/budget-review.js"
+		},
+		"./campaign/funding-preview": {
+			"types": "./dist/campaign/funding-preview.d.ts",
+			"import": "./dist/campaign/funding-preview.js",
+			"default": "./dist/campaign/funding-preview.js"
 		}
 	},
 	"publishConfig": {

@@ -1,4 +1,4 @@
-import { SMART_CAMPAIGN_SUBMISSION_CONTRACT } from "./submission.generated";
+import { SMART_CAMPAIGN_SUBMISSION_CONTRACT } from "../campaign/submission.js";
 import {
 	LaunchCampaignOutputEnvelopeSchema,
 	ListMediaAssetsOutputEnvelopeSchema,

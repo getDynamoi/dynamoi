@@ -9,7 +9,7 @@ import {
 	PROSPECTIVE_BUDGET_FUNDING_CONSENT_COPY_HASH,
 	TOTAL_BUDGET_FUNDING_CONSENT_VERSION,
 	TOTAL_BUDGET_FUNDING_CONSENT_COPY_HASH,
-} from "./server/funding-consent.generated";
+} from "./campaign/funding-consent.js";
 export {
 	TOTAL_BUDGET_FUNDING_CONSENT_V3_VERSION,
 	TOTAL_BUDGET_FUNDING_CONSENT_V3_COPY_HASH,
@@ -19,7 +19,7 @@ export {
 	TOTAL_BUDGET_FUNDING_CONSENT_VERSION,
 	TOTAL_BUDGET_FUNDING_CONSENT_COPY,
 	TOTAL_BUDGET_FUNDING_CONSENT_COPY_HASH,
-} from "./server/funding-consent.generated";
+} from "./campaign/funding-consent.js";
 
 /**
  * The previous daily consent, with the same terms as v6 spelled out in the

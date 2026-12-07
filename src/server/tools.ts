@@ -11,19 +11,19 @@ import { BILLING_READ_MCP } from "./billing-read.generated";
 import { FUNDING_CHECKOUT_CONTRACT } from "./funding-checkout.generated";
 import { ARTIST_ANALYTICS_CONTRACT } from "./artist-analytics.generated";
 import { ONBOARDING_PLATFORM_STATUS_CONTRACT } from "./reads.generated";
-import { CAMPAIGN_READINESS_MCP } from "./readiness-input.generated";
+import { CAMPAIGN_READINESS_MCP } from "../campaign/readiness-input.js";
 import { SMART_AD_COPY_MCP } from "./smart-ad-copy.generated";
 export { DynamoiSmartCampaignAdCopyInputSchema } from "./smart-ad-copy.generated";
 import { PLATFORM_ACTION_CENTER_CONTRACT } from "./platform-action-center.generated";
 import { META_CAMPAIGN_GROUPS_CONTRACT } from "../campaign/meta-groups.js";
 import { CAMPAIGN_MANAGEMENT_READ_CONTRACT } from "../campaign/management-read.js";
 import { AGENT_SEARCH_CONTRACT } from "./search.generated";
-import { YOUTUBE_DRAFT_SETUP_CONTRACT } from "./youtube-draft.generated";
+import { YOUTUBE_DRAFT_SETUP_CONTRACT } from "../campaign/youtube-draft.js";
 import { CAMPAIGN_COUNTRIES_CONTRACT } from "../campaign/country-catalog.js";
-import { SMART_CAMPAIGN_SUBMISSION_CONTRACT } from "./submission.generated";
+import { SMART_CAMPAIGN_SUBMISSION_CONTRACT } from "../campaign/submission.js";
 export const DynamoiLaunchCampaignInputSchema =
 	SMART_CAMPAIGN_SUBMISSION_CONTRACT.mcp.definition.schema;
-import { DynamoiUpdateCampaignInputSchema } from "./update-input-wire.generated";
+import { DynamoiUpdateCampaignInputSchema } from "../campaign/update-input-wire.js";
 export { DynamoiUpdateCampaignInputSchema };
 import {
 	CAMPAIGN_LIST_CONTRACT,

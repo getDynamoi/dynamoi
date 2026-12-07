@@ -1,3 +1,8 @@
+import {
+	WireIsoDateTime,
+	wireJsonSchema,
+	type WireSchema,
+} from "../wire-schema.js";
 import * as JsonSchema from "effect/JsonSchema";
 import * as Schema from "effect/Schema";
 import * as SchemaAST from "effect/SchemaAST";
@@ -58,10 +63,8 @@ function optionalValues(ast: SchemaAST.AST): SchemaAST.AST {
 		: current;
 }
 
-/** Decode trusted generated contracts with Effect while retaining their exact wire schema. */
-export function schemaFromJson(
-	json: JsonSchema.JsonSchema,
-): Schema.Codec<unknown> {
+/** Decode trusted public output contracts with Effect while retaining their exact wire schema. */
+function schemaFromJson(json: JsonSchema.JsonSchema): Schema.Codec<unknown> {
 	const imported = Schema.make<Schema.Codec<unknown>>(
 		optionalValues(
 			SchemaRepresentation.fromJsonSchemaDocument(
@@ -86,4 +89,36 @@ export function schemaFromJson(
 			transforming: false,
 		},
 	});
+}
+
+/** Preserve the published date-time conjunction of the output importer. */
+function mcpOutputJsonSchema(schema: WireSchema) {
+	const dateTime = wireJsonSchema(WireIsoDateTime({ offset: true }));
+	function project(value: unknown): unknown {
+		if (Array.isArray(value)) return value.map(project);
+		if (!value || typeof value !== "object") return value;
+		const node = Object.fromEntries(
+			Object.entries(value).map(([key, child]) => [key, project(child)]),
+		);
+		if (
+			node["type"] === "string" &&
+			node["format"] === "date-time" &&
+			typeof node["pattern"] === "string"
+		) {
+			const { format: _format, pattern, ...rest } = node;
+			return {
+				...rest,
+				allOf: [{ pattern: dateTime["pattern"] }, { pattern }],
+			};
+		}
+		return node;
+	}
+	return project(wireJsonSchema(schema));
+}
+
+/** Keep the released strict output codec and exact catalog projection. */
+export function outputSchemaFromWire(
+	schema: WireSchema,
+): Schema.Codec<unknown> {
+	return schemaFromJson(mcpOutputJsonSchema(schema) as JsonSchema.JsonSchema);
 }

@@ -4,7 +4,7 @@ import {
 	DynamoiPrepareDistributionReleaseInputSchema as PrepareInputSchema,
 } from "./distribution-wire";
 import * as Schema from "effect/Schema";
-import { strictWire, WireUuid } from "./wire-schema.generated";
+import { strictWire, WireUuid } from "../wire-schema";
 import { DISTRIBUTION_APPLICATION_CONTRACT } from "./distribution-application.generated";
 import { AnyOutputEnvelopeSchema } from "./output-schemas";
 export const DynamoiGetDistributionApplicationInputSchema = strictWire(

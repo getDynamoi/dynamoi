@@ -4,7 +4,7 @@ import {
 	WireIsoDate,
 	optionalWire,
 	enumWire,
-} from "./wire-schema.generated";
+} from "./../wire-schema";
 import { Schema } from "effect";
 
 import { MinorAmountSchema } from "./list.generated";

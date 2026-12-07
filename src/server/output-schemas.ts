@@ -17,7 +17,7 @@ import {
 	enumWire,
 	nullableWire,
 	recordWire,
-} from "./wire-schema.generated";
+} from "../wire-schema";
 import {
 	DailyBudgetReviewOutputSchema,
 	TotalBudgetRaiseOutputSchema,

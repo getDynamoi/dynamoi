@@ -1,4 +1,4 @@
-import type { WireOutput } from "./server/wire-schema.generated";
+import type { WireOutput } from "./wire-schema";
 import type {
 	MediaAssetModerationOutputSchema,
 	GetResumeFundingData,

@@ -1,10 +1,10 @@
 import { Schema } from "effect";
-import { optionalWire, strictWire } from "./wire-schema.generated";
+import { optionalWire, strictWire } from "../wire-schema";
 import { createOutputEnvelopeSchema } from "./output-schemas";
 import {
 	SHOP_ATTACH_VIDEO_CONTRACT,
 	SHOP_REPLACE_VIDEO_CONTRACT,
-} from "./order-video.generated";
+} from "../shop/order-video.js";
 export const DynamoiShopAttachVideoInputSchema =
 	SHOP_ATTACH_VIDEO_CONTRACT.mcp.definition.schema;
 export const DynamoiShopReplaceVideoInputSchema =

@@ -9,10 +9,10 @@ import {
 	superRefineWire,
 	trimWire,
 	formatWire,
-} from "./wire-schema.generated";
+} from "./../wire-schema";
 import { Schema } from "effect";
 
-import { ToolFormatSchema } from "./account-schema.generated";
+import { ToolFormatSchema } from "./../account/mcp";
 import {
 	LocationTargetSchema,
 	YouTubeEntriesSchema,

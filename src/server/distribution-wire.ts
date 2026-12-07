@@ -9,7 +9,7 @@ import {
 	optionalWire,
 	strictWire,
 	formatWire,
-} from "./wire-schema.generated";
+} from "../wire-schema";
 import { Schema } from "effect";
 
 const DynamoiGetDistributionStatusInputSchema = strictWire(

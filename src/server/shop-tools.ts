@@ -1,10 +1,5 @@
 import * as Schema from "effect/Schema";
-import {
-	minWire,
-	strictWire,
-	superRefineWire,
-	enumWire,
-} from "./wire-schema.generated";
+import { minWire, strictWire, superRefineWire, enumWire } from "../wire-schema";
 import {
 	addRecoverySafetyIssues,
 	ResultErrorRecoverySchema,
@@ -13,12 +8,12 @@ import {
 	DynamoiShopQuoteDataSchema,
 	DynamoiShopCheckoutDataSchema,
 	DynamoiShopOrdersDataSchema,
-} from "./wire-shop-agent-wire.generated";
+} from "../shop/shop-agent-wire.js";
 import {
 	SHOP_ORDERS_CONTRACT,
 	SHOP_QUOTE_CONTRACT,
 	SHOP_CHECKOUT_CONTRACT,
-} from "./commerce.generated";
+} from "../shop/commerce.js";
 export {
 	DynamoiShopSelectionInputSchema,
 	DynamoiShopTargetingInputSchema,
@@ -29,14 +24,14 @@ export {
 	DynamoiShopListOrdersInputSchema,
 	DynamoiShopOrdersDataSchema,
 	DYNAMOI_SHOP_FULL_SCOPE,
-} from "./wire-shop-agent-wire.generated";
+} from "../shop/shop-agent-wire.js";
 export type {
 	DynamoiShopGetQuoteInput,
 	DynamoiShopCreateCheckoutInput,
 	DynamoiShopQuoteData,
 	DynamoiShopCheckoutData,
 	DynamoiShopOrdersData,
-} from "./wire-shop-agent-wire.generated";
+} from "../shop/shop-agent-wire.js";
 export { SHOP_MAX_TARGET_COUNTRY_CODES as DYNAMOI_SHOP_MAX_TARGET_COUNTRY_CODES } from "../shop-limits";
 const ToolErrorEnvelopeSchema = superRefineWire(
 	strictWire(

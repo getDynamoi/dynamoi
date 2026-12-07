@@ -1,4 +1,4 @@
-import type { WireOutput } from "./server/wire-schema.generated";
+import type { WireOutput } from "./wire-schema";
 import type { ProposalReadinessOutputSchema } from "./server/output-schemas";
 import type { CampaignDisplayStatus, CampaignType } from "./types";
 

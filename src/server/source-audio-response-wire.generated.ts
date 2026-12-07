@@ -9,7 +9,7 @@ import {
 	minWire,
 	optionalWire,
 	superRefineWire,
-} from "./wire-schema.generated";
+} from "./../wire-schema";
 import { Schema } from "effect";
 
 const MobileSmartCampaignUuidSchema = WireUuid;

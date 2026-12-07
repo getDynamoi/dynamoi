@@ -13,7 +13,7 @@ import {
 	strictWire,
 	trimWire,
 	formatWire,
-} from "./wire-schema.generated";
+} from "./../wire-schema";
 import { Schema } from "effect";
 
 import type { ApplicationContract } from "./surface-registry.generated";
@@ -23,7 +23,7 @@ import {
 	DynamoiGetCurrentUserInputSchema,
 	DynamoiAccountOverviewDescriptiveDataSchema,
 	DynamoiArtistListDescriptiveDataSchema,
-} from "./account-schema.generated";
+} from "./../account/mcp";
 const MobileOwnedSmartLinkThemeSchema = enumWire([
 	"classic",
 	"brutalist",

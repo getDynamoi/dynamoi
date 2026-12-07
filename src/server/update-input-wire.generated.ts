@@ -12,7 +12,7 @@ import {
 	strictWire,
 	superRefineWire,
 	trimWire,
-} from "./wire-schema.generated";
+} from "./../wire-schema";
 import {
 	PROSPECTIVE_BUDGET_FUNDING_CONSENT_COPY_HASH,
 	PROSPECTIVE_BUDGET_FUNDING_CONSENT_VERSION,

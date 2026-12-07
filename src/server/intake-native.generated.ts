@@ -14,7 +14,7 @@ import {
 	strictWire,
 	trimWire,
 	formatWire,
-} from "./wire-schema.generated";
+} from "./../wire-schema";
 import { Schema } from "effect";
 
 export const CatalogPlanFields = {

@@ -7,7 +7,7 @@ import {
 	optionalWire,
 	strictWire,
 	WireUuid,
-} from "./wire-schema.generated";
+} from "./../wire-schema";
 import type { ApplicationContract } from "./surface-registry.generated";
 import { Schema } from "effect";
 

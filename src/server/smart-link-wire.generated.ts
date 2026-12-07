@@ -12,11 +12,11 @@ import {
 	superRefineWire,
 	trimWire,
 	formatWire,
-} from "./wire-schema.generated";
+} from "./../wire-schema";
 import { Schema } from "effect";
 
 import { SmartLinkSearchQuerySchema } from "./list-native.generated";
-import { ToolFormatSchema } from "./account-schema.generated";
+import { ToolFormatSchema } from "./../account/mcp";
 import { SMART_LINK_ANALYTICS_CONTRACT } from "./smart-link-analytics.generated";
 import { BulkSmartLinkRequestSchema } from "./intake-native.generated";
 const ClientRequestIdSchema = optionalWire(formatWire(Schema.String, WireUuid));

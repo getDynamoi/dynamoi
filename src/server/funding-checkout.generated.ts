@@ -6,7 +6,7 @@ import {
 	optionalWire,
 	strictWire,
 	formatWire,
-} from "./wire-schema.generated";
+} from "./../wire-schema";
 import type { ApplicationContract } from "./surface-registry.generated";
 
 

@@ -9,7 +9,7 @@ export {
 	DescriptiveEntitySchema,
 	DynamoiAccountOverviewDescriptiveDataSchema,
 	DynamoiArtistListDescriptiveDataSchema,
-} from "./server/account-schema.generated";
+} from "./account/mcp";
 export {
 	ACCOUNT_SETTINGS_TOOL_DEFINITIONS,
 	DELETE_ACCOUNT_TOOL_DEFINITIONS,
@@ -232,7 +232,7 @@ export {
 	type WireSchema,
 	WireUuid,
 	wireJsonSchema,
-} from "./server/wire-schema.generated";
+} from "./wire-schema";
 export { PHASE_3_TOOL_DEFINITIONS } from "./server/workflow-tools";
 export {
 	type DynamoiGetYouTubeChannelDataInput,

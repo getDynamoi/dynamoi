@@ -3,7 +3,7 @@ import {
 	SHOP_REBUY_CUSTOM_CONTRACT,
 	SHOP_REBUY_PRESETS_CONTRACT,
 	SHOP_REBUY_CHECKOUT_CONTRACT,
-} from "./rebuy-contract.generated";
+} from "../shop/rebuy-contract.js";
 export const DynamoiShopRebuyCustomInputSchema =
 	SHOP_REBUY_CUSTOM_CONTRACT.mcp.definition.schema;
 export const DynamoiShopRebuyPresetsInputSchema =

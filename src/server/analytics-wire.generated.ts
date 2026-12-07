@@ -8,7 +8,7 @@ import {
 	passthroughWire,
 	strictWire,
 	formatWire,
-} from "./wire-schema.generated";
+} from "./../wire-schema";
 import { Schema } from "effect";
 
 import { DateRangeSchema } from "./smart-link-analytics.generated";
@@ -102,12 +102,6 @@ const CampaignAnalyticsErrorSchema = passthroughWire(
 		validationCode: optionalWire(Schema.String),
 		validationStage: optionalWire(Schema.String),
 	}),
-	{
-		owner:
-			"@repo/application-api-contract/campaign/analytics-wire#CampaignAnalyticsErrorSchema",
-		reason:
-			"Preserve additional fields in existing campaign analytics error responses for installed-client compatibility.",
-	},
 );
 /** Original campaign-analytics envelope; nullable money and counts are never filled in. */
 export const MobileCampaignAnalyticsEnvelopeSchema = Schema.Union(

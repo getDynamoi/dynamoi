@@ -5,7 +5,7 @@ import {
 	optionalWire,
 	strictWire,
 	enumWire,
-} from "./wire-schema.generated";
+} from "../wire-schema";
 import { AUDIENCE_ROWS_EXPORT_CONTRACT } from "./audience-export.generated";
 import { BILLING_READ_MCP } from "./billing-read.generated";
 import { FUNDING_CHECKOUT_CONTRACT } from "./funding-checkout.generated";
@@ -83,7 +83,7 @@ import { YOUTUBE_CHANNEL_DATA_CONTRACT } from "./youtube-channel-data.generated"
 export {
 	DynamoiGetCurrentUserInputSchema,
 	DynamoiListArtistsInputSchema,
-} from "./account-schema.generated";
+} from "../account/mcp";
 export const DynamoiGetArtistInputSchema =
 	ARTIST_CONTEXT_CONTRACT.detailInputSchema;
 export const DateRangeSchema = SharedDateRangeSchema;

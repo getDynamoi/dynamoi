@@ -8,7 +8,7 @@ import {
 	strictWire,
 	trimWire,
 	formatWire,
-} from "./wire-schema.generated";
+} from "./../wire-schema";
 import { Schema } from "effect";
 
 const DynamoiGetBillingInputSchema = strictWire(

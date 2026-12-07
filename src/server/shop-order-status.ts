@@ -3,7 +3,7 @@ import {
 	SHOP_PAUSE_CONTRACT,
 	SHOP_RESUME_CONTRACT,
 	SHOP_RESTART_CONTRACT,
-} from "./shop-order-status.generated";
+} from "../shop/shop-order-status.js";
 export const DynamoiShopPauseInputSchema =
 	SHOP_PAUSE_CONTRACT.mcp.definition.schema;
 export const DynamoiShopResumeInputSchema =

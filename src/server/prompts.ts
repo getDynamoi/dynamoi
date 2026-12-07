@@ -1,11 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import * as Schema from "effect/Schema";
-import {
-	enumWire,
-	optionalWire,
-	trimWire,
-	WireUuid,
-} from "./wire-schema.generated";
+import { enumWire, optionalWire, trimWire, WireUuid } from "../wire-schema";
 
 function asTextPrompt(text: string) {
 	return {

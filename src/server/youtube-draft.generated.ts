@@ -13,7 +13,7 @@ import {
 	superRefineWire,
 	trimWire,
 	formatWire,
-} from "./wire-schema.generated";
+} from "./../wire-schema";
 import { Schema } from "effect";
 
 import type { ApplicationContract } from "./surface-registry.generated";

@@ -5,8 +5,8 @@ import {
 	maxWire,
 	optionalWire,
 	trimWire,
-} from "./wire-schema.generated";
-export { ToolFormatSchema } from "./account-schema.generated";
+} from "../wire-schema";
+export { ToolFormatSchema } from "../account/mcp";
 export const UserIntentSummarySchema = optionalWire(
 	maxWire(trimWire(Schema.String), 500),
 );

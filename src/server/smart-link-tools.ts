@@ -6,7 +6,7 @@ import {
 	parseWire,
 	strictWire,
 	enumWire,
-} from "./wire-schema.generated";
+} from "../wire-schema";
 import { ToolFormatSchema } from "./shared-schemas";
 import {
 	CREATE_SMART_LINK_FROM_SPOTIFY_DEFINITION,

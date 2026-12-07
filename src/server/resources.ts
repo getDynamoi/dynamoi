@@ -4,7 +4,7 @@ import type { ResultEnvelope } from "../types";
 import type { NativePhase3Adapter, Phase3Adapter } from "./create-server";
 import { invokeMcpAdapter, type McpHostRunner } from "./effect-boundary";
 import { registerDynamoiReferenceResources } from "./reference-resources";
-import { safeParseWire, WireUuid } from "./wire-schema.generated";
+import { safeParseWire, WireUuid } from "../wire-schema";
 
 export function registerDynamoiResources(
 	server: McpServer,

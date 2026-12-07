@@ -299,6 +299,7 @@ export type SmartLinkSettingsData = {
 		metaPixelId: string | null;
 		tiktokPixelId: string | null;
 		googleAdsConversionId: string | null;
+		googleAdsConversionLabel?: string | null | undefined;
 	};
 	availableThemes: SmartLinkTheme[];
 	summary?: string;

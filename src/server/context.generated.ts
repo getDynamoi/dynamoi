@@ -85,6 +85,10 @@ const MobileWorkspaceSchema = Schema.Struct({
 	name: Schema.String,
 	owned: Schema.Boolean,
 });
+/** The artist the client has open; the roster keeps it when the account can open it. */
+const MobileBootstrapQuerySchema = Schema.Struct({
+	artistId: optionalWire(WireUuid),
+});
 const MobileBootstrapResponseSchema = Schema.Struct({
 	analyticsContext: optionalWire(MobileAnalyticsContextSchema),
 	artists: Schema.mutable(Schema.Array(MobileArtistMembershipSchema)),
@@ -266,6 +270,7 @@ export const ARTIST_ROSTER_CONTRACT = {
 		...nativeRead,
 		operationId: "getMobileBootstrap",
 		path: "/api/mobile/bootstrap",
+		querySchema: MobileBootstrapQuerySchema,
 		responseSchema: MobileBootstrapResponseSchema,
 	},
 } as const satisfies ApplicationContract;

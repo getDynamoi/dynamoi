@@ -54,6 +54,24 @@
 		"dist/auth/protected-resource.js",
 		"dist/campaign-limits.d.ts",
 		"dist/campaign-limits.js",
+		"dist/campaign/analytics-wire.d.ts",
+		"dist/campaign/analytics-wire.js",
+		"dist/campaign/budget-presentation.d.ts",
+		"dist/campaign/budget-presentation.js",
+		"dist/campaign/country-catalog.d.ts",
+		"dist/campaign/country-catalog.js",
+		"dist/campaign/list.d.ts",
+		"dist/campaign/list.js",
+		"dist/campaign/management-read.d.ts",
+		"dist/campaign/management-read.js",
+		"dist/campaign/media-moderation.d.ts",
+		"dist/campaign/media-moderation.js",
+		"dist/campaign/meta-analytics-wire.d.ts",
+		"dist/campaign/meta-analytics-wire.js",
+		"dist/campaign/meta-groups.d.ts",
+		"dist/campaign/meta-groups.js",
+		"dist/campaign/resume-funding.d.ts",
+		"dist/campaign/resume-funding.js",
 		"dist/consent.d.ts",
 		"dist/consent.js",
 		"dist/flow-types.d.ts",
@@ -83,10 +101,7 @@
 		"dist/server/effect-boundary.d.ts",
 		"dist/server/embedded-skills.d.ts",
 		"dist/server/funding-consent.generated.d.ts",
-		"dist/server/management-read.generated.d.ts",
-		"dist/server/media-moderation.generated.d.ts",
 		"dist/server/messaging.d.ts",
-		"dist/server/meta-groups.generated.d.ts",
 		"dist/server/openai-tools.d.ts",
 		"dist/server/output-schemas.d.ts",
 		"dist/server/public-tools.d.ts",
@@ -285,6 +300,51 @@
 			"types": "./dist/insights/smart-link-analytics.d.ts",
 			"import": "./dist/insights/smart-link-analytics.js",
 			"default": "./dist/insights/smart-link-analytics.js"
+		},
+		"./campaign/analytics-wire": {
+			"types": "./dist/campaign/analytics-wire.d.ts",
+			"import": "./dist/campaign/analytics-wire.js",
+			"default": "./dist/campaign/analytics-wire.js"
+		},
+		"./campaign/list": {
+			"types": "./dist/campaign/list.d.ts",
+			"import": "./dist/campaign/list.js",
+			"default": "./dist/campaign/list.js"
+		},
+		"./campaign/budget-presentation": {
+			"types": "./dist/campaign/budget-presentation.d.ts",
+			"import": "./dist/campaign/budget-presentation.js",
+			"default": "./dist/campaign/budget-presentation.js"
+		},
+		"./campaign/country-catalog": {
+			"types": "./dist/campaign/country-catalog.d.ts",
+			"import": "./dist/campaign/country-catalog.js",
+			"default": "./dist/campaign/country-catalog.js"
+		},
+		"./campaign/management-read": {
+			"types": "./dist/campaign/management-read.d.ts",
+			"import": "./dist/campaign/management-read.js",
+			"default": "./dist/campaign/management-read.js"
+		},
+		"./campaign/media-moderation": {
+			"types": "./dist/campaign/media-moderation.d.ts",
+			"import": "./dist/campaign/media-moderation.js",
+			"default": "./dist/campaign/media-moderation.js"
+		},
+		"./campaign/meta-analytics-wire": {
+			"types": "./dist/campaign/meta-analytics-wire.d.ts",
+			"import": "./dist/campaign/meta-analytics-wire.js",
+			"default": "./dist/campaign/meta-analytics-wire.js"
+		},
+		"./campaign/meta-groups": {
+			"types": "./dist/campaign/meta-groups.d.ts",
+			"import": "./dist/campaign/meta-groups.js",
+			"default": "./dist/campaign/meta-groups.js"
+		},
+		"./campaign/resume-funding": {
+			"types": "./dist/campaign/resume-funding.d.ts",
+			"import": "./dist/campaign/resume-funding.js",
+			"default": "./dist/campaign/resume-funding.js"
 		}
 	},
 	"publishConfig": {

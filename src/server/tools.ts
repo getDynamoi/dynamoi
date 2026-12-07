@@ -15,11 +15,11 @@ import { CAMPAIGN_READINESS_MCP } from "./readiness-input.generated";
 import { SMART_AD_COPY_MCP } from "./smart-ad-copy.generated";
 export { DynamoiSmartCampaignAdCopyInputSchema } from "./smart-ad-copy.generated";
 import { PLATFORM_ACTION_CENTER_CONTRACT } from "./platform-action-center.generated";
-import { META_CAMPAIGN_GROUPS_CONTRACT } from "./meta-groups.generated";
-import { CAMPAIGN_MANAGEMENT_READ_CONTRACT } from "./management-read.generated";
+import { META_CAMPAIGN_GROUPS_CONTRACT } from "../campaign/meta-groups.js";
+import { CAMPAIGN_MANAGEMENT_READ_CONTRACT } from "../campaign/management-read.js";
 import { AGENT_SEARCH_CONTRACT } from "./search.generated";
 import { YOUTUBE_DRAFT_SETUP_CONTRACT } from "./youtube-draft.generated";
-import { CAMPAIGN_COUNTRIES_CONTRACT } from "./country-catalog.generated";
+import { CAMPAIGN_COUNTRIES_CONTRACT } from "../campaign/country-catalog.js";
 import { SMART_CAMPAIGN_SUBMISSION_CONTRACT } from "./submission.generated";
 export const DynamoiLaunchCampaignInputSchema =
 	SMART_CAMPAIGN_SUBMISSION_CONTRACT.mcp.definition.schema;
@@ -28,8 +28,8 @@ export { DynamoiUpdateCampaignInputSchema };
 import {
 	CAMPAIGN_LIST_CONTRACT,
 	CAMPAIGN_DETAIL_CONTRACT,
-} from "./list.generated";
-import { CAMPAIGN_RESUME_FUNDING_CONTRACT } from "./resume-funding.generated";
+} from "../campaign/list.js";
+import { CAMPAIGN_RESUME_FUNDING_CONTRACT } from "../campaign/resume-funding.js";
 import {
 	earningsDefinition,
 	DynamoiGetEarningsInputSchema as EarningsInputSchema,
@@ -232,7 +232,7 @@ export const DynamoiUpdateBudgetInputSchema = strictWire(
 		userIntentSummary: UserIntentSummarySchema,
 	}),
 );
-export { DynamoiListMediaAssetsInputSchema } from "./media-moderation.generated";
+export { DynamoiListMediaAssetsInputSchema } from "../campaign/media-moderation.js";
 export const DynamoiGetCampaignReadinessInputSchema =
 	CAMPAIGN_READINESS_MCP.definition.schema;
 export const PHASE_1_TOOL_DEFINITIONS = [

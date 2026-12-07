@@ -46,11 +46,11 @@ export {
 	MEDIA_UPLOAD_START_CONTRACT,
 	MEDIA_UPLOAD_STATUS_CONTRACT,
 } from "./server/drafts-media.generated";
-export { CAMPAIGN_MANAGEMENT_READ_CONTRACT } from "./server/management-read.generated";
+export { CAMPAIGN_MANAGEMENT_READ_CONTRACT } from "./campaign/management-read.js";
 export {
 	MEDIA_MODERATION_READ_CONTRACT,
 	MediaModerationResponseSchema,
-} from "./server/media-moderation.generated";
+} from "./campaign/media-moderation.js";
 export {
 	DYNAMOI_MCP_REGISTRY_DESCRIPTION_MAX_LENGTH,
 	DYNAMOI_MCP_SERVER_NAME,
@@ -58,7 +58,7 @@ export {
 	DYNAMOI_MCP_STANDARD_DESCRIPTION,
 	DYNAMOI_MCP_TAGLINE,
 } from "./server/messaging";
-export { META_CAMPAIGN_GROUPS_CONTRACT } from "./server/meta-groups.generated";
+export { META_CAMPAIGN_GROUPS_CONTRACT } from "./campaign/meta-groups.js";
 export {
 	DynamoiOpenAiFetchInputSchema,
 	DynamoiOpenAiSearchInputSchema,

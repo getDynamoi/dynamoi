@@ -5,12 +5,12 @@ import { Schema } from "effect";
 import {
 	CampaignDailyMaximumStatusSchema,
 	MobileCampaignBudgetPresentationSchema,
-} from "./budget-presentation.generated";
+} from "./../campaign/budget-presentation";
 import {
 	WireCatalogCurrencySchema as MobileCatalogCurrencySchema,
 	CurrencyExponentSchema as MobileCurrencyExponentSchema,
 	MinorAmountSchema as MobileMinorAmountSchema,
-} from "./list.generated";
+} from "./../campaign/list";
 const CHECKED_MODERATION_CATEGORIES = [
 	"Illicit Drugs",
 	"Sexual",

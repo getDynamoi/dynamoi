@@ -1,0 +1,43 @@
+import {
+	enumWire,
+	maxWire,
+	minWire,
+	optionalWire,
+	strictWire,
+	trimWire,
+} from "../wire-schema.js";
+import * as Schema from "effect/Schema";
+
+export const DynamoiListAvailableCountriesInputSchema = strictWire(
+	Schema.Struct({
+		campaignType: enumWire(["SMART_CAMPAIGN", "YOUTUBE"]),
+		cursor: optionalWire(Schema.String),
+		format: optionalWire(enumWire(["json", "summary"])),
+		limit: optionalWire(
+			maxWire(minWire(Schema.Finite.check(Schema.isInt()), 1), 100),
+		),
+		query: optionalWire(maxWire(trimWire(Schema.String), 120)),
+	}),
+);
+
+export const CAMPAIGN_COUNTRIES_CONTRACT = {
+	capabilityId: "campaign_country_catalog",
+	kind: "query",
+	version: 1,
+	mcp: {
+		definition: {
+			description:
+				"Use this when the user asks which countries they can target for a Smart Campaign or YouTube campaign. Always pass campaignType because Smart Campaign and YouTube country catalogs are different. Do not use this for generic country marketing advice.",
+			destructiveHint: false,
+			name: "dynamoi_list_available_countries",
+			openWorldHint: false,
+			readOnlyHint: true,
+			schema: DynamoiListAvailableCountriesInputSchema,
+			profiles: { full: "advertised", directory: "advertised" },
+			title: "List Available Countries",
+		},
+		scopes: ["dynamoi:read"],
+		directoryReason:
+			"The reviewed read-only targeting catalogue remains advertised.",
+	},
+} as const;

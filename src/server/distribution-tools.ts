@@ -3,7 +3,7 @@ import {
 	prepareDefinition,
 	DynamoiPrepareDistributionReleaseInputSchema as PrepareInputSchema,
 } from "./distribution-wire";
-import { Schema } from "effect";
+import * as Schema from "effect/Schema";
 import { strictWire, WireUuid } from "./wire-schema.generated";
 import { DISTRIBUTION_APPLICATION_CONTRACT } from "./distribution-application.generated";
 import { AnyOutputEnvelopeSchema } from "./output-schemas";

@@ -1,10 +1,8 @@
-import {
-	JsonSchema,
-	Schema,
-	SchemaAST,
-	SchemaParser,
-	SchemaRepresentation,
-} from "effect";
+import * as JsonSchema from "effect/JsonSchema";
+import * as Schema from "effect/Schema";
+import * as SchemaAST from "effect/SchemaAST";
+import * as SchemaParser from "effect/SchemaParser";
+import * as SchemaRepresentation from "effect/SchemaRepresentation";
 
 // JSON has no undefined values, but the published JavaScript decoders accept
 // explicit undefined for optional keys. Preserve that behavior at every depth.

@@ -1,4 +1,4 @@
-import { Effect } from "effect";
+import * as Effect from "effect/Effect";
 import { McpHostFailure } from "./effect-boundary";
 import {
 	CLIENT_CAPABILITIES_META_KEY,

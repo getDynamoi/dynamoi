@@ -6,7 +6,11 @@ import {
 	type ServerOptions,
 	type Tool,
 } from "@modelcontextprotocol/server";
-import { Cause, Context, Effect, Layer, Schema } from "effect";
+import * as Cause from "effect/Cause";
+import * as Context from "effect/Context";
+import * as Effect from "effect/Effect";
+import * as Layer from "effect/Layer";
+import * as Schema from "effect/Schema";
 import {
 	DYNAMOI_BETTER_AUTH_MCP_SCOPES,
 	DYNAMOI_MCP_TOOL_SCOPES,

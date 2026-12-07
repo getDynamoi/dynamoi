@@ -1,5 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
-import { Effect, Schema, Stream } from "effect";
+import * as Effect from "effect/Effect";
+import * as Schema from "effect/Schema";
+import * as Stream from "effect/Stream";
 import { Base64 } from "effect/encoding";
 import { WORKSPACE_STYLE } from "./style";
 import { WORKSPACE_SCRIPT_GZIP } from "./workspace-script.generated";

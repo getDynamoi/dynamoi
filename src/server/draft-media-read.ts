@@ -1,4 +1,4 @@
-import { Schema } from "effect";
+import * as Schema from "effect/Schema";
 import { createOutputEnvelopeSchema } from "./output-schemas";
 import {
 	DRAFT_REOPEN_CONTRACT,

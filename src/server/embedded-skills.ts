@@ -4,7 +4,8 @@ import {
 	ProtocolError,
 	ProtocolErrorCode,
 } from "@modelcontextprotocol/server";
-import { Effect, Schema } from "effect";
+import * as Effect from "effect/Effect";
+import * as Schema from "effect/Schema";
 import {
 	DYNAMOI_EMBEDDED_SKILLS,
 	type EmbeddedSkill,

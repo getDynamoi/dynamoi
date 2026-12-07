@@ -1,5 +1,5 @@
 import type { McpServer } from "@modelcontextprotocol/server";
-import { Schema } from "effect";
+import * as Schema from "effect/Schema";
 import {
 	enumWire,
 	optionalWire,

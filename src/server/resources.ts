@@ -1,5 +1,5 @@
 import { type McpServer, ResourceTemplate } from "@modelcontextprotocol/server";
-import { Effect } from "effect";
+import * as Effect from "effect/Effect";
 import type { ResultEnvelope } from "../types";
 import type { NativePhase3Adapter, Phase3Adapter } from "./create-server";
 import { invokeMcpAdapter, type McpHostRunner } from "./effect-boundary";

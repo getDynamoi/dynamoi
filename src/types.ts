@@ -1,5 +1,5 @@
 import type { UpdateCampaignData } from "./flow-types";
-import type { BulkSmartLinkMcpResponse } from "./server/intake-native.generated";
+import type { BulkSmartLinkMcpResponse } from "./smart-link/intake-native.js";
 
 export type * from "./flow-types";
 export type * from "./readiness-types";

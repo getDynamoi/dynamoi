@@ -22,7 +22,7 @@ import {
 	DailyBudgetReviewOutputSchema,
 	TotalBudgetRaiseOutputSchema,
 } from "./budget-review-schemas.generated";
-import { BulkSmartLinkMcpResponseSchema } from "./intake-native.generated";
+import { BulkSmartLinkMcpResponseSchema } from "../smart-link/intake-native.js";
 import { SMART_CAMPAIGN_SUBMISSION_CONTRACT } from "./submission.generated";
 import { SUPPORT_REQUEST_CONTRACT } from "./request.generated";
 import type { GetCampaignReadinessData } from "../readiness-types";

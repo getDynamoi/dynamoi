@@ -1,5 +1,5 @@
 import type { McpServer } from "@modelcontextprotocol/server";
-import { SMART_LINK_THEME_PREVIEW_CONTRACT } from "./theme-preview.generated";
+import { SMART_LINK_THEME_PREVIEW_CONTRACT } from "../smart-link/theme-preview.js";
 import { AnyOutputEnvelopeSchema } from "./output-schemas";
 
 export const SMART_LINK_THEME_PREVIEW_RESOURCE_URI =

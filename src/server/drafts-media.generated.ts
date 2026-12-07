@@ -2,7 +2,6 @@
 import { enumWire, WireUuid, extendWire, minWire, optionalWire, strictWire } from "./../wire-schema";
 import { Schema } from "effect";
 import type { ApplicationContract } from "./wire-surface-registry.generated";
-import { SMART_SOURCE_AUDIO_START_WIRE, SMART_SOURCE_AUDIO_STATUS_WIRE, SMART_SOURCE_AUDIO_COMPLETE_WIRE, SMART_SOURCE_AUDIO_ABORT_WIRE } from "./wire-smart-creative.generated";
 import { SMART_CAMPAIGN_CREATIVE_TOOL_DEFINITION } from "./wire-creative-agent-wire.generated";
 import { MobileCampaignDraftResponseSchema } from "./wire-draft-reopen-wire.generated";
 import { MobileMediaCatalogQuerySchema, MobileMediaCatalogResponseSchema } from "./wire-media-catalog-wire.generated";
@@ -197,7 +196,6 @@ export const MEDIA_UPLOAD_START_CONTRACT = {
 		"campaign-media-cancel",
 		"campaign-media-cancel-ar-dark-large",
 	],
-	mobileAliases: [SMART_SOURCE_AUDIO_START_WIRE],
 	capabilityId: "native_drafts_media",
 	kind: "command",
 	version: 1,
@@ -246,7 +244,6 @@ export const MEDIA_UPLOAD_STATUS_CONTRACT = {
 		webmcp: "exposed",
 	},
 	journeys: ["media-upload-unknown", "media-upload-race"],
-	mobileAliases: [SMART_SOURCE_AUDIO_STATUS_WIRE],
 	capabilityId: "native_drafts_media",
 	kind: "command",
 	version: 1,
@@ -295,7 +292,6 @@ export const MEDIA_UPLOAD_COMPLETE_CONTRACT = {
 		webmcp: "exposed",
 	},
 	journeys: ["media-upload-unknown", "media-upload-race"],
-	mobileAliases: [SMART_SOURCE_AUDIO_COMPLETE_WIRE],
 	capabilityId: "native_drafts_media",
 	kind: "command",
 	version: 1,
@@ -350,7 +346,6 @@ export const MEDIA_UPLOAD_ABORT_CONTRACT = {
 		"campaign-media-cancel",
 		"campaign-media-cancel-ar-dark-large",
 	],
-	mobileAliases: [SMART_SOURCE_AUDIO_ABORT_WIRE],
 	capabilityId: "native_drafts_media",
 	kind: "command",
 	version: 1,

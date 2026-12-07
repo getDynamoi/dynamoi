@@ -59,6 +59,8 @@
 		"dist/flow-types.d.ts",
 		"dist/index.d.ts",
 		"dist/index.js",
+		"dist/insights/smart-link-analytics.d.ts",
+		"dist/insights/smart-link-analytics.js",
 		"dist/readiness-types.d.ts",
 		"dist/schemas.d.ts",
 		"dist/schemas.js",
@@ -81,7 +83,6 @@
 		"dist/server/effect-boundary.d.ts",
 		"dist/server/embedded-skills.d.ts",
 		"dist/server/funding-consent.generated.d.ts",
-		"dist/server/intake-native.generated.d.ts",
 		"dist/server/management-read.generated.d.ts",
 		"dist/server/media-moderation.generated.d.ts",
 		"dist/server/messaging.d.ts",
@@ -98,9 +99,7 @@
 		"dist/server/smart-campaign-creative.d.ts",
 		"dist/server/smart-link-theme-preview.d.ts",
 		"dist/server/smart-link-tools.d.ts",
-		"dist/server/smart-link-wire.generated.d.ts",
 		"dist/server/support-tools.d.ts",
-		"dist/server/theme-preview.generated.d.ts",
 		"dist/server/tools.d.ts",
 		"dist/server/update-input-wire.generated.d.ts",
 		"dist/server/url-elicitation.d.ts",
@@ -130,6 +129,16 @@
 		"dist/shop/shop-agent-wire.js",
 		"dist/shop/shop-order-status.d.ts",
 		"dist/shop/shop-order-status.js",
+		"dist/smart-link/intake-native.d.ts",
+		"dist/smart-link/intake-native.js",
+		"dist/smart-link/list-native.d.ts",
+		"dist/smart-link/list-native.js",
+		"dist/smart-link/promote-request.d.ts",
+		"dist/smart-link/promote-request.js",
+		"dist/smart-link/smart-link-wire.d.ts",
+		"dist/smart-link/smart-link-wire.js",
+		"dist/smart-link/theme-preview.d.ts",
+		"dist/smart-link/theme-preview.js",
 		"dist/transport/http.d.ts",
 		"dist/types.d.ts",
 		"dist/version.d.ts",
@@ -246,6 +255,36 @@
 			"types": "./dist/shop/shop-order-status.d.ts",
 			"import": "./dist/shop/shop-order-status.js",
 			"default": "./dist/shop/shop-order-status.js"
+		},
+		"./smart-link/intake-native": {
+			"types": "./dist/smart-link/intake-native.d.ts",
+			"import": "./dist/smart-link/intake-native.js",
+			"default": "./dist/smart-link/intake-native.js"
+		},
+		"./smart-link/list-native": {
+			"types": "./dist/smart-link/list-native.d.ts",
+			"import": "./dist/smart-link/list-native.js",
+			"default": "./dist/smart-link/list-native.js"
+		},
+		"./smart-link/promote-request": {
+			"types": "./dist/smart-link/promote-request.d.ts",
+			"import": "./dist/smart-link/promote-request.js",
+			"default": "./dist/smart-link/promote-request.js"
+		},
+		"./smart-link/smart-link-wire": {
+			"types": "./dist/smart-link/smart-link-wire.d.ts",
+			"import": "./dist/smart-link/smart-link-wire.js",
+			"default": "./dist/smart-link/smart-link-wire.js"
+		},
+		"./smart-link/theme-preview": {
+			"types": "./dist/smart-link/theme-preview.d.ts",
+			"import": "./dist/smart-link/theme-preview.js",
+			"default": "./dist/smart-link/theme-preview.js"
+		},
+		"./insights/smart-link-analytics": {
+			"types": "./dist/insights/smart-link-analytics.d.ts",
+			"import": "./dist/insights/smart-link-analytics.js",
+			"default": "./dist/insights/smart-link-analytics.js"
 		}
 	},
 	"publishConfig": {

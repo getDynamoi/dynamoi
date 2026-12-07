@@ -11,7 +11,7 @@ import {
 } from "./../wire-schema";
 import { Schema } from "effect";
 
-import { DateRangeSchema } from "./smart-link-analytics.generated";
+import { DateRangeSchema } from "./../insights/smart-link-analytics";
 export const CampaignAnalyticsInputSchema = strictWire(
 	Schema.Struct({
 		campaignId: formatWire(Schema.String, WireUuid),

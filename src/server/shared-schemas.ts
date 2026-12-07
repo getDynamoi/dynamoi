@@ -13,7 +13,7 @@ export const UserIntentSummarySchema = optionalWire(
 export const ClientRequestIdSchema = optionalWire(
 	formatWire(Schema.String, WireUuid),
 );
-import { SMART_LINK_ANALYTICS_CONTRACT } from "./smart-link-analytics.generated";
+import { SMART_LINK_ANALYTICS_CONTRACT } from "../insights/smart-link-analytics.js";
 export const IsoCalendarDateSchema =
 	SMART_LINK_ANALYTICS_CONTRACT.isoCalendarDateSchema;
 export const DateRangeSchema = SMART_LINK_ANALYTICS_CONTRACT.dateRangeSchema;

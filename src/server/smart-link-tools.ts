@@ -25,7 +25,7 @@ import {
 	UPDATE_SMART_LINK_DEFINITION,
 	UPDATE_SMART_LINK_DESCRIPTION_DEFINITION,
 	UPDATE_SMART_LINK_RELEASE_SETTINGS_DEFINITION,
-} from "./smart-link-wire.generated";
+} from "../smart-link/smart-link-wire.js";
 export {
 	DynamoiCreateSmartLinkFromSpotifyInputSchema,
 	DynamoiCreateSmartLinksFromSpotifyArtistInputSchema,
@@ -37,15 +37,15 @@ export {
 	DynamoiUpdateSmartLinkDescriptionInputSchema,
 	DynamoiUpdateSmartLinkInputSchema,
 	DynamoiUpdateSmartLinkReleaseSettingsInputSchema,
-} from "./smart-link-wire.generated";
+} from "../smart-link/smart-link-wire.js";
 import {
 	AnyOutputEnvelopeSchema,
 	CreateSmartLinkFromSpotifyOutputEnvelopeSchema,
 	CreateSmartLinksFromSpotifyArtistOutputEnvelopeSchema,
 	ListSmartLinksOutputEnvelopeSchema,
 } from "./output-schemas";
-import { SMART_LINK_PROMOTE_CONTRACT } from "./promote-request.generated";
-import { SMART_LINK_ANALYTICS_CONTRACT } from "./smart-link-analytics.generated";
+import { SMART_LINK_PROMOTE_CONTRACT } from "../smart-link/promote-request.js";
+import { SMART_LINK_ANALYTICS_CONTRACT } from "../insights/smart-link-analytics.js";
 export function parseDynamoiGetSmartLinkInput(rawInput: unknown) {
 	return parseWire(DynamoiGetSmartLinkInputSchema, rawInput);
 }

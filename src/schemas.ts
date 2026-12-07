@@ -170,7 +170,7 @@ export {
 	DynamoiSendFeedbackInputSchema,
 	SUPPORT_TOOL_DEFINITIONS,
 } from "./server/support-tools";
-export { SMART_LINK_THEME_PREVIEW_CONTRACT } from "./server/theme-preview.generated";
+export { SMART_LINK_THEME_PREVIEW_CONTRACT } from "./smart-link/theme-preview.js";
 export {
 	DateRangeSchema,
 	DynamoiAddCampaignFundsInputSchema,

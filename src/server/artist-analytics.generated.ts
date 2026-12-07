@@ -27,7 +27,7 @@ import {
 	MobileServiceClickEvidenceSchema,
 	MobileAnalyticsTotalsSchema,
 	MobileAnalyticsTrafficPointSchema,
-} from "./smart-link-analytics.generated";
+} from "./../insights/smart-link-analytics";
 const ToolFormatSchema = enumWire(["json", "summary"]);
 const MobileAnalyticsReleaseTypeSchema = enumWire([
 	"single",

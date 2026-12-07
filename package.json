@@ -62,6 +62,8 @@
 		"dist/campaign/budget-review.js",
 		"dist/campaign/country-catalog.d.ts",
 		"dist/campaign/country-catalog.js",
+		"dist/campaign/creative-agent-wire.d.ts",
+		"dist/campaign/creative-agent-wire.js",
 		"dist/campaign/funding-consent.d.ts",
 		"dist/campaign/funding-consent.js",
 		"dist/campaign/funding-preview.d.ts",
@@ -86,6 +88,8 @@
 		"dist/campaign/update-input-wire.js",
 		"dist/campaign/youtube-draft.d.ts",
 		"dist/campaign/youtube-draft.js",
+		"dist/campaign/youtube-wire.d.ts",
+		"dist/campaign/youtube-wire.js",
 		"dist/consent.d.ts",
 		"dist/consent.js",
 		"dist/flow-types.d.ts",
@@ -130,7 +134,6 @@
 		"dist/server/support-tools.d.ts",
 		"dist/server/tools.d.ts",
 		"dist/server/url-elicitation.d.ts",
-		"dist/server/wire-creative-agent-wire.generated.d.ts",
 		"dist/server/workflow-tools.d.ts",
 		"dist/server/workspace/data.d.ts",
 		"dist/server/workspace/tool.d.ts",
@@ -392,6 +395,16 @@
 			"types": "./dist/campaign/funding-preview.d.ts",
 			"import": "./dist/campaign/funding-preview.js",
 			"default": "./dist/campaign/funding-preview.js"
+		},
+		"./campaign/creative-agent-wire": {
+			"types": "./dist/campaign/creative-agent-wire.d.ts",
+			"import": "./dist/campaign/creative-agent-wire.js",
+			"default": "./dist/campaign/creative-agent-wire.js"
+		},
+		"./campaign/youtube-wire": {
+			"types": "./dist/campaign/youtube-wire.d.ts",
+			"import": "./dist/campaign/youtube-wire.js",
+			"default": "./dist/campaign/youtube-wire.js"
 		}
 	},
 	"publishConfig": {

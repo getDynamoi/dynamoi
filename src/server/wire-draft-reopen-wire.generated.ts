@@ -6,7 +6,7 @@ import { MobileSmartCampaignAdCopyResponseSchema } from "./wire-smart-campaign-a
 import { MobileSmartCampaignBudgetResponseSchema } from "./wire-smart-campaign-budget-wire.generated";
 import { MobileSmartCampaignCreativeResponseSchema } from "./wire-smart-campaign-creative-wire.generated";
 import { MobileSmartCampaignLocationResponseSchema } from "./wire-location-native.generated";
-import { MobileYouTubeCampaignSetupResponseSchema } from "./wire-youtube-wire.generated";
+import { MobileYouTubeCampaignSetupResponseSchema } from "./../campaign/youtube-wire";
 const DraftYouTubeSetupResponseSchema: Schema.Struct<
 	Record<string, Schema.Codec<unknown, unknown>>
 > = MobileYouTubeCampaignSetupResponseSchema;

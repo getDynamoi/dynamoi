@@ -2,7 +2,7 @@
 import { enumWire, WireUuid, extendWire, minWire, optionalWire, strictWire } from "./../wire-schema";
 import { Schema } from "effect";
 import type { ApplicationContract } from "./wire-surface-registry.generated";
-import { SMART_CAMPAIGN_CREATIVE_TOOL_DEFINITION } from "./wire-creative-agent-wire.generated";
+import { SMART_CAMPAIGN_CREATIVE_TOOL_DEFINITION } from "./../campaign/creative-agent-wire";
 import { MobileCampaignDraftResponseSchema } from "./wire-draft-reopen-wire.generated";
 import { MobileMediaCatalogQuerySchema, MobileMediaCatalogResponseSchema } from "./wire-media-catalog-wire.generated";
 import { MobileMediaUploadStartRequestSchema, R2MultipartInitResponseSchema as MobileMediaUploadStartResponseSchema, MobileMediaUploadStatusRequestSchema, MobileMediaUploadStatusResponseSchema, MobileMediaUploadCompleteRequestSchema, R2MultipartUploadedCompleteResponseSchema as MobileMediaUploadCompleteResponseSchema, MobileMediaUploadAbortResponseSchema } from "./wire-media-upload.generated";

@@ -2,7 +2,7 @@ import { createOutputEnvelopeSchema } from "./output-schemas";
 import {
 	SMART_CAMPAIGN_CREATIVE_TOOL_DEFINITION as definition,
 	SmartCampaignCreativeOutputSchema,
-} from "./wire-creative-agent-wire.generated";
+} from "../campaign/creative-agent-wire.js";
 export {
 	CreativeGenerationSchema,
 	CreativeSelectionSchema,
@@ -12,7 +12,7 @@ export {
 	SourceAudioUploadCompleteSchema,
 	SourceAudioUploadSchema,
 	SourceAudioUploadStatusSchema,
-} from "./wire-creative-agent-wire.generated";
+} from "../campaign/creative-agent-wire.js";
 export const SMART_CAMPAIGN_CREATIVE_TOOL_DEFINITION = {
 	...definition,
 	outputSchema: createOutputEnvelopeSchema(SmartCampaignCreativeOutputSchema),

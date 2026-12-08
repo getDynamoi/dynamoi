@@ -1,4 +1,4 @@
-import { createOutputEnvelopeSchema } from "./output-schemas";
+import { createOutputEnvelopeSchema } from "./output-schemas.js";
 import {
 	SHOP_PAUSE_CONTRACT,
 	SHOP_RESUME_CONTRACT,

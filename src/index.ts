@@ -3,7 +3,7 @@ export {
 	DYNAMOI_BETTER_AUTH_MCP_SCOPES,
 	DYNAMOI_MCP_TOOL_SCOPES,
 	getDynamoiToolScopes,
-} from "./auth/protected-resource";
+} from "./auth/protected-resource.js";
 export {
 	PROSPECTIVE_BUDGET_FUNDING_CONSENT_COPY,
 	PROSPECTIVE_BUDGET_FUNDING_CONSENT_COPY_HASH,
@@ -11,7 +11,7 @@ export {
 	TOTAL_BUDGET_FUNDING_CONSENT_COPY,
 	TOTAL_BUDGET_FUNDING_CONSENT_COPY_HASH,
 	TOTAL_BUDGET_FUNDING_CONSENT_VERSION,
-} from "./consent";
+} from "./consent.js";
 export {
 	type AccessRole,
 	type ApplyForDistributionData,
@@ -245,7 +245,7 @@ export {
 	type YouTubeChannelDataset,
 	YouTubeChannelDatasetSchema,
 	type YouTubeStrategyGuide,
-} from "./schemas";
+} from "./schemas.js";
 export {
 	asValidatedTextResult,
 	createDynamoiMcpServer,
@@ -261,7 +261,7 @@ export {
 	WORKSPACE_TOOL_DEFINITION,
 	type WorkspaceData,
 	type WorkspaceReaders,
-} from "./server";
+} from "./server.js";
 export {
 	getYouTubeMetric,
 	YOUTUBE_AGENT_KNOWLEDGE,
@@ -276,4 +276,4 @@ export {
 	type YouTubeMetricClass,
 	type YouTubeMetricDefinition,
 	type YouTubeMetricId,
-} from "./youtube-metrics";
+} from "./youtube-metrics.js";

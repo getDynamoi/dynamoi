@@ -1,8 +1,8 @@
-import type { UpdateCampaignData } from "./flow-types";
+import type { UpdateCampaignData } from "./flow-types.js";
 import type { BulkSmartLinkMcpResponse } from "./smart-link/intake-native.js";
 
-export type * from "./flow-types";
-export type * from "./readiness-types";
+export type * from "./flow-types.js";
+export type * from "./readiness-types.js";
 
 /** The frozen campaign replay codec also accepts historical partial receipts without a message.
  * Limit that compatibility shape to the complete campaign result union; ordinary
@@ -22,7 +22,7 @@ export type ResultEnvelope<T> =
 	| {
 			status: "error";
 			reason?: "member_changed" | "invitation_changed";
-			recovery?: import("./server/output-schemas").SmartCampaignLaunchProjection["recovery"];
+			recovery?: import("./server/output-schemas.js").SmartCampaignLaunchProjection["recovery"];
 			validationCode?: string | undefined;
 			validationStage?: string | undefined;
 			message: string;
@@ -487,7 +487,7 @@ export type ListCampaignsSummaryData = {
 };
 
 export type GetCampaignData = {
-	channelResults?: import("./server/channel-results-schema").ChannelResults;
+	channelResults?: import("./server/channel-results-schema.js").ChannelResults;
 	summary: string;
 	id: string;
 	contentTitle: string;

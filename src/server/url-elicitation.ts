@@ -1,5 +1,5 @@
 import * as Effect from "effect/Effect";
-import { McpHostFailure } from "./effect-boundary";
+import { McpHostFailure } from "./effect-boundary.js";
 import {
 	CLIENT_CAPABILITIES_META_KEY,
 	type CallToolResult,

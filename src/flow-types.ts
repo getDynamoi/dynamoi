@@ -1,16 +1,16 @@
-import type { WireOutput } from "./wire-schema";
+import type { WireOutput } from "./wire-schema.js";
 import type {
 	MediaAssetModerationOutputSchema,
 	GetResumeFundingData,
 	CampaignBudgetPreviewDataSchema,
-} from "./server/output-schemas";
+} from "./server/output-schemas.js";
 import type {
 	ArtistTier,
 	BillingStatus,
 	CampaignDisplayStatus,
 	CampaignType,
 	MoneyDisplay,
-} from "./types";
+} from "./types.js";
 
 export type GetBillingData = {
 	/** Safe shared payment display; null means unavailable, absent on older servers. */

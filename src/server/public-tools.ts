@@ -1,4 +1,4 @@
-import { AnyOutputEnvelopeSchema } from "./output-schemas";
+import { AnyOutputEnvelopeSchema } from "./output-schemas.js";
 import {
 	PUBLIC_SPOTIFY_POPULARITY_CONTRACT,
 	PUBLIC_YOUTUBE_CHANNEL_AUDIT_CONTRACT,

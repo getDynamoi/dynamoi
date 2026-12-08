@@ -1,6 +1,6 @@
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
-import { ChannelResultsSchema } from "../channel-results-schema";
+import { ChannelResultsSchema } from "../channel-results-schema.js";
 /** Allowlisted presentation data. Never forward arbitrary domain records to the model. */
 export type WorkspaceArtist = {
 	id: string;

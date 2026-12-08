@@ -1,4 +1,4 @@
-import { createOutputEnvelopeSchema } from "./output-schemas";
+import { createOutputEnvelopeSchema } from "./output-schemas.js";
 import {
 	SMART_CAMPAIGN_CREATIVE_TOOL_DEFINITION as definition,
 	SmartCampaignCreativeOutputSchema,

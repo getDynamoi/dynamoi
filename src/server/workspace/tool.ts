@@ -11,10 +11,10 @@ import {
 	strictWire,
 	superRefineWire,
 	WireUuid,
-} from "../../schemas";
-import type { ResultEnvelope } from "../../types";
-import { invokeMcpAdapter, runMcpHostEffect } from "../effect-boundary";
-import { artists, cursor, object, type WorkspaceData } from "./data";
+} from "../../schemas.js";
+import type { ResultEnvelope } from "../../types.js";
+import { invokeMcpAdapter, runMcpHostEffect } from "../effect-boundary.js";
+import { artists, cursor, object, type WorkspaceData } from "./data.js";
 const WorkspaceOutputSchema = superRefineWire(
 	strictWire(
 		Schema.Struct({

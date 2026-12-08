@@ -1,4 +1,4 @@
-import { AnyOutputEnvelopeSchema } from "./output-schemas";
+import { AnyOutputEnvelopeSchema } from "./output-schemas.js";
 import {
 	OPENAI_SEARCH_CONTRACT,
 	OPENAI_FETCH_CONTRACT,

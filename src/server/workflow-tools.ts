@@ -2,8 +2,8 @@ import { SMART_CAMPAIGN_SUBMISSION_CONTRACT } from "../campaign/submission.js";
 import {
 	LaunchCampaignOutputEnvelopeSchema,
 	ListMediaAssetsOutputEnvelopeSchema,
-} from "./output-schemas";
-import { DynamoiListMediaAssetsInputSchema } from "./tools";
+} from "./output-schemas.js";
+import { DynamoiListMediaAssetsInputSchema } from "./tools.js";
 
 export const PHASE_3_TOOL_DEFINITIONS = [
 	{

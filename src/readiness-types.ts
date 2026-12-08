@@ -1,6 +1,6 @@
-import type { WireOutput } from "./wire-schema";
-import type { ProposalReadinessOutputSchema } from "./server/output-schemas";
-import type { CampaignDisplayStatus, CampaignType } from "./types";
+import type { WireOutput } from "./wire-schema.js";
+import type { ProposalReadinessOutputSchema } from "./server/output-schemas.js";
+import type { CampaignDisplayStatus, CampaignType } from "./types.js";
 
 export type CountryCatalogSource =
 	"SMART_CAMPAIGN_COUNTRIES" | "GOOGLE_ADS_COUNTRIES";

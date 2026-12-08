@@ -1,5 +1,5 @@
 import * as Schema from "effect/Schema";
-import { createOutputEnvelopeSchema } from "./output-schemas";
+import { createOutputEnvelopeSchema } from "./output-schemas.js";
 import {
 	DRAFT_REOPEN_CONTRACT,
 	MEDIA_CATALOG_CONTRACT,

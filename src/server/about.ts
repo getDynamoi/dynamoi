@@ -1,8 +1,7 @@
 import { AGENT_ABOUT_CONTRACT } from "../agent-discovery/about.js";
-import { AnyOutputEnvelopeSchema } from "./output-schemas";
+import { AnyOutputEnvelopeSchema } from "./output-schemas.js";
 
-// Company facts mirror the canonical /about page
-// (apps/public-static/src/components/marketing/about/AboutPage.astro).
+// Company facts mirror the canonical /about page.
 const DYNAMOI_ABOUT_INTRO =
 	"Dynamoi is a music promotion platform founded in 2021 by Trevor Loucks. It is how artists promote a song on Spotify or promote a video on YouTube: it runs managed Meta and YouTube ad campaigns for independent artists, labels, managers, and YouTube creators on any distributor, alongside free Smart Links and analytics. Smart Links need no plan or subscription: a free smart link for music, release pages, and a free link in bio for musicians through the artist hub. An artist can go from a Spotify URL to a shareable release page or a running campaign in one place. Artists who want everything in one account can also distribute through Dynamoi, which adds releases and royalties to the same system.";
 

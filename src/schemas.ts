@@ -4,12 +4,12 @@ export {
 	DYNAMOI_ABOUT_RESOURCE,
 	DYNAMOI_ABOUT_TOOL_DEFINITION,
 	getDynamoiAbout,
-} from "./server/about";
+} from "./server/about.js";
 export {
 	DescriptiveEntitySchema,
 	DynamoiAccountOverviewDescriptiveDataSchema,
 	DynamoiArtistListDescriptiveDataSchema,
-} from "./account/mcp";
+} from "./account/mcp.js";
 export {
 	ACCOUNT_SETTINGS_TOOL_DEFINITIONS,
 	DELETE_ACCOUNT_TOOL_DEFINITIONS,
@@ -17,15 +17,15 @@ export {
 	GetArtistBillingCountrySchema,
 	SetArtistBillingCountrySchema,
 	UpdateAccountProfileSchema,
-} from "./server/account-settings-tools";
+} from "./server/account-settings-tools.js";
 export { ARTIST_ANALYTICS_CONTRACT } from "./insights/artist-analytics.js";
 export {
 	ARTIST_INTAKE_TOOL_DEFINITION,
 	ArtistIntakeInputSchema,
-} from "./server/artist-intake-tools";
+} from "./server/artist-intake-tools.js";
 export { BILLING_READ_MCP } from "./billing/billing-read.js";
-export type { ChannelResults } from "./server/channel-results-schema";
-export { ChannelResultsSchema } from "./server/channel-results-schema";
+export type { ChannelResults } from "./server/channel-results-schema.js";
+export { ChannelResultsSchema } from "./server/channel-results-schema.js";
 export { ARTIST_WORKSPACE_CONTRACT } from "./account/context.js";
 export {
 	DISTRIBUTION_TOOL_DEFINITIONS,
@@ -33,11 +33,11 @@ export {
 	DynamoiGetDistributionApplicationInputSchema,
 	DynamoiGetDistributionStatusInputSchema,
 	DynamoiPrepareDistributionReleaseInputSchema,
-} from "./server/distribution-tools";
+} from "./server/distribution-tools.js";
 export {
 	DRAFT_MEDIA_READ_TOOL_DEFINITION,
 	DraftMediaReadInputSchema,
-} from "./server/draft-media-read";
+} from "./server/draft-media-read.js";
 export {
 	DRAFT_REOPEN_CONTRACT,
 	MEDIA_CATALOG_CONTRACT,
@@ -57,14 +57,14 @@ export {
 	DYNAMOI_MCP_SHORT_DESCRIPTION,
 	DYNAMOI_MCP_STANDARD_DESCRIPTION,
 	DYNAMOI_MCP_TAGLINE,
-} from "./server/messaging";
+} from "./server/messaging.js";
 export { META_CAMPAIGN_GROUPS_CONTRACT } from "./campaign/meta-groups.js";
 export {
 	DynamoiOpenAiFetchInputSchema,
 	DynamoiOpenAiSearchInputSchema,
 	type OpenAiFetchData,
 	type OpenAiSearchData,
-} from "./server/openai-tools";
+} from "./server/openai-tools.js";
 export {
 	addRecoverySafetyIssues,
 	type ContactSupportData,
@@ -77,29 +77,29 @@ export {
 	SmartCampaignRecoverySchema,
 	SmartCampaignRecoverySelectionSchema,
 	UpdateCampaignOutputEnvelopeSchema,
-} from "./server/output-schemas";
-export { PUBLIC_TRY_TOOL_DEFINITIONS } from "./server/public-tools";
+} from "./server/output-schemas.js";
+export { PUBLIC_TRY_TOOL_DEFINITIONS } from "./server/public-tools.js";
 export {
 	DynamoiShopPauseInputSchema,
 	DynamoiShopRestartInputSchema,
 	DynamoiShopResumeInputSchema,
 	SHOP_STATUS_TOOL_DEFINITIONS,
-} from "./server/shop-order-status";
+} from "./server/shop-order-status.js";
 export {
 	DynamoiShopAttachVideoInputSchema,
 	DynamoiShopReplaceVideoInputSchema,
 	SHOP_VIDEO_TOOL_DEFINITIONS,
-} from "./server/shop-order-video";
+} from "./server/shop-order-video.js";
 export {
 	DynamoiShopHistoryInputSchema,
 	SHOP_HISTORY_TOOL_DEFINITION,
-} from "./server/shop-purchase-history";
+} from "./server/shop-purchase-history.js";
 export {
 	DynamoiShopRebuyCheckoutInputSchema,
 	DynamoiShopRebuyCustomInputSchema,
 	DynamoiShopRebuyPresetsInputSchema,
 	SHOP_REBUY_TOOL_DEFINITIONS,
-} from "./server/shop-rebuy";
+} from "./server/shop-rebuy.js";
 export {
 	DYNAMOI_SHOP_FULL_SCOPE,
 	DYNAMOI_SHOP_MAX_TARGET_COUNTRY_CODES,
@@ -117,7 +117,7 @@ export {
 	DynamoiShopSelectionInputSchema,
 	DynamoiShopTargetingInputSchema,
 	SHOP_TOOL_DEFINITIONS,
-} from "./server/shop-tools";
+} from "./server/shop-tools.js";
 export {
 	CreativeGenerationSchema,
 	CreativeSelectionSchema,
@@ -128,13 +128,13 @@ export {
 	SourceAudioUploadCompleteSchema,
 	SourceAudioUploadSchema,
 	SourceAudioUploadStatusSchema,
-} from "./server/smart-campaign-creative";
+} from "./server/smart-campaign-creative.js";
 export {
 	DynamoiPreviewSmartLinkThemesInputSchema,
 	registerSmartLinkThemePreviewResource,
 	SMART_LINK_THEME_PREVIEW_RESOURCE_URI,
 	SMART_LINK_THEME_PREVIEW_TOOL_DEFINITION,
-} from "./server/smart-link-theme-preview";
+} from "./server/smart-link-theme-preview.js";
 export {
 	DynamoiCreateSmartLinkFromSpotifyInputSchema,
 	DynamoiCreateSmartLinksFromSpotifyArtistInputSchema,
@@ -161,7 +161,7 @@ export {
 	parseDynamoiUpdateSmartLinkInput,
 	parseDynamoiUpdateSmartLinkReleaseSettingsInput,
 	SMART_LINK_UPDATE_OPERATION_TOOL_DEFINITIONS,
-} from "./server/smart-link-tools";
+} from "./server/smart-link-tools.js";
 export {
 	DYNAMOI_SUPPORT_CATEGORIES,
 	type DynamoiContactSupportInput,
@@ -169,7 +169,7 @@ export {
 	type DynamoiSendFeedbackInput,
 	DynamoiSendFeedbackInputSchema,
 	SUPPORT_TOOL_DEFINITIONS,
-} from "./server/support-tools";
+} from "./server/support-tools.js";
 export { SMART_LINK_THEME_PREVIEW_CONTRACT } from "./smart-link/theme-preview.js";
 export {
 	DateRangeSchema,
@@ -215,7 +215,7 @@ export {
 	PHASE_2_TOOL_DEFINITIONS,
 	PHASE_ONBOARDING_TOOL_DEFINITIONS,
 	ToolFormatSchema,
-} from "./server/tools";
+} from "./server/tools.js";
 export {
 	enumWire,
 	extendWire,
@@ -232,8 +232,8 @@ export {
 	type WireSchema,
 	WireUuid,
 	wireJsonSchema,
-} from "./wire-schema";
-export { PHASE_3_TOOL_DEFINITIONS } from "./server/workflow-tools";
+} from "./wire-schema.js";
+export { PHASE_3_TOOL_DEFINITIONS } from "./server/workflow-tools.js";
 export {
 	type DynamoiGetYouTubeChannelDataInput,
 	DynamoiGetYouTubeChannelDataInputSchema,
@@ -243,13 +243,13 @@ export {
 	YouTubeChannelDataSchema,
 	type YouTubeChannelDataset,
 	YouTubeChannelDatasetSchema,
-} from "./server/youtube-channel-data-schema";
-export type { YouTubeStrategyGuide } from "./server/youtube-strategy-guide";
+} from "./server/youtube-channel-data-schema.js";
+export type { YouTubeStrategyGuide } from "./server/youtube-strategy-guide.js";
 export {
 	buildYouTubeCampaignStrategiesGuide,
 	buildYouTubeStrategyGuide,
 	YOUTUBE_CAMPAIGN_STRATEGIES_RESOURCE_URI,
-} from "./server/youtube-strategy-guide";
+} from "./server/youtube-strategy-guide.js";
 export type {
 	AccessRole,
 	ApplyForDistributionData,
@@ -322,4 +322,4 @@ export type {
 	UpdateCampaignData,
 	UpdateSmartLinkArtistSettingsData,
 	UpdateSmartLinkData,
-} from "./types";
+} from "./types.js";

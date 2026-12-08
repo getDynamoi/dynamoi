@@ -1,4 +1,4 @@
-import { safeParseWire } from "../wire-schema";
+import { safeParseWire } from "../wire-schema.js";
 import { SMART_CAMPAIGN_SUBMISSION_CONTRACT } from "../campaign/submission.js";
 export const YOUTUBE_CAMPAIGN_STRATEGIES_RESOURCE_URI =
 	SMART_CAMPAIGN_SUBMISSION_CONTRACT.youtubeStrategiesResourceUri;

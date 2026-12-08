@@ -6,7 +6,7 @@ import { ACCOUNT_LANGUAGE_CONTRACT } from "../account/language.js";
 import {
 	AnyOutputEnvelopeSchema,
 	createOutputEnvelopeSchema,
-} from "./output-schemas";
+} from "./output-schemas.js";
 import { ACCOUNT_DELETION_CONTRACT } from "../account/settings.js";
 export const UpdateAccountProfileSchema =
 	ACCOUNT_LANGUAGE_CONTRACT.mcp.definition.schema;

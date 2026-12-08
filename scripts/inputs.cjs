@@ -445,7 +445,7 @@ function packageInventory(outdir, expected) {
 		for (const file of wanted.filter((file) => !file.startsWith("dist/"))) {
 			if (
 				!fs.lstatSync(path.join(root, file)).isFile() ||
-				/sourcesContent|sourceMappingURL\s*=|repo:brain@/.test(
+				/sourcesContent|sourceMappingURL\s*=|repo:brain\x40/.test(
 					fs.readFileSync(path.join(root, file), "utf8"),
 				)
 			)
@@ -468,7 +468,7 @@ function inventory(dir, expected) {
 				if (
 					!item.isFile() ||
 					!expected.includes(name) ||
-					/sourcesContent|sourceMappingURL\s*=|repo:brain@/.test(
+					/sourcesContent|sourceMappingURL\s*=|repo:brain\x40/.test(
 						fs.readFileSync(file, "utf8"),
 					)
 				)

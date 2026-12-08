@@ -11,8 +11,8 @@ export {
 	type OpenAiSearchData,
 	type SendFeedbackData,
 	SmartCampaignLaunchProjectionSchema,
-} from "./schemas";
+} from "./schemas.js";
 export {
 	buildYouTubeStrategyGuide,
 	YOUTUBE_CAMPAIGN_STRATEGIES_RESOURCE_URI,
-} from "./server/youtube-strategy-guide";
+} from "./server/youtube-strategy-guide.js";

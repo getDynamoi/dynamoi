@@ -4,7 +4,7 @@ import {
 	nullableWire,
 	optionalWire,
 	strictWire,
-} from "../wire-schema";
+} from "../wire-schema.js";
 
 const ProvenanceSchema = strictWire(
 	Schema.Struct({

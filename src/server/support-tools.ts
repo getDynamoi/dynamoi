@@ -2,7 +2,7 @@ import { AGENT_FEEDBACK_CONTRACT } from "../support/agent-feedback.js";
 import {
 	ContactSupportOutputEnvelopeSchema,
 	SendFeedbackOutputEnvelopeSchema,
-} from "./output-schemas";
+} from "./output-schemas.js";
 import { SUPPORT_REQUEST_CONTRACT } from "../support/request.js";
 export const DYNAMOI_SUPPORT_CATEGORIES =
 	SUPPORT_REQUEST_CONTRACT.mcp.definition.schema.fields.category.literals;

@@ -1,6 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { SMART_LINK_THEME_PREVIEW_CONTRACT } from "../smart-link/theme-preview.js";
-import { AnyOutputEnvelopeSchema } from "./output-schemas";
+import { AnyOutputEnvelopeSchema } from "./output-schemas.js";
 
 export const SMART_LINK_THEME_PREVIEW_RESOURCE_URI =
 	"ui://dynamoi/smart-link-theme-preview-v1.html";

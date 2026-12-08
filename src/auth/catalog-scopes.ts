@@ -1,4 +1,4 @@
-import type { DynamoiMcpToolProfile } from "../server/create-server";
+import type { DynamoiMcpToolProfile } from "../server/create-server.js";
 
 declare const __DYNAMOI_MCP_CATALOG_SCOPES__: Record<
 	DynamoiMcpToolProfile,

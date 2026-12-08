@@ -1,4 +1,4 @@
-import { createOutputEnvelopeSchema } from "./output-schemas";
+import { createOutputEnvelopeSchema } from "./output-schemas.js";
 import {
 	SHOP_REBUY_CUSTOM_CONTRACT,
 	SHOP_REBUY_PRESETS_CONTRACT,

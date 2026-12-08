@@ -1,6 +1,6 @@
 import { Schema } from "effect";
-import { optionalWire, strictWire } from "../wire-schema";
-import { createOutputEnvelopeSchema } from "./output-schemas";
+import { optionalWire, strictWire } from "../wire-schema.js";
+import { createOutputEnvelopeSchema } from "./output-schemas.js";
 import {
 	SHOP_ATTACH_VIDEO_CONTRACT,
 	SHOP_REPLACE_VIDEO_CONTRACT,

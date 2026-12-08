@@ -17,7 +17,7 @@ import {
 	enumWire,
 	nullableWire,
 	recordWire,
-} from "../wire-schema";
+} from "../wire-schema.js";
 import {
 	DailyBudgetReviewOutputSchema,
 	TotalBudgetRaiseOutputSchema,
@@ -26,10 +26,10 @@ import {
 import { BulkSmartLinkMcpResponseSchema } from "../smart-link/intake-native.js";
 import { SMART_CAMPAIGN_SUBMISSION_CONTRACT } from "../campaign/submission.js";
 import { SUPPORT_REQUEST_CONTRACT } from "../support/request.js";
-import type { GetCampaignReadinessData } from "../readiness-types";
-import { ChannelResultsSchema } from "./channel-results-schema";
+import type { GetCampaignReadinessData } from "../readiness-types.js";
+import { ChannelResultsSchema } from "./channel-results-schema.js";
 
-import { YouTubeChannelDataSchema } from "./youtube-channel-data-schema";
+import { YouTubeChannelDataSchema } from "./youtube-channel-data-schema.js";
 export const SmartCampaignRecoverySelectionSchema =
 	SMART_CAMPAIGN_SUBMISSION_CONTRACT.recoverySelectionSchema;
 export const SmartCampaignRecoverySchema =

@@ -5,7 +5,7 @@ import {
 	optionalWire,
 	strictWire,
 	enumWire,
-} from "../wire-schema";
+} from "../wire-schema.js";
 import { AUDIENCE_ROWS_EXPORT_CONTRACT } from "../insights/audience-export.js";
 import { BILLING_READ_MCP } from "../billing/billing-read.js";
 import { FUNDING_CHECKOUT_CONTRACT } from "../billing/funding-checkout.js";
@@ -49,7 +49,7 @@ import {
 	PROSPECTIVE_BUDGET_FUNDING_CONSENT_VERSION as prospectiveFundingConsentVersion,
 	TOTAL_BUDGET_FUNDING_CONSENT_COPY_HASH as totalFundingConsentCopyHash,
 	TOTAL_BUDGET_FUNDING_CONSENT_VERSION as totalFundingConsentVersion,
-} from "../consent";
+} from "../consent.js";
 import {
 	ACCOUNT_OVERVIEW_CONTRACT,
 	ARTIST_ROSTER_CONTRACT,
@@ -58,7 +58,7 @@ import {
 import { AUDIENCE_ANALYTICS_CONTRACT } from "../insights/audience-analytics.js";
 import { CAMPAIGN_DRAFTS_CONTRACT } from "../campaign/drafts.js";
 import { GROWTH_AUDIT_CONTRACT } from "../insights/growth-audit.js";
-import { OPENAI_TOOL_DEFINITIONS } from "./openai-tools";
+import { OPENAI_TOOL_DEFINITIONS } from "./openai-tools.js";
 import {
 	createOutputEnvelopeSchema,
 	AnyOutputEnvelopeSchema,
@@ -70,7 +70,7 @@ import {
 	ListAvailableCountriesOutputEnvelopeSchema,
 	ManageYoutubeDraftOutputEnvelopeSchema,
 	UpdateCampaignOutputEnvelopeSchema,
-} from "./output-schemas";
+} from "./output-schemas.js";
 import { PLAYLIST_ANALYTICS_CONTRACT } from "../insights/playlist-analytics.js";
 import {
 	ClientRequestIdSchema,
@@ -83,7 +83,7 @@ import { YOUTUBE_CHANNEL_DATA_CONTRACT } from "../insights/youtube-channel-data.
 export {
 	DynamoiGetCurrentUserInputSchema,
 	DynamoiListArtistsInputSchema,
-} from "../account/mcp";
+} from "../account/mcp.js";
 export const DynamoiGetArtistInputSchema =
 	ARTIST_CONTEXT_CONTRACT.detailInputSchema;
 export const DateRangeSchema = SharedDateRangeSchema;

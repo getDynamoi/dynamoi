@@ -6,7 +6,7 @@ import {
 	parseWire,
 	strictWire,
 	enumWire,
-} from "../wire-schema";
+} from "../wire-schema.js";
 import { ToolFormatSchema } from "./shared-schemas";
 import {
 	CREATE_SMART_LINK_FROM_SPOTIFY_DEFINITION,
@@ -43,7 +43,7 @@ import {
 	CreateSmartLinkFromSpotifyOutputEnvelopeSchema,
 	CreateSmartLinksFromSpotifyArtistOutputEnvelopeSchema,
 	ListSmartLinksOutputEnvelopeSchema,
-} from "./output-schemas";
+} from "./output-schemas.js";
 import { SMART_LINK_PROMOTE_CONTRACT } from "../smart-link/promote-request.js";
 import { SMART_LINK_ANALYTICS_CONTRACT } from "../insights/smart-link-analytics.js";
 export function parseDynamoiGetSmartLinkInput(rawInput: unknown) {

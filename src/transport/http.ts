@@ -9,7 +9,7 @@ import {
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as Scope from "effect/Scope";
-import { McpHostFailure, runMcpHostEffect } from "../server/effect-boundary";
+import { McpHostFailure, runMcpHostEffect } from "../server/effect-boundary.js";
 
 type HandleOptions = {
 	createServer: () => McpServer;

@@ -15,7 +15,7 @@ import {
 	DYNAMOI_BETTER_AUTH_MCP_SCOPES,
 	DYNAMOI_MCP_TOOL_SCOPES,
 	getDynamoiToolScopes,
-} from "../auth/protected-resource";
+} from "../auth/protected-resource.js";
 import {
 	ACCOUNT_SETTINGS_TOOL_DEFINITIONS,
 	ARTIST_ANALYTICS_CONTRACT,
@@ -77,7 +77,7 @@ import {
 	type WireSchema,
 	wireJsonSchema,
 	YouTubeChannelDataSchema,
-} from "../schemas";
+} from "../schemas.js";
 import type {
 	ApplyForDistributionData,
 	CreateSmartLinkFromSpotifyData,
@@ -119,12 +119,12 @@ import type {
 	UpdateCampaignData,
 	UpdateSmartLinkArtistSettingsData,
 	UpdateSmartLinkData,
-} from "../types";
-import { DYNAMOI_MCP_VERSION } from "../version";
+} from "../types.js";
+import { DYNAMOI_MCP_VERSION } from "../version.js";
 import {
 	DYNAMOI_SKILLS_CAPABILITY,
 	registerDynamoiEmbeddedSkills,
-} from "./embedded-skills";
+} from "./embedded-skills.js";
 import {
 	DYNAMOI_CHATGPT_APP_INSTRUCTIONS,
 	DYNAMOI_MCP_INSTRUCTIONS,
@@ -136,18 +136,18 @@ import {
 	type McpHostRunner,
 	mcpHostCause,
 	runMcpHostEffect,
-} from "./effect-boundary";
+} from "./effect-boundary.js";
 import { registerDynamoiResources } from "./resources";
 import {
 	requestUrlElicitation,
 	resumeUrlElicitation,
 	type UrlElicitationOptions,
-} from "./url-elicitation";
+} from "./url-elicitation.js";
 import {
 	registerWorkspaceResource,
 	WORKSPACE_METADATA,
 } from "./workspace/resource";
-import { WORKSPACE_TOOL_DEFINITION } from "./workspace/tool";
+import { WORKSPACE_TOOL_DEFINITION } from "./workspace/tool.js";
 type DynamoiToolSecurityScheme =
 	| {
 			scopes: string[];
@@ -476,7 +476,7 @@ export type Phase3Adapter = {
 	setArtistBillingCountry(input: unknown): Promise<ResultEnvelope<object>>;
 	openWorkspace(
 		input: unknown,
-	): Promise<ResultEnvelope<import("./workspace/data").WorkspaceData>>;
+	): Promise<ResultEnvelope<import("./workspace/data.js").WorkspaceData>>;
 	onboardArtist(input: unknown): Promise<ResultEnvelope<object>>;
 	applyForDistribution(
 		input: unknown,

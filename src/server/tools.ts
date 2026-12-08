@@ -33,7 +33,7 @@ import { CAMPAIGN_RESUME_FUNDING_CONTRACT } from "../campaign/resume-funding.js"
 import {
 	earningsDefinition,
 	DynamoiGetEarningsInputSchema as EarningsInputSchema,
-} from "./distribution-wire";
+} from "../distribution/distribution-wire.js";
 import {
 	META_CONNECTION_CONTRACT,
 	YOUTUBE_CONNECTION_CONTRACT,

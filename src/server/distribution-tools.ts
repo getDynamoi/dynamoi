@@ -2,10 +2,10 @@ import {
 	readDefinition,
 	prepareDefinition,
 	DynamoiPrepareDistributionReleaseInputSchema as PrepareInputSchema,
-} from "./distribution-wire";
+} from "../distribution/distribution-wire.js";
 import * as Schema from "effect/Schema";
 import { strictWire, WireUuid } from "../wire-schema";
-import { DISTRIBUTION_APPLICATION_CONTRACT } from "./distribution-application.generated";
+import { DISTRIBUTION_APPLICATION_CONTRACT } from "../distribution/distribution-application.js";
 import { AnyOutputEnvelopeSchema } from "./output-schemas";
 export const DynamoiGetDistributionApplicationInputSchema = strictWire(
 	Schema.Struct({ artistId: WireUuid }),

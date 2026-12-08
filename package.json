@@ -112,6 +112,10 @@
 		"dist/campaign/youtube-wire.js",
 		"dist/consent.d.ts",
 		"dist/consent.js",
+		"dist/distribution/distribution-application.d.ts",
+		"dist/distribution/distribution-application.js",
+		"dist/distribution/distribution-wire.d.ts",
+		"dist/distribution/distribution-wire.js",
 		"dist/flow-types.d.ts",
 		"dist/index.d.ts",
 		"dist/index.js",
@@ -514,6 +518,16 @@
 			"types": "./dist/insights/youtube-channel-data.d.ts",
 			"import": "./dist/insights/youtube-channel-data.js",
 			"default": "./dist/insights/youtube-channel-data.js"
+		},
+		"./distribution/distribution-application": {
+			"types": "./dist/distribution/distribution-application.d.ts",
+			"import": "./dist/distribution/distribution-application.js",
+			"default": "./dist/distribution/distribution-application.js"
+		},
+		"./distribution/distribution-wire": {
+			"types": "./dist/distribution/distribution-wire.d.ts",
+			"import": "./dist/distribution/distribution-wire.js",
+			"default": "./dist/distribution/distribution-wire.js"
 		}
 	},
 	"publishConfig": {

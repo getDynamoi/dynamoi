@@ -66,10 +66,22 @@
 		"dist/account/settings.js",
 		"dist/account/team.d.ts",
 		"dist/account/team.js",
+		"dist/agent-discovery/about.d.ts",
+		"dist/agent-discovery/about.js",
+		"dist/agent-discovery/protocols.d.ts",
+		"dist/agent-discovery/protocols.js",
+		"dist/agent-discovery/public-try-tools.d.ts",
+		"dist/agent-discovery/public-try-tools.js",
+		"dist/agent-discovery/search.d.ts",
+		"dist/agent-discovery/search.js",
 		"dist/auth/catalog-scopes.d.ts",
 		"dist/auth/catalog-scopes.js",
 		"dist/auth/protected-resource.d.ts",
 		"dist/auth/protected-resource.js",
+		"dist/billing/billing-read.d.ts",
+		"dist/billing/billing-read.js",
+		"dist/billing/funding-checkout.d.ts",
+		"dist/billing/funding-checkout.js",
 		"dist/campaign-limits.d.ts",
 		"dist/campaign-limits.js",
 		"dist/campaign/analytics-wire.d.ts",
@@ -151,6 +163,8 @@
 		"dist/insights/smart-link-analytics.js",
 		"dist/insights/youtube-channel-data.d.ts",
 		"dist/insights/youtube-channel-data.js",
+		"dist/onboarding/artist-intake-wire.d.ts",
+		"dist/onboarding/artist-intake-wire.js",
 		"dist/onboarding/reads.d.ts",
 		"dist/onboarding/reads.js",
 		"dist/readiness-types.d.ts",
@@ -159,11 +173,8 @@
 		"dist/server.d.ts",
 		"dist/server.js",
 		"dist/server/about.d.ts",
-		"dist/server/about.generated.d.ts",
 		"dist/server/account-settings-tools.d.ts",
 		"dist/server/artist-intake-tools.d.ts",
-		"dist/server/artist-intake-wire.generated.d.ts",
-		"dist/server/billing-read.generated.d.ts",
 		"dist/server/channel-results-schema.d.ts",
 		"dist/server/create-server.d.ts",
 		"dist/server/distribution-tools.d.ts",
@@ -220,6 +231,10 @@
 		"dist/smart-link/smart-link-wire.js",
 		"dist/smart-link/theme-preview.d.ts",
 		"dist/smart-link/theme-preview.js",
+		"dist/support/agent-feedback.d.ts",
+		"dist/support/agent-feedback.js",
+		"dist/support/request.d.ts",
+		"dist/support/request.js",
 		"dist/transport/http.d.ts",
 		"dist/types.d.ts",
 		"dist/version.d.ts",
@@ -596,6 +611,51 @@
 			"types": "./dist/onboarding/reads.d.ts",
 			"import": "./dist/onboarding/reads.js",
 			"default": "./dist/onboarding/reads.js"
+		},
+		"./agent-discovery/about": {
+			"types": "./dist/agent-discovery/about.d.ts",
+			"import": "./dist/agent-discovery/about.js",
+			"default": "./dist/agent-discovery/about.js"
+		},
+		"./agent-discovery/protocols": {
+			"types": "./dist/agent-discovery/protocols.d.ts",
+			"import": "./dist/agent-discovery/protocols.js",
+			"default": "./dist/agent-discovery/protocols.js"
+		},
+		"./agent-discovery/public-try-tools": {
+			"types": "./dist/agent-discovery/public-try-tools.d.ts",
+			"import": "./dist/agent-discovery/public-try-tools.js",
+			"default": "./dist/agent-discovery/public-try-tools.js"
+		},
+		"./agent-discovery/search": {
+			"types": "./dist/agent-discovery/search.d.ts",
+			"import": "./dist/agent-discovery/search.js",
+			"default": "./dist/agent-discovery/search.js"
+		},
+		"./support/agent-feedback": {
+			"types": "./dist/support/agent-feedback.d.ts",
+			"import": "./dist/support/agent-feedback.js",
+			"default": "./dist/support/agent-feedback.js"
+		},
+		"./support/request": {
+			"types": "./dist/support/request.d.ts",
+			"import": "./dist/support/request.js",
+			"default": "./dist/support/request.js"
+		},
+		"./onboarding/artist-intake-wire": {
+			"types": "./dist/onboarding/artist-intake-wire.d.ts",
+			"import": "./dist/onboarding/artist-intake-wire.js",
+			"default": "./dist/onboarding/artist-intake-wire.js"
+		},
+		"./billing/billing-read": {
+			"types": "./dist/billing/billing-read.d.ts",
+			"import": "./dist/billing/billing-read.js",
+			"default": "./dist/billing/billing-read.js"
+		},
+		"./billing/funding-checkout": {
+			"types": "./dist/billing/funding-checkout.d.ts",
+			"import": "./dist/billing/funding-checkout.js",
+			"default": "./dist/billing/funding-checkout.js"
 		}
 	},
 	"publishConfig": {

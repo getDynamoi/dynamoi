@@ -2,7 +2,7 @@ import { AnyOutputEnvelopeSchema } from "./output-schemas";
 import {
 	OPENAI_SEARCH_CONTRACT,
 	OPENAI_FETCH_CONTRACT,
-} from "./protocols.generated";
+} from "../agent-discovery/protocols.js";
 
 /**
  * OpenAI ChatGPT Connectors / Deep Research spec requires every connector

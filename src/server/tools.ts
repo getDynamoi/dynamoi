@@ -7,8 +7,8 @@ import {
 	enumWire,
 } from "../wire-schema";
 import { AUDIENCE_ROWS_EXPORT_CONTRACT } from "../insights/audience-export.js";
-import { BILLING_READ_MCP } from "./billing-read.generated";
-import { FUNDING_CHECKOUT_CONTRACT } from "./funding-checkout.generated";
+import { BILLING_READ_MCP } from "../billing/billing-read.js";
+import { FUNDING_CHECKOUT_CONTRACT } from "../billing/funding-checkout.js";
 import { ARTIST_ANALYTICS_CONTRACT } from "../insights/artist-analytics.js";
 import { ONBOARDING_PLATFORM_STATUS_CONTRACT } from "../onboarding/reads.js";
 import { CAMPAIGN_READINESS_MCP } from "../campaign/readiness-input.js";
@@ -17,7 +17,7 @@ export { DynamoiSmartCampaignAdCopyInputSchema } from "../campaign/smart-ad-copy
 import { PLATFORM_ACTION_CENTER_CONTRACT } from "../account/platform-action-center.js";
 import { META_CAMPAIGN_GROUPS_CONTRACT } from "../campaign/meta-groups.js";
 import { CAMPAIGN_MANAGEMENT_READ_CONTRACT } from "../campaign/management-read.js";
-import { AGENT_SEARCH_CONTRACT } from "./search.generated";
+import { AGENT_SEARCH_CONTRACT } from "../agent-discovery/search.js";
 import { YOUTUBE_DRAFT_SETUP_CONTRACT } from "../campaign/youtube-draft.js";
 import { CAMPAIGN_COUNTRIES_CONTRACT } from "../campaign/country-catalog.js";
 import { SMART_CAMPAIGN_SUBMISSION_CONTRACT } from "../campaign/submission.js";

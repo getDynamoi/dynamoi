@@ -25,7 +25,7 @@ import {
 } from "./campaign-output-schemas.js";
 import { BulkSmartLinkMcpResponseSchema } from "../smart-link/intake-native.js";
 import { SMART_CAMPAIGN_SUBMISSION_CONTRACT } from "../campaign/submission.js";
-import { SUPPORT_REQUEST_CONTRACT } from "./request.generated";
+import { SUPPORT_REQUEST_CONTRACT } from "../support/request.js";
 import type { GetCampaignReadinessData } from "../readiness-types";
 import { ChannelResultsSchema } from "./channel-results-schema";
 

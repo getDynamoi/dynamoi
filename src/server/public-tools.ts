@@ -2,7 +2,7 @@ import { AnyOutputEnvelopeSchema } from "./output-schemas";
 import {
 	PUBLIC_SPOTIFY_POPULARITY_CONTRACT,
 	PUBLIC_YOUTUBE_CHANNEL_AUDIT_CONTRACT,
-} from "./public-try-tools.generated";
+} from "../agent-discovery/public-try-tools.js";
 
 // Zero-auth, read-only "try before signup" tools, full profile only. Their
 // empty scopes advertise the noauth security scheme.

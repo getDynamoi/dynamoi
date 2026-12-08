@@ -23,7 +23,7 @@ export {
 	ARTIST_INTAKE_TOOL_DEFINITION,
 	ArtistIntakeInputSchema,
 } from "./server/artist-intake-tools";
-export { BILLING_READ_MCP } from "./server/billing-read.generated";
+export { BILLING_READ_MCP } from "./billing/billing-read.js";
 export type { ChannelResults } from "./server/channel-results-schema";
 export { ChannelResultsSchema } from "./server/channel-results-schema";
 export { ARTIST_WORKSPACE_CONTRACT } from "./account/context.js";

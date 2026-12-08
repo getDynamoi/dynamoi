@@ -1,4 +1,4 @@
-import { AGENT_ABOUT_CONTRACT } from "./about.generated";
+import { AGENT_ABOUT_CONTRACT } from "../agent-discovery/about.js";
 import { AnyOutputEnvelopeSchema } from "./output-schemas";
 
 // Company facts mirror the canonical /about page

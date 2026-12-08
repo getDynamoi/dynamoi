@@ -1,13 +1,13 @@
 import {
 	BILLING_COUNTRY_READ_CONTRACT,
 	BILLING_COUNTRY_SET_CONTRACT,
-} from "./billing-country.generated";
-import { ACCOUNT_LANGUAGE_CONTRACT } from "./language.generated";
+} from "../account/billing-country.js";
+import { ACCOUNT_LANGUAGE_CONTRACT } from "../account/language.js";
 import {
 	AnyOutputEnvelopeSchema,
 	createOutputEnvelopeSchema,
 } from "./output-schemas";
-import { ACCOUNT_DELETION_CONTRACT } from "./settings.generated";
+import { ACCOUNT_DELETION_CONTRACT } from "../account/settings.js";
 export const UpdateAccountProfileSchema =
 	ACCOUNT_LANGUAGE_CONTRACT.mcp.definition.schema;
 export const SetArtistBillingCountrySchema =

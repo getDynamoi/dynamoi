@@ -10,11 +10,11 @@ import { AUDIENCE_ROWS_EXPORT_CONTRACT } from "../insights/audience-export.js";
 import { BILLING_READ_MCP } from "./billing-read.generated";
 import { FUNDING_CHECKOUT_CONTRACT } from "./funding-checkout.generated";
 import { ARTIST_ANALYTICS_CONTRACT } from "../insights/artist-analytics.js";
-import { ONBOARDING_PLATFORM_STATUS_CONTRACT } from "./reads.generated";
+import { ONBOARDING_PLATFORM_STATUS_CONTRACT } from "../onboarding/reads.js";
 import { CAMPAIGN_READINESS_MCP } from "../campaign/readiness-input.js";
 import { SMART_AD_COPY_MCP } from "../campaign/smart-ad-copy.js";
 export { DynamoiSmartCampaignAdCopyInputSchema } from "../campaign/smart-ad-copy.js";
-import { PLATFORM_ACTION_CENTER_CONTRACT } from "./platform-action-center.generated";
+import { PLATFORM_ACTION_CENTER_CONTRACT } from "../account/platform-action-center.js";
 import { META_CAMPAIGN_GROUPS_CONTRACT } from "../campaign/meta-groups.js";
 import { CAMPAIGN_MANAGEMENT_READ_CONTRACT } from "../campaign/management-read.js";
 import { AGENT_SEARCH_CONTRACT } from "./search.generated";
@@ -37,13 +37,13 @@ import {
 import {
 	META_CONNECTION_CONTRACT,
 	YOUTUBE_CONNECTION_CONTRACT,
-} from "./connections.generated";
-import { TEAM_READ_CONTRACT, TEAM_ROLE_CONTRACT } from "./team.generated";
+} from "../account/connections.js";
+import { TEAM_READ_CONTRACT, TEAM_ROLE_CONTRACT } from "../account/team.js";
 import {
 	REFERRALS_READ_CONTRACT,
 	REFERRALS_CLAIM_CONTRACT,
-} from "./referrals.generated";
-import { AUDIT_SETTINGS_CONTRACT } from "./audit-log.generated";
+} from "../account/referrals.js";
+import { AUDIT_SETTINGS_CONTRACT } from "../account/audit-log.js";
 import {
 	PROSPECTIVE_BUDGET_FUNDING_CONSENT_COPY_HASH as prospectiveFundingConsentCopyHash,
 	PROSPECTIVE_BUDGET_FUNDING_CONSENT_VERSION as prospectiveFundingConsentVersion,
@@ -54,7 +54,7 @@ import {
 	ACCOUNT_OVERVIEW_CONTRACT,
 	ARTIST_ROSTER_CONTRACT,
 	ARTIST_CONTEXT_CONTRACT,
-} from "./context.generated";
+} from "../account/context.js";
 import { AUDIENCE_ANALYTICS_CONTRACT } from "../insights/audience-analytics.js";
 import { CAMPAIGN_DRAFTS_CONTRACT } from "../campaign/drafts.js";
 import { GROWTH_AUDIT_CONTRACT } from "../insights/growth-audit.js";

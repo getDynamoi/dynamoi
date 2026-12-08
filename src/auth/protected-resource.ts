@@ -3,7 +3,7 @@ import { AUDIENCE_ANALYTICS_CONTRACT } from "../insights/audience-analytics.js";
 import {
 	BILLING_COUNTRY_READ_CONTRACT,
 	BILLING_COUNTRY_SET_CONTRACT,
-} from "../server/billing-country.generated";
+} from "../account/billing-country.js";
 import { GROWTH_AUDIT_CONTRACT } from "../insights/growth-audit.js";
 import { PLAYLIST_ANALYTICS_CONTRACT } from "../insights/playlist-analytics.js";
 

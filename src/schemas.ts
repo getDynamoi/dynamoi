@@ -26,7 +26,7 @@ export {
 export { BILLING_READ_MCP } from "./server/billing-read.generated";
 export type { ChannelResults } from "./server/channel-results-schema";
 export { ChannelResultsSchema } from "./server/channel-results-schema";
-export { ARTIST_WORKSPACE_CONTRACT } from "./server/context.generated";
+export { ARTIST_WORKSPACE_CONTRACT } from "./account/context.js";
 export {
 	DISTRIBUTION_TOOL_DEFINITIONS,
 	DynamoiApplyForDistributionInputSchema,

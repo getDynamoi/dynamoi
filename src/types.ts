@@ -300,6 +300,7 @@ export type SmartLinkSettingsData = {
 		tiktokPixelId: string | null;
 		googleAdsConversionId: string | null;
 		googleAdsConversionLabel?: string | null | undefined;
+		googleAdsPageViewConversionLabel?: string | null | undefined;
 	};
 	availableThemes: SmartLinkTheme[];
 	summary?: string;

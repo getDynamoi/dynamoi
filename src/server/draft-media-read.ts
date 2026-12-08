@@ -3,7 +3,7 @@ import { createOutputEnvelopeSchema } from "./output-schemas";
 import {
 	DRAFT_REOPEN_CONTRACT,
 	MEDIA_CATALOG_CONTRACT,
-} from "./drafts-media.generated";
+} from "../campaign/drafts-media.js";
 export const DraftMediaReadInputSchema =
 	DRAFT_REOPEN_CONTRACT.mcp.definition.schema;
 export const DRAFT_MEDIA_READ_TOOL_DEFINITION = {

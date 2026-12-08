@@ -12,8 +12,8 @@ import { FUNDING_CHECKOUT_CONTRACT } from "./funding-checkout.generated";
 import { ARTIST_ANALYTICS_CONTRACT } from "./artist-analytics.generated";
 import { ONBOARDING_PLATFORM_STATUS_CONTRACT } from "./reads.generated";
 import { CAMPAIGN_READINESS_MCP } from "../campaign/readiness-input.js";
-import { SMART_AD_COPY_MCP } from "./smart-ad-copy.generated";
-export { DynamoiSmartCampaignAdCopyInputSchema } from "./smart-ad-copy.generated";
+import { SMART_AD_COPY_MCP } from "../campaign/smart-ad-copy.js";
+export { DynamoiSmartCampaignAdCopyInputSchema } from "../campaign/smart-ad-copy.js";
 import { PLATFORM_ACTION_CENTER_CONTRACT } from "./platform-action-center.generated";
 import { META_CAMPAIGN_GROUPS_CONTRACT } from "../campaign/meta-groups.js";
 import { CAMPAIGN_MANAGEMENT_READ_CONTRACT } from "../campaign/management-read.js";
@@ -56,7 +56,7 @@ import {
 	ARTIST_CONTEXT_CONTRACT,
 } from "./context.generated";
 import { AUDIENCE_ANALYTICS_CONTRACT } from "./audience-analytics.generated";
-import { CAMPAIGN_DRAFTS_CONTRACT } from "./drafts.generated";
+import { CAMPAIGN_DRAFTS_CONTRACT } from "../campaign/drafts.js";
 import { GROWTH_AUDIT_CONTRACT } from "./growth-audit.generated";
 import { OPENAI_TOOL_DEFINITIONS } from "./openai-tools";
 import {

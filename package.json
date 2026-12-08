@@ -64,16 +64,28 @@
 		"dist/campaign/country-catalog.js",
 		"dist/campaign/creative-agent-wire.d.ts",
 		"dist/campaign/creative-agent-wire.js",
+		"dist/campaign/draft-reopen-wire.d.ts",
+		"dist/campaign/draft-reopen-wire.js",
+		"dist/campaign/drafts-media.d.ts",
+		"dist/campaign/drafts-media.js",
+		"dist/campaign/drafts.d.ts",
+		"dist/campaign/drafts.js",
 		"dist/campaign/funding-consent.d.ts",
 		"dist/campaign/funding-consent.js",
 		"dist/campaign/funding-preview.d.ts",
 		"dist/campaign/funding-preview.js",
 		"dist/campaign/list.d.ts",
 		"dist/campaign/list.js",
+		"dist/campaign/location-native.d.ts",
+		"dist/campaign/location-native.js",
 		"dist/campaign/management-read.d.ts",
 		"dist/campaign/management-read.js",
+		"dist/campaign/media-catalog-wire.d.ts",
+		"dist/campaign/media-catalog-wire.js",
 		"dist/campaign/media-moderation.d.ts",
 		"dist/campaign/media-moderation.js",
+		"dist/campaign/media-upload.d.ts",
+		"dist/campaign/media-upload.js",
 		"dist/campaign/meta-analytics-wire.d.ts",
 		"dist/campaign/meta-analytics-wire.js",
 		"dist/campaign/meta-groups.d.ts",
@@ -82,6 +94,14 @@
 		"dist/campaign/readiness-input.js",
 		"dist/campaign/resume-funding.d.ts",
 		"dist/campaign/resume-funding.js",
+		"dist/campaign/smart-ad-copy.d.ts",
+		"dist/campaign/smart-ad-copy.js",
+		"dist/campaign/smart-campaign-ad-copy-wire.d.ts",
+		"dist/campaign/smart-campaign-ad-copy-wire.js",
+		"dist/campaign/smart-campaign-budget-wire.d.ts",
+		"dist/campaign/smart-campaign-budget-wire.js",
+		"dist/campaign/smart-campaign-creative-wire.d.ts",
+		"dist/campaign/smart-campaign-creative-wire.js",
 		"dist/campaign/submission.d.ts",
 		"dist/campaign/submission.js",
 		"dist/campaign/update-input-wire.d.ts",
@@ -115,7 +135,6 @@
 		"dist/server/create-server.d.ts",
 		"dist/server/distribution-tools.d.ts",
 		"dist/server/draft-media-read.d.ts",
-		"dist/server/drafts-media.generated.d.ts",
 		"dist/server/effect-boundary.d.ts",
 		"dist/server/embedded-skills.d.ts",
 		"dist/server/messaging.d.ts",
@@ -127,7 +146,6 @@
 		"dist/server/shop-purchase-history.d.ts",
 		"dist/server/shop-rebuy.d.ts",
 		"dist/server/shop-tools.d.ts",
-		"dist/server/smart-ad-copy.generated.d.ts",
 		"dist/server/smart-campaign-creative.d.ts",
 		"dist/server/smart-link-theme-preview.d.ts",
 		"dist/server/smart-link-tools.d.ts",
@@ -405,6 +423,56 @@
 			"types": "./dist/campaign/youtube-wire.d.ts",
 			"import": "./dist/campaign/youtube-wire.js",
 			"default": "./dist/campaign/youtube-wire.js"
+		},
+		"./campaign/drafts": {
+			"types": "./dist/campaign/drafts.d.ts",
+			"import": "./dist/campaign/drafts.js",
+			"default": "./dist/campaign/drafts.js"
+		},
+		"./campaign/location-native": {
+			"types": "./dist/campaign/location-native.d.ts",
+			"import": "./dist/campaign/location-native.js",
+			"default": "./dist/campaign/location-native.js"
+		},
+		"./campaign/media-catalog-wire": {
+			"types": "./dist/campaign/media-catalog-wire.d.ts",
+			"import": "./dist/campaign/media-catalog-wire.js",
+			"default": "./dist/campaign/media-catalog-wire.js"
+		},
+		"./campaign/media-upload": {
+			"types": "./dist/campaign/media-upload.d.ts",
+			"import": "./dist/campaign/media-upload.js",
+			"default": "./dist/campaign/media-upload.js"
+		},
+		"./campaign/smart-ad-copy": {
+			"types": "./dist/campaign/smart-ad-copy.d.ts",
+			"import": "./dist/campaign/smart-ad-copy.js",
+			"default": "./dist/campaign/smart-ad-copy.js"
+		},
+		"./campaign/smart-campaign-ad-copy-wire": {
+			"types": "./dist/campaign/smart-campaign-ad-copy-wire.d.ts",
+			"import": "./dist/campaign/smart-campaign-ad-copy-wire.js",
+			"default": "./dist/campaign/smart-campaign-ad-copy-wire.js"
+		},
+		"./campaign/smart-campaign-budget-wire": {
+			"types": "./dist/campaign/smart-campaign-budget-wire.d.ts",
+			"import": "./dist/campaign/smart-campaign-budget-wire.js",
+			"default": "./dist/campaign/smart-campaign-budget-wire.js"
+		},
+		"./campaign/smart-campaign-creative-wire": {
+			"types": "./dist/campaign/smart-campaign-creative-wire.d.ts",
+			"import": "./dist/campaign/smart-campaign-creative-wire.js",
+			"default": "./dist/campaign/smart-campaign-creative-wire.js"
+		},
+		"./campaign/draft-reopen-wire": {
+			"types": "./dist/campaign/draft-reopen-wire.d.ts",
+			"import": "./dist/campaign/draft-reopen-wire.js",
+			"default": "./dist/campaign/draft-reopen-wire.js"
+		},
+		"./campaign/drafts-media": {
+			"types": "./dist/campaign/drafts-media.d.ts",
+			"import": "./dist/campaign/drafts-media.js",
+			"default": "./dist/campaign/drafts-media.js"
 		}
 	},
 	"publishConfig": {

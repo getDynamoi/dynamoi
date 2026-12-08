@@ -45,7 +45,7 @@ export {
 	MEDIA_UPLOAD_COMPLETE_CONTRACT,
 	MEDIA_UPLOAD_START_CONTRACT,
 	MEDIA_UPLOAD_STATUS_CONTRACT,
-} from "./server/drafts-media.generated";
+} from "./campaign/drafts-media.js";
 export { CAMPAIGN_MANAGEMENT_READ_CONTRACT } from "./campaign/management-read.js";
 export {
 	MEDIA_MODERATION_READ_CONTRACT,

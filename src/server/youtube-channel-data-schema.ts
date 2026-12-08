@@ -1,7 +1,7 @@
 import {
 	YouTubeChannelDataSchema as CanonicalYouTubeChannelDataSchema,
 	YOUTUBE_CHANNEL_DATA_CONTRACT,
-} from "./youtube-channel-data.generated";
+} from "../insights/youtube-channel-data.js";
 export const DynamoiGetYouTubeChannelDataInputSchema =
 	YOUTUBE_CHANNEL_DATA_CONTRACT.mcp.definition.schema;
 export const YouTubeChannelDatasetSchema =

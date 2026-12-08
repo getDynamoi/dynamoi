@@ -115,8 +115,20 @@
 		"dist/flow-types.d.ts",
 		"dist/index.d.ts",
 		"dist/index.js",
+		"dist/insights/artist-analytics.d.ts",
+		"dist/insights/artist-analytics.js",
+		"dist/insights/audience-analytics.d.ts",
+		"dist/insights/audience-analytics.js",
+		"dist/insights/audience-export.d.ts",
+		"dist/insights/audience-export.js",
+		"dist/insights/growth-audit.d.ts",
+		"dist/insights/growth-audit.js",
+		"dist/insights/playlist-analytics.d.ts",
+		"dist/insights/playlist-analytics.js",
 		"dist/insights/smart-link-analytics.d.ts",
 		"dist/insights/smart-link-analytics.js",
+		"dist/insights/youtube-channel-data.d.ts",
+		"dist/insights/youtube-channel-data.js",
 		"dist/readiness-types.d.ts",
 		"dist/schemas.d.ts",
 		"dist/schemas.js",
@@ -125,7 +137,6 @@
 		"dist/server/about.d.ts",
 		"dist/server/about.generated.d.ts",
 		"dist/server/account-settings-tools.d.ts",
-		"dist/server/artist-analytics.generated.d.ts",
 		"dist/server/artist-intake-tools.d.ts",
 		"dist/server/artist-intake-wire.generated.d.ts",
 		"dist/server/audit-log.generated.d.ts",
@@ -473,6 +484,36 @@
 			"types": "./dist/campaign/drafts-media.d.ts",
 			"import": "./dist/campaign/drafts-media.js",
 			"default": "./dist/campaign/drafts-media.js"
+		},
+		"./insights/artist-analytics": {
+			"types": "./dist/insights/artist-analytics.d.ts",
+			"import": "./dist/insights/artist-analytics.js",
+			"default": "./dist/insights/artist-analytics.js"
+		},
+		"./insights/audience-analytics": {
+			"types": "./dist/insights/audience-analytics.d.ts",
+			"import": "./dist/insights/audience-analytics.js",
+			"default": "./dist/insights/audience-analytics.js"
+		},
+		"./insights/audience-export": {
+			"types": "./dist/insights/audience-export.d.ts",
+			"import": "./dist/insights/audience-export.js",
+			"default": "./dist/insights/audience-export.js"
+		},
+		"./insights/growth-audit": {
+			"types": "./dist/insights/growth-audit.d.ts",
+			"import": "./dist/insights/growth-audit.js",
+			"default": "./dist/insights/growth-audit.js"
+		},
+		"./insights/playlist-analytics": {
+			"types": "./dist/insights/playlist-analytics.d.ts",
+			"import": "./dist/insights/playlist-analytics.js",
+			"default": "./dist/insights/playlist-analytics.js"
+		},
+		"./insights/youtube-channel-data": {
+			"types": "./dist/insights/youtube-channel-data.d.ts",
+			"import": "./dist/insights/youtube-channel-data.js",
+			"default": "./dist/insights/youtube-channel-data.js"
 		}
 	},
 	"publishConfig": {

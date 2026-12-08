@@ -6,10 +6,10 @@ import {
 	strictWire,
 	enumWire,
 } from "../wire-schema";
-import { AUDIENCE_ROWS_EXPORT_CONTRACT } from "./audience-export.generated";
+import { AUDIENCE_ROWS_EXPORT_CONTRACT } from "../insights/audience-export.js";
 import { BILLING_READ_MCP } from "./billing-read.generated";
 import { FUNDING_CHECKOUT_CONTRACT } from "./funding-checkout.generated";
-import { ARTIST_ANALYTICS_CONTRACT } from "./artist-analytics.generated";
+import { ARTIST_ANALYTICS_CONTRACT } from "../insights/artist-analytics.js";
 import { ONBOARDING_PLATFORM_STATUS_CONTRACT } from "./reads.generated";
 import { CAMPAIGN_READINESS_MCP } from "../campaign/readiness-input.js";
 import { SMART_AD_COPY_MCP } from "../campaign/smart-ad-copy.js";
@@ -55,9 +55,9 @@ import {
 	ARTIST_ROSTER_CONTRACT,
 	ARTIST_CONTEXT_CONTRACT,
 } from "./context.generated";
-import { AUDIENCE_ANALYTICS_CONTRACT } from "./audience-analytics.generated";
+import { AUDIENCE_ANALYTICS_CONTRACT } from "../insights/audience-analytics.js";
 import { CAMPAIGN_DRAFTS_CONTRACT } from "../campaign/drafts.js";
-import { GROWTH_AUDIT_CONTRACT } from "./growth-audit.generated";
+import { GROWTH_AUDIT_CONTRACT } from "../insights/growth-audit.js";
 import { OPENAI_TOOL_DEFINITIONS } from "./openai-tools";
 import {
 	createOutputEnvelopeSchema,
@@ -71,7 +71,7 @@ import {
 	ManageYoutubeDraftOutputEnvelopeSchema,
 	UpdateCampaignOutputEnvelopeSchema,
 } from "./output-schemas";
-import { PLAYLIST_ANALYTICS_CONTRACT } from "./playlist-analytics.generated";
+import { PLAYLIST_ANALYTICS_CONTRACT } from "../insights/playlist-analytics.js";
 import {
 	ClientRequestIdSchema,
 	IsoCalendarDateSchema,
@@ -79,7 +79,7 @@ import {
 	ToolFormatSchema as SharedToolFormatSchema,
 	UserIntentSummarySchema,
 } from "./shared-schemas";
-import { YOUTUBE_CHANNEL_DATA_CONTRACT } from "./youtube-channel-data.generated";
+import { YOUTUBE_CHANNEL_DATA_CONTRACT } from "../insights/youtube-channel-data.js";
 export {
 	DynamoiGetCurrentUserInputSchema,
 	DynamoiListArtistsInputSchema,

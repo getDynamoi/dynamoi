@@ -18,7 +18,7 @@ export {
 	SetArtistBillingCountrySchema,
 	UpdateAccountProfileSchema,
 } from "./server/account-settings-tools";
-export { ARTIST_ANALYTICS_CONTRACT } from "./server/artist-analytics.generated";
+export { ARTIST_ANALYTICS_CONTRACT } from "./insights/artist-analytics.js";
 export {
 	ARTIST_INTAKE_TOOL_DEFINITION,
 	ArtistIntakeInputSchema,

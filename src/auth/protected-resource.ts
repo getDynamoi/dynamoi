@@ -1,11 +1,11 @@
-import { AUDIENCE_ROWS_EXPORT_CONTRACT } from "../server/audience-export.generated";
-import { AUDIENCE_ANALYTICS_CONTRACT } from "../server/audience-analytics.generated";
+import { AUDIENCE_ROWS_EXPORT_CONTRACT } from "../insights/audience-export.js";
+import { AUDIENCE_ANALYTICS_CONTRACT } from "../insights/audience-analytics.js";
 import {
 	BILLING_COUNTRY_READ_CONTRACT,
 	BILLING_COUNTRY_SET_CONTRACT,
 } from "../server/billing-country.generated";
-import { GROWTH_AUDIT_CONTRACT } from "../server/growth-audit.generated";
-import { PLAYLIST_ANALYTICS_CONTRACT } from "../server/playlist-analytics.generated";
+import { GROWTH_AUDIT_CONTRACT } from "../insights/growth-audit.js";
+import { PLAYLIST_ANALYTICS_CONTRACT } from "../insights/playlist-analytics.js";
 
 export const DYNAMOI_BETTER_AUTH_MCP_SCOPES = [
 	"dynamoi:read",

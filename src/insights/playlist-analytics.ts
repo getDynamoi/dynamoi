@@ -1,0 +1,27 @@
+import { WireUuid, strictWire, formatWire } from "../wire-schema.js";
+import * as Schema from "effect/Schema";
+
+const PlaylistAnalyticsMcpInputSchema = strictWire(
+	Schema.Struct({ artistId: formatWire(Schema.String, WireUuid) }),
+);
+
+export const PLAYLIST_ANALYTICS_CONTRACT = {
+	capabilityId: "playlist_analytics",
+	kind: "query",
+	mcp: {
+		definition: {
+			description:
+				"Use this when the user asks about an artist's tracked playlist placements, reach, or playlist movement. The response includes freshness and snapshot dates with the playlist and movement rows. These observed placements are not attributed to a paid campaign.",
+			destructiveHint: false,
+			name: "dynamoi_get_playlist_analytics",
+			openWorldHint: false,
+			profiles: { directory: "advertised", full: "advertised" },
+			readOnlyHint: true,
+			schema: PlaylistAnalyticsMcpInputSchema,
+			title: "Get Playlist Analytics",
+		},
+		directoryReason: "Read-only playlist analytics are directory-safe.",
+		scopes: ["dynamoi:read"],
+	},
+	version: 1,
+} as const;

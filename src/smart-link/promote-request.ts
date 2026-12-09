@@ -1,3 +1,4 @@
+// Generated from packages/application-api-contract/src/public-wire/smart-link/promote-request.ts. Do not edit.
 import {
 	enumWire,
 	nullableWire,
@@ -11,6 +12,7 @@ import {
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 import { CatalogPlanFields } from "./intake-native.js";
+import { SmartLinkTrackingInputFields } from "./smart-link-wire.js";
 
 export const DynamoiSmartLinkControlsInputSchema = strictWire(
 	Schema.Struct({
@@ -26,6 +28,10 @@ export const DynamoiSmartLinkControlsInputSchema = strictWire(
 		confirm: optionalWire(Schema.Boolean),
 		expectedVersion: optionalWire(maxWire(minWire(Schema.String, 1), 128)),
 		isEnabled: optionalWire(Schema.Boolean),
+		googleAdsConversionLabel:
+			SmartLinkTrackingInputFields.googleAdsConversionLabel,
+		googleAdsPageViewConversionLabel:
+			SmartLinkTrackingInputFields.googleAdsPageViewConversionLabel,
 		platform: optionalWire(nullableWire(enumWire(["ios", "android"]))),
 		playLinkId: optionalWire(minWire(trimWire(Schema.String), 1)),
 		tracking: optionalWire(

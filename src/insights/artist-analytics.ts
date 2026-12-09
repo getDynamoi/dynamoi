@@ -1,3 +1,4 @@
+// Generated from packages/application-api-contract/src/public-wire/insights/artist-analytics.ts. Do not edit.
 import {
 	enumWire,
 	nullableWire,
@@ -115,9 +116,6 @@ const artistAnalyticsDescription =
 	'Use this for "how is my release doing?" and "are my ads working?" questions about an artist\'s Dynamoi campaigns. Use this when the user wants artist-level performance across all campaigns, including 30-day rollups or daily breakdowns. Pass granularity=DAILY when the user asks for a daily breakdown. Pass format=summary when the user wants a written rollup, a strongest-campaign verdict, or a direct answer you can relay immediately. If this tool already returned the requested strongest-campaign comparison, stop and answer instead of calling more analytics tools. For one campaign\'s metrics, use dynamoi_get_campaign with includeAnalytics=true.';
 
 export const ARTIST_ANALYTICS_CONTRACT = {
-	capabilityId: "artist_analytics",
-	kind: "query",
-	version: 1,
 	mcp: {
 		descriptions: {
 			full:

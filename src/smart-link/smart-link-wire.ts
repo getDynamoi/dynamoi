@@ -1,3 +1,4 @@
+// Generated from packages/application-api-contract/src/public-wire/smart-link/smart-link-wire.ts. Do not edit.
 import {
 	enumWire,
 	nullableWire,
@@ -90,7 +91,7 @@ export const DynamoiGetSmartLinkArtistSettingsInputSchema = strictWire(
 	}),
 );
 
-const SmartLinkTrackingInputFields = {
+export const SmartLinkTrackingInputFields = {
 	googleAdsConversionId: optionalWire(
 		nullableWire(maxWire(trimWire(Schema.String), 32)),
 	),

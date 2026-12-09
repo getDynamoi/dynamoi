@@ -1,3 +1,4 @@
+// Generated from packages/application-api-contract/src/public-wire/insights/dynamoi-score.ts. Do not edit.
 import { Schema } from "effect";
 
 /**

@@ -1,3 +1,4 @@
+// Generated from packages/application-api-contract/src/public-wire/insights/smart-link-analytics.ts. Do not edit.
 import {
 	enumWire,
 	nullableWire,

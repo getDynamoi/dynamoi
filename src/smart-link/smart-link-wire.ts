@@ -90,6 +90,22 @@ export const DynamoiGetSmartLinkArtistSettingsInputSchema = strictWire(
 	}),
 );
 
+const SmartLinkTrackingInputFields = {
+	googleAdsConversionId: optionalWire(
+		nullableWire(maxWire(trimWire(Schema.String), 32)),
+	),
+	googleAdsConversionLabel: optionalWire(
+		nullableWire(maxWire(trimWire(Schema.String), 64)),
+	),
+	googleAdsPageViewConversionLabel: optionalWire(
+		nullableWire(maxWire(trimWire(Schema.String), 64)),
+	),
+	metaPixelId: optionalWire(nullableWire(maxWire(trimWire(Schema.String), 32))),
+	tiktokPixelId: optionalWire(
+		nullableWire(maxWire(trimWire(Schema.String), 32)),
+	),
+};
+
 export const DynamoiUpdateSmartLinkInputSchema = superRefineWire(
 	strictWire(
 		Schema.Struct({
@@ -102,17 +118,9 @@ export const DynamoiUpdateSmartLinkInputSchema = superRefineWire(
 			expectedUpdatedAt: optionalWire(
 				formatWire(Schema.String, WireIsoDateTime()),
 			),
-			googleAdsConversionId: optionalWire(
-				nullableWire(maxWire(trimWire(Schema.String), 32)),
-			),
-			metaPixelId: optionalWire(
-				nullableWire(maxWire(trimWire(Schema.String), 32)),
-			),
+			...SmartLinkTrackingInputFields,
 			playLinkId: optionalWire(formatWire(Schema.String, WireUuid)),
 			theme: optionalWire(SmartLinkThemeSchema),
-			tiktokPixelId: optionalWire(
-				nullableWire(maxWire(trimWire(Schema.String), 32)),
-			),
 			userIntentSummary: UserIntentSummarySchema,
 		}),
 	),
@@ -147,6 +155,8 @@ export const DynamoiUpdateSmartLinkInputSchema = superRefineWire(
 				data.theme === undefined &&
 				data.metaPixelId === undefined &&
 				data.tiktokPixelId === undefined &&
+				data.googleAdsConversionLabel === undefined &&
+				data.googleAdsPageViewConversionLabel === undefined &&
 				data.googleAdsConversionId === undefined
 			) {
 				ctx.addIssue({
@@ -160,6 +170,8 @@ export const DynamoiUpdateSmartLinkInputSchema = superRefineWire(
 			for (const field of [
 				"artistId",
 				"googleAdsConversionId",
+				"googleAdsConversionLabel",
+				"googleAdsPageViewConversionLabel",
 				"metaPixelId",
 				"theme",
 				"tiktokPixelId",
@@ -181,16 +193,8 @@ export const DynamoiUpdateSmartLinkArtistSettingsInputSchema = superRefineWire(
 		Schema.Struct({
 			artistId: formatWire(Schema.String, WireUuid),
 			clientRequestId: ClientRequestIdSchema,
-			googleAdsConversionId: optionalWire(
-				nullableWire(maxWire(trimWire(Schema.String), 32)),
-			),
-			metaPixelId: optionalWire(
-				nullableWire(maxWire(trimWire(Schema.String), 32)),
-			),
+			...SmartLinkTrackingInputFields,
 			theme: optionalWire(SmartLinkThemeSchema),
-			tiktokPixelId: optionalWire(
-				nullableWire(maxWire(trimWire(Schema.String), 32)),
-			),
 			userIntentSummary: UserIntentSummarySchema,
 		}),
 	),
@@ -199,6 +203,8 @@ export const DynamoiUpdateSmartLinkArtistSettingsInputSchema = superRefineWire(
 			data.theme === undefined &&
 			data.metaPixelId === undefined &&
 			data.tiktokPixelId === undefined &&
+			data.googleAdsConversionLabel === undefined &&
+			data.googleAdsPageViewConversionLabel === undefined &&
 			data.googleAdsConversionId === undefined
 		) {
 			ctx.addIssue({
@@ -265,17 +271,9 @@ const ArtistStudioSettingsHandlerInputSchema = superRefineWire(
 			artistId: formatWire(Schema.String, WireUuid),
 			clientRequestId: ClientRequestIdSchema,
 			expectedVersion: optionalWire(maxWire(minWire(Schema.String, 1), 128)),
-			googleAdsConversionId: optionalWire(
-				nullableWire(maxWire(trimWire(Schema.String), 32)),
-			),
-			metaPixelId: optionalWire(
-				nullableWire(maxWire(trimWire(Schema.String), 32)),
-			),
+			...SmartLinkTrackingInputFields,
 			...ArtistHubSettingsShape,
 			theme: optionalWire(SmartLinkThemeSchema),
-			tiktokPixelId: optionalWire(
-				nullableWire(maxWire(trimWire(Schema.String), 32)),
-			),
 			userIntentSummary: UserIntentSummarySchema,
 		}),
 	),
@@ -284,6 +282,8 @@ const ArtistStudioSettingsHandlerInputSchema = superRefineWire(
 			data.theme === undefined &&
 			data.metaPixelId === undefined &&
 			data.tiktokPixelId === undefined &&
+			data.googleAdsConversionLabel === undefined &&
+			data.googleAdsPageViewConversionLabel === undefined &&
 			data.googleAdsConversionId === undefined &&
 			data.hubDescription === undefined &&
 			data.profileLinks === undefined &&

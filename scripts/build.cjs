@@ -165,7 +165,6 @@ async function build() {
 			];
 			inventory(nextOutputRoot, expected);
 			const docs = [
-				"CAPABILITY_PARITY.md",
 				"server.json",
 				"README.md",
 				"CHANGELOG.md",

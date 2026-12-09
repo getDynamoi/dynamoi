@@ -42,7 +42,6 @@
 	"main": "./dist/index.js",
 	"types": "./dist/index.d.ts",
 	"files": [
-		"CAPABILITY_PARITY.md",
 		"CHANGELOG.md",
 		"LICENSE",
 		"README.md",

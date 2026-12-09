@@ -349,7 +349,7 @@ We reply within 24 hours. Agents can also send a request with
 
 - [MCP server docs](https://dynamoi.com/docs/mcp-server) and [agent overview (`llms.txt`)](https://dynamoi.com/llms.txt)
 - [MCP Registry entry](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.getDynamoi/dynamoi) and [npm](https://www.npmjs.com/package/@dynamoi/mcp)
-- [Changelog](./CHANGELOG.md), [capability map](./CAPABILITY_PARITY.md) and [issues](https://github.com/getDynamoi/dynamoi/issues)
+- [Changelog](./CHANGELOG.md) and [issues](https://github.com/getDynamoi/dynamoi/issues)
 
 MIT licensed. See [LICENSE](./LICENSE).
 

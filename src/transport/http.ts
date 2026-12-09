@@ -62,7 +62,10 @@ function requestLegacyTransport(
 	return Effect.callback<Response, McpHostFailure>((resume) => {
 		const { signal } = request;
 		if (signal.aborted) return resume(Effect.interrupt);
+		let settled = false;
 		const settle = (effect: Effect.Effect<Response, McpHostFailure>) => {
+			if (settled) return;
+			settled = true;
 			signal.removeEventListener("abort", abort);
 			resume(effect);
 		};
@@ -78,7 +81,11 @@ function requestLegacyTransport(
 		} catch (cause) {
 			failure(cause);
 		}
-		return Effect.sync(() => signal.removeEventListener("abort", abort));
+		if (settled) return;
+		return Effect.sync(() => {
+			settled = true;
+			signal.removeEventListener("abort", abort);
+		});
 	}).pipe(Effect.interruptible);
 }
 

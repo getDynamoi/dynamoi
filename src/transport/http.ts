@@ -57,24 +57,29 @@ function requestLegacyTransport(
 	parsedBody: unknown,
 ) {
 	// Closing the legacy SDK transport leaves its pending JSON-response Promise
-	// unresolved. Interrupt this SDK wait; the request owner still drains native work.
-	return Effect.withFiber((fiber) =>
-		Effect.acquireUseRelease(
-			Effect.sync(() => {
-				const abort = () => fiber.interruptUnsafe();
-				request.signal.addEventListener("abort", abort, { once: true });
-				if (request.signal.aborted) abort();
-				return abort;
-			}),
-			() =>
-				Effect.tryPromise({
-					try: () => transport.handleRequest(request, { parsedBody }),
-					catch: (cause) => new McpHostFailure({ cause }),
-				}).pipe(Effect.interruptible),
-			(abort) =>
-				Effect.sync(() => request.signal.removeEventListener("abort", abort)),
-		),
-	);
+	// unresolved. Abort settles this SDK wait as an interruption of this fiber;
+	// the request owner still drains native work.
+	return Effect.callback<Response, McpHostFailure>((resume) => {
+		const { signal } = request;
+		if (signal.aborted) return resume(Effect.interrupt);
+		const settle = (effect: Effect.Effect<Response, McpHostFailure>) => {
+			signal.removeEventListener("abort", abort);
+			resume(effect);
+		};
+		const abort = () => settle(Effect.interrupt);
+		signal.addEventListener("abort", abort, { once: true });
+		const failure = (cause: unknown) =>
+			settle(Effect.fail(new McpHostFailure({ cause })));
+		try {
+			transport
+				.handleRequest(request, { parsedBody })
+				.then((response) => settle(Effect.succeed(response)))
+				.catch(failure);
+		} catch (cause) {
+			failure(cause);
+		}
+		return Effect.sync(() => signal.removeEventListener("abort", abort));
+	}).pipe(Effect.interruptible);
 }
 
 function closeLegacyServer(server: McpServer) {

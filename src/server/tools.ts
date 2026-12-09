@@ -1,5 +1,9 @@
 import * as Schema from "effect/Schema";
 import {
+	DYNAMOI_SCORE_MCP,
+	DynamoiScoreSchema,
+} from "../insights/dynamoi-score.js";
+import {
 	WireUuid,
 	formatWire,
 	optionalWire,
@@ -272,6 +276,10 @@ export const PHASE_1_TOOL_DEFINITIONS = [
 	{
 		...ARTIST_ANALYTICS_CONTRACT.mcp.definition,
 		outputSchema: AnyOutputEnvelopeSchema,
+	},
+	{
+		...DYNAMOI_SCORE_MCP.definition,
+		outputSchema: createOutputEnvelopeSchema(DynamoiScoreSchema),
 	},
 	{
 		...GROWTH_AUDIT_CONTRACT.mcp.definition,

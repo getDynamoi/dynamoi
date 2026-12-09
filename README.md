@@ -190,7 +190,7 @@ including what did not work.
   [Dynamoi dashboard](https://dynamoi.com/dashboard). Shop checkout tools
   return an unpaid Stripe link; the user pays on Stripe.
 - https://dynamoi.com/mcp connects with read-only baseline scopes and steps up incrementally (SEP-2350): a call that needs a missing scope (for example `dynamoi:platform.write` for contact support and send feedback, `dynamoi:campaign.launch` for launches, `dynamoi:mcp.full` for audience export and unpaid checkouts) gets `insufficient_scope` and the client asks for the cumulative scope set. Only a legacy ChatGPT grant made before the directory endpoint keeps the smaller directory set. https://dynamoi.com/mcp/directory always gives the smaller directory set with one catalog-wide grant.
-  All 75 tools; 54 review-safe advertised tools.
+  All 76 tools; 54 review-safe advertised tools.
 - **Sign-in is OAuth 2.1**, and every call still checks its scopes and the
   user's role for that artist. See
   [client permissions](https://dynamoi.com/docs/mcp-server/client-permissions).
@@ -216,6 +216,7 @@ including what did not work.
 | `dynamoi_list_campaign_drafts` | In-progress campaign drafts and campaignIds to resume setup | Reads | Both |
 | `dynamoi_get_campaign` | One campaign, with optional analytics, delivery status, and countries | Reads | Both |
 | `dynamoi_get_artist_analytics` | Artist campaign analytics; full profile also includes qualified artist-wide Smart Link totals and up to ten top links | Reads | Both |
+| `dynamoi_get_dynamoi_score` | Dynamoi Score, stage and component points, or the reason it is pending | Reads | Full |
 | `dynamoi_get_growth_audit` | Spotify growth score, recommendations, listener trends, and playlist reach with status and coverage evidence | Reads | Both |
 | `dynamoi_get_playlist_analytics` | Tracked playlist placements, reach, and movement with freshness and snapshot dates | Reads | Both |
 | `dynamoi_get_audience_analytics` | Streaming audience by date range, country, service, and paid/free tier | Reads | Both |

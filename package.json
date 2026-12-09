@@ -156,6 +156,8 @@
 		"dist/insights/audience-export.js",
 		"dist/insights/growth-audit.d.ts",
 		"dist/insights/growth-audit.js",
+		"dist/insights/dynamoi-score.d.ts",
+		"dist/insights/dynamoi-score.js",
 		"dist/insights/playlist-analytics.d.ts",
 		"dist/insights/playlist-analytics.js",
 		"dist/insights/smart-link-analytics.d.ts",
@@ -655,6 +657,11 @@
 			"types": "./dist/billing/funding-checkout.d.ts",
 			"import": "./dist/billing/funding-checkout.js",
 			"default": "./dist/billing/funding-checkout.js"
+		},
+		"./insights/dynamoi-score": {
+			"types": "./dist/insights/dynamoi-score.d.ts",
+			"import": "./dist/insights/dynamoi-score.js",
+			"default": "./dist/insights/dynamoi-score.js"
 		}
 	},
 	"publishConfig": {

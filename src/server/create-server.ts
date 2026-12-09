@@ -542,6 +542,11 @@ export type Phase3Adapter = {
 			| typeof DIRECTORY_DESCRIPTIVE_DATA_SCHEMAS.dynamoi_get_artist_analytics.Type
 		>
 	>;
+	getDynamoiScore(
+		input: unknown,
+	): Promise<
+		ResultEnvelope<import("../insights/dynamoi-score.js").DynamoiScore>
+	>;
 	getGrowthAudit(input: unknown): Promise<ResultEnvelope<unknown>>;
 	getPlaylistAnalytics(input: unknown): Promise<ResultEnvelope<unknown>>;
 	exportAudienceRows(input: unknown): Promise<ResultEnvelope<unknown>>;
@@ -977,6 +982,7 @@ const DYNAMOI_TOOL_DISPATCHERS = {
 	dynamoi_get_distribution_status: (adapter, input) =>
 		adapter.getDistributionStatus(input),
 	dynamoi_get_earnings: (adapter, input) => adapter.getEarnings(input),
+	dynamoi_get_dynamoi_score: (adapter, input) => adapter.getDynamoiScore(input),
 	dynamoi_get_growth_audit: (adapter, input) => adapter.getGrowthAudit(input),
 	dynamoi_get_platform_status: (adapter, input) =>
 		adapter.getPlatformStatus(input),

@@ -4,6 +4,7 @@ import {
 	BILLING_COUNTRY_READ_CONTRACT,
 	BILLING_COUNTRY_SET_CONTRACT,
 } from "../account/billing-country.js";
+import { DYNAMOI_SCORE_MCP } from "../insights/dynamoi-score.js";
 import { GROWTH_AUDIT_CONTRACT } from "../insights/growth-audit.js";
 import { PLAYLIST_ANALYTICS_CONTRACT } from "../insights/playlist-analytics.js";
 
@@ -65,6 +66,7 @@ export const DYNAMOI_MCP_TOOL_SCOPES = {
 		"dynamoi:distribution.read",
 	],
 	dynamoi_get_earnings: ["dynamoi:read", "dynamoi:distribution.read"],
+	[DYNAMOI_SCORE_MCP.definition.name]: DYNAMOI_SCORE_MCP.scopes,
 	[GROWTH_AUDIT_CONTRACT.mcp.definition.name]: GROWTH_AUDIT_CONTRACT.mcp.scopes,
 	dynamoi_get_platform_status: ["dynamoi:read", "dynamoi:platform.read"],
 	dynamoi_prepare_distribution_release: [

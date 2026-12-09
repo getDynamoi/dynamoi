@@ -285,39 +285,48 @@ const DIRECTORY_DESCRIPTIVE_DATA_SCHEMAS = {
 		}),
 	),
 } as const;
-function getAdvertisedToolOutputSchema(options: {
+const advertisedToolOutputSchemaByKey = new Map<string, WireSchema>();
+
+export function getAdvertisedToolOutputSchema(options: {
 	canonical: WireSchema;
 	toolName: string;
 	toolProfile: DynamoiMcpToolProfile;
 }): WireSchema {
+	const cacheKey = `${options.toolProfile}:${options.toolName}`;
+	const cached = advertisedToolOutputSchemaByKey.get(cacheKey);
+	if (cached) return cached;
+	let schema: WireSchema;
 	if (options.toolProfile !== "directory") {
-		if (options.toolName === "dynamoi_get_youtube_channel_data") {
-			return createOutputEnvelopeSchema(
-				extendWire(YouTubeChannelDataSchema, {
-					strategyGuideResource: unwrapWire(
-						YouTubeChannelDataSchema.fields.strategyGuideResource,
-					),
-				}),
-			);
+		if (options.toolName !== "dynamoi_get_youtube_channel_data") {
+			return options.canonical;
 		}
-		return options.canonical;
+		schema = createOutputEnvelopeSchema(
+			extendWire(YouTubeChannelDataSchema, {
+				strategyGuideResource: unwrapWire(
+					YouTubeChannelDataSchema.fields.strategyGuideResource,
+				),
+			}),
+		);
+	} else {
+		const dataSchema =
+			DIRECTORY_DESCRIPTIVE_DATA_SCHEMAS[
+				options.toolName as keyof typeof DIRECTORY_DESCRIPTIVE_DATA_SCHEMAS
+			];
+		if (!dataSchema) {
+			return options.canonical;
+		}
+		schema = passthroughWire(
+			Schema.Struct({
+				data: optionalWire(dataSchema),
+				kind: optionalWire(Schema.String),
+				message: optionalWire(Schema.String),
+				...ResultErrorRecoverySchema.fields,
+				status: enumWire(["success", "partial_success", "error"]),
+			}),
+		);
 	}
-	const dataSchema =
-		DIRECTORY_DESCRIPTIVE_DATA_SCHEMAS[
-			options.toolName as keyof typeof DIRECTORY_DESCRIPTIVE_DATA_SCHEMAS
-		];
-	if (!dataSchema) {
-		return options.canonical;
-	}
-	return passthroughWire(
-		Schema.Struct({
-			data: optionalWire(dataSchema),
-			kind: optionalWire(Schema.String),
-			message: optionalWire(Schema.String),
-			...ResultErrorRecoverySchema.fields,
-			status: enumWire(["success", "partial_success", "error"]),
-		}),
-	);
+	advertisedToolOutputSchemaByKey.set(cacheKey, schema);
+	return schema;
 }
 function getDynamoiToolOAuthScopes(
 	toolName: keyof typeof DYNAMOI_MCP_TOOL_SCOPES,
@@ -415,30 +424,44 @@ const FULL_PROFILE_DESCRIPTIONS: Record<string, string> = {
 	dynamoi_preview_smart_link_themes:
 		SMART_LINK_THEME_PREVIEW_CONTRACT.mcp.descriptions.full,
 };
-export function getDynamoiToolDefinitions(options?: {
-	toolProfile?: DynamoiMcpToolProfile;
-}): DynamoiToolDefinition[] {
-	const definitions: DynamoiToolDefinition[] = [...DYNAMOI_TOOL_DEFINITIONS];
-	// The split aliases exist only in the directory catalog; full-profile
-	// clients retain the original approved multi-action schema.
-	if (options?.toolProfile === "full") {
-		return definitions
-			.filter((definition) =>
-				definition.profiles
-					? definition.profiles.full === "advertised"
-					: !DIRECTORY_ONLY_TOOL_NAMES.has(definition.name),
-			)
-			.map((definition) => ({
-				...definition,
-				description:
-					FULL_PROFILE_DESCRIPTIONS[definition.name] ?? definition.description,
-			}));
-	}
-	return definitions.filter((definition) =>
+// The split aliases exist only in the directory catalog; full-profile
+// clients retain the original approved multi-action schema.
+const ALL_TOOL_DEFINITIONS: readonly DynamoiToolDefinition[] = [
+	...DYNAMOI_TOOL_DEFINITIONS,
+];
+
+const FULL_PROFILE_TOOL_DEFINITIONS: readonly DynamoiToolDefinition[] =
+	ALL_TOOL_DEFINITIONS.filter((definition) =>
+		definition.profiles
+			? definition.profiles.full === "advertised"
+			: !DIRECTORY_ONLY_TOOL_NAMES.has(definition.name),
+	).map((definition) => ({
+		...definition,
+		description:
+			FULL_PROFILE_DESCRIPTIONS[definition.name] ?? definition.description,
+	}));
+
+const DIRECTORY_PROFILE_TOOL_DEFINITIONS: readonly DynamoiToolDefinition[] =
+	ALL_TOOL_DEFINITIONS.filter((definition) =>
 		definition.profiles
 			? definition.profiles.directory === "advertised"
 			: !DIRECTORY_EXCLUDED_TOOL_NAMES.has(definition.name),
 	);
+
+function getCachedProfileToolDefinitions(
+	toolProfile: DynamoiMcpToolProfile,
+): readonly DynamoiToolDefinition[] {
+	return toolProfile === "full"
+		? FULL_PROFILE_TOOL_DEFINITIONS
+		: DIRECTORY_PROFILE_TOOL_DEFINITIONS;
+}
+
+export function getDynamoiToolDefinitions(options?: {
+	toolProfile?: DynamoiMcpToolProfile;
+}): DynamoiToolDefinition[] {
+	return [
+		...getCachedProfileToolDefinitions(options?.toolProfile ?? "directory"),
+	];
 }
 /** Retained campaign receipts follow the frozen wire codec, whose partial message is optional. */
 type WireEnvelope<T> =
@@ -1257,6 +1280,107 @@ const wireSchemaCache = new WeakMap<
 const advertisedToolsCache = new Map<string, readonly AdvertisedTool[]>();
 const MAX_ADVERTISED_TOOLS_CACHE_ENTRIES = 16;
 
+type CachedToolCatalogEntry = {
+	annotations: DynamoiToolAnnotations;
+	def: DynamoiToolDefinition;
+	dispatcher: (typeof DYNAMOI_TOOL_DISPATCHERS)[DynamoiToolName];
+	meta: DynamoiToolMetadata;
+	outputSchema: WireSchema;
+	title: string;
+};
+
+type CachedToolCatalog = {
+	byName: ReadonlyMap<string, CachedToolCatalogEntry>;
+	entries: readonly CachedToolCatalogEntry[];
+};
+
+const toolCatalogCache = new Map<string, CachedToolCatalog>();
+const MAX_TOOL_CATALOG_CACHE_ENTRIES = 16;
+
+function getCachedToolCatalog(
+	toolProfile: DynamoiMcpToolProfile,
+	oauthScopes: readonly string[],
+	cacheKey: string,
+): CachedToolCatalog {
+	const cached = toolCatalogCache.get(cacheKey);
+	if (cached) return cached;
+	const entries: CachedToolCatalogEntry[] = [];
+	const byName = new Map<string, CachedToolCatalogEntry>();
+	for (const def of getCachedProfileToolDefinitions(toolProfile)) {
+		const title = def.title;
+		const dispatcher = DYNAMOI_TOOL_DISPATCHERS[def.name];
+		const idempotentHint =
+			"idempotentHint" in def && typeof def.idempotentHint === "boolean"
+				? def.idempotentHint
+				: undefined;
+		const meta: DynamoiToolMetadata = {
+			securitySchemes: buildDynamoiToolSecuritySchemes(
+				getDynamoiToolOAuthScopes(def.name, oauthScopes, toolProfile),
+			),
+		};
+		if (def.name === "dynamoi_preview_smart_link_themes") {
+			meta["openai/outputTemplate"] = SMART_LINK_THEME_PREVIEW_RESOURCE_URI;
+			meta.ui = { resourceUri: SMART_LINK_THEME_PREVIEW_RESOURCE_URI };
+		}
+		if (def.name === "dynamoi_open_workspace") {
+			Object.assign(meta, WORKSPACE_METADATA);
+		}
+		const annotations: DynamoiToolAnnotations = {
+			destructiveHint: def.destructiveHint,
+			openWorldHint: def.openWorldHint,
+			readOnlyHint: def.readOnlyHint,
+		};
+		if (typeof idempotentHint === "boolean") {
+			annotations.idempotentHint = idempotentHint;
+		}
+		const outputSchema = getAdvertisedToolOutputSchema({
+			canonical: def.outputSchema,
+			toolName: def.name,
+			toolProfile,
+		});
+		const entry: CachedToolCatalogEntry = {
+			annotations,
+			def,
+			dispatcher,
+			meta,
+			outputSchema,
+			title,
+		};
+		entries.push(entry);
+		byName.set(def.name, entry);
+	}
+	if (toolCatalogCache.size >= MAX_TOOL_CATALOG_CACHE_ENTRIES) {
+		toolCatalogCache.clear();
+	}
+	const catalog: CachedToolCatalog = { byName, entries };
+	toolCatalogCache.set(cacheKey, catalog);
+	return catalog;
+}
+
+function selectToolEntriesToRegister(
+	catalog: CachedToolCatalog,
+	registeredToolNames: readonly string[] | undefined,
+): readonly CachedToolCatalogEntry[] {
+	if (registeredToolNames === undefined) {
+		return catalog.entries;
+	}
+	if (registeredToolNames.length === 0) {
+		return [];
+	}
+	const selected: CachedToolCatalogEntry[] = [];
+	const seen = new Set<string>();
+	for (const toolName of registeredToolNames) {
+		if (seen.has(toolName)) continue;
+		const entry = catalog.byName.get(toolName);
+		if (!entry) {
+			return catalog.entries;
+		}
+		seen.add(toolName);
+		selected.push(entry);
+	}
+	return selected;
+}
+
 function cachedMcpWireSchema(
 	schema: WireSchema,
 ): ReturnType<typeof mcpWireSchema> {
@@ -1308,6 +1432,13 @@ type McpServerOptions = {
 	/** Bounds how long a tool response waits for `onToolCall`. */
 	observerTimeoutMs?: number;
 	oauthScopes?: readonly string[];
+	/**
+	 * When provided, registers only these tool handlers instead of the full
+	 * profile catalog (e.g. `[]` for discovery-only requests or `[toolName]`
+	 * for a single `tools/call`). Falls back to full registration if omitted
+	 * or if any requested name is not in the profile catalog.
+	 */
+	registeredToolNames?: readonly string[] | undefined;
 	/**
 	 * Signed state for stateless URL-mode elicitation of browser handoffs.
 	 * Honored only on the full profile; absent, handoffs stay plain URLs.
@@ -1404,48 +1535,24 @@ function createMcpServer(
 		},
 	);
 	const oauthScopes = options.oauthScopes ?? DYNAMOI_BETTER_AUTH_MCP_SCOPES;
-	const advertisedDefinitions = getDynamoiToolDefinitions({ toolProfile });
-	const definitionsToRegister = [...advertisedDefinitions];
-	const toolRegistrations: Array<{
-		annotations: DynamoiToolAnnotations;
-		def: (typeof definitionsToRegister)[number];
-		meta: DynamoiToolMetadata;
-		outputSchema: WireSchema;
-		title: string;
-	}> = [];
-	for (const def of definitionsToRegister) {
-		const title = def.title;
-		const dispatcher = DYNAMOI_TOOL_DISPATCHERS[def.name];
-		const idempotentHint =
-			"idempotentHint" in def && typeof def.idempotentHint === "boolean"
-				? def.idempotentHint
-				: undefined;
-		const meta: DynamoiToolMetadata = {
-			securitySchemes: buildDynamoiToolSecuritySchemes(
-				getDynamoiToolOAuthScopes(def.name, oauthScopes, toolProfile),
-			),
-		};
-		if (def.name === "dynamoi_preview_smart_link_themes") {
-			meta["openai/outputTemplate"] = SMART_LINK_THEME_PREVIEW_RESOURCE_URI;
-			meta.ui = { resourceUri: SMART_LINK_THEME_PREVIEW_RESOURCE_URI };
-		}
-		if (def.name === "dynamoi_open_workspace") {
-			Object.assign(meta, WORKSPACE_METADATA);
-		}
-		const annotations: DynamoiToolAnnotations = {
-			destructiveHint: def.destructiveHint,
-			openWorldHint: def.openWorldHint,
-			readOnlyHint: def.readOnlyHint,
-		};
-		if (typeof idempotentHint === "boolean") {
-			annotations.idempotentHint = idempotentHint;
-		}
-		const outputSchema = getAdvertisedToolOutputSchema({
-			canonical: def.outputSchema,
-			toolName: def.name,
-			toolProfile,
-		});
-		toolRegistrations.push({ annotations, def, meta, outputSchema, title });
+	const catalogCacheKey = `${toolProfile}\0${oauthScopes.join("\0")}`;
+	const catalog = getCachedToolCatalog(
+		toolProfile,
+		oauthScopes,
+		catalogCacheKey,
+	);
+	const entriesToRegister = selectToolEntriesToRegister(
+		catalog,
+		options.registeredToolNames,
+	);
+	for (const {
+		annotations,
+		def,
+		dispatcher,
+		meta,
+		outputSchema,
+		title,
+	} of entriesToRegister) {
 		const call = Effect.fn("Mcp.callTool")(function* (
 			input: unknown,
 			ctx: ServerContext,
@@ -1517,10 +1624,9 @@ function createMcpServer(
 	// shape itself. Both eras and both response modes serve the same list.
 	server.server.removeRequestHandler("tools/list");
 	server.server.setRequestHandler("tools/list", () => {
-		const cacheKey = `${toolProfile}:${oauthScopes.join(",")}`;
-		const cached = advertisedToolsCache.get(cacheKey);
+		const cached = advertisedToolsCache.get(catalogCacheKey);
 		if (cached) return { tools: [...cached] };
-		const built: AdvertisedTool[] = toolRegistrations.map(
+		const built: AdvertisedTool[] = catalog.entries.map(
 			({ annotations, def, meta, outputSchema, title }) => ({
 				_meta: meta,
 				annotations,
@@ -1541,8 +1647,8 @@ function createMcpServer(
 		if (advertisedToolsCache.size >= MAX_ADVERTISED_TOOLS_CACHE_ENTRIES) {
 			advertisedToolsCache.clear();
 		}
-		advertisedToolsCache.set(cacheKey, built);
-		return { tools: built };
+		advertisedToolsCache.set(catalogCacheKey, built);
+		return { tools: [...built] };
 	});
 	server.registerResource(
 		DYNAMOI_ABOUT_RESOURCE.name,

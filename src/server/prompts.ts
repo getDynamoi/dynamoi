@@ -13,18 +13,61 @@ function asTextPrompt(text: string) {
 	};
 }
 
+const FIND_SMART_LINK_URL_ARGS_SCHEMA = Schema.toStandardJSONSchemaV1(
+	Schema.toStandardSchemaV1(
+		Schema.Struct({
+			artistId: optionalWire(WireUuid),
+			query: optionalWire(trimWire(Schema.String)),
+		}),
+	),
+);
+
+const EXPLAIN_FREE_SMART_LINKS_ARGS_SCHEMA = Schema.toStandardJSONSchemaV1(
+	Schema.toStandardSchemaV1(Schema.Struct({})),
+);
+
+const CREATE_FREE_SMART_LINK_ARGS_SCHEMA = Schema.toStandardJSONSchemaV1(
+	Schema.toStandardSchemaV1(
+		Schema.Struct({
+			artistId: optionalWire(WireUuid),
+			spotifyUrl: optionalWire(trimWire(Schema.String)),
+		}),
+	),
+);
+
+const AUDIT_CAMPAIGNS_ARGS_SCHEMA = Schema.toStandardJSONSchemaV1(
+	Schema.toStandardSchemaV1(
+		Schema.Struct({
+			artistId: optionalWire(WireUuid),
+		}),
+	),
+);
+
+const RELEASE_LAUNCH_PLAN_ARGS_SCHEMA = Schema.toStandardJSONSchemaV1(
+	Schema.toStandardSchemaV1(
+		Schema.Struct({
+			artistId: optionalWire(WireUuid),
+			contentTitle: optionalWire(trimWire(Schema.String)),
+			contentType: optionalWire(
+				enumWire(["TRACK", "ALBUM", "PLAYLIST", "VIDEO"]),
+			),
+		}),
+	),
+);
+
+const WHY_CAMPAIGN_BLOCKED_ARGS_SCHEMA = Schema.toStandardJSONSchemaV1(
+	Schema.toStandardSchemaV1(
+		Schema.Struct({
+			campaignId: WireUuid,
+		}),
+	),
+);
+
 export function registerDynamoiPrompts(server: McpServer) {
 	server.registerPrompt(
 		"dynamoi_find_smart_link_url",
 		{
-			argsSchema: Schema.toStandardJSONSchemaV1(
-				Schema.toStandardSchemaV1(
-					Schema.Struct({
-						artistId: optionalWire(WireUuid),
-						query: optionalWire(trimWire(Schema.String)),
-					}),
-				),
-			),
+			argsSchema: FIND_SMART_LINK_URL_ARGS_SCHEMA,
 			description:
 				"Find a user's free Smart Link URL and answer with public URLs, titles, and statuses.",
 			title: "Find Smart Link URL",
@@ -49,9 +92,7 @@ export function registerDynamoiPrompts(server: McpServer) {
 	server.registerPrompt(
 		"dynamoi_explain_free_smart_links",
 		{
-			argsSchema: Schema.toStandardJSONSchemaV1(
-				Schema.toStandardSchemaV1(Schema.Struct({})),
-			),
+			argsSchema: EXPLAIN_FREE_SMART_LINKS_ARGS_SCHEMA,
 			description:
 				"Explain Dynamoi free Smart Links and how they differ from paid managed advertising.",
 			title: "Explain Free Smart Links",
@@ -70,14 +111,7 @@ export function registerDynamoiPrompts(server: McpServer) {
 	server.registerPrompt(
 		"dynamoi_create_free_smart_link",
 		{
-			argsSchema: Schema.toStandardJSONSchemaV1(
-				Schema.toStandardSchemaV1(
-					Schema.Struct({
-						artistId: optionalWire(WireUuid),
-						spotifyUrl: optionalWire(trimWire(Schema.String)),
-					}),
-				),
-			),
+			argsSchema: CREATE_FREE_SMART_LINK_ARGS_SCHEMA,
 			description:
 				"Create free Smart Links from a Spotify artist, album, or track URL.",
 			title: "Create Free Smart Link",
@@ -102,13 +136,7 @@ export function registerDynamoiPrompts(server: McpServer) {
 	server.registerPrompt(
 		"dynamoi_audit_campaigns",
 		{
-			argsSchema: Schema.toStandardJSONSchemaV1(
-				Schema.toStandardSchemaV1(
-					Schema.Struct({
-						artistId: optionalWire(WireUuid),
-					}),
-				),
-			),
+			argsSchema: AUDIT_CAMPAIGNS_ARGS_SCHEMA,
 			description:
 				"Audit an artist's campaigns and summarize what is working and what to fix next.",
 			title: "Audit Campaigns",
@@ -132,17 +160,7 @@ export function registerDynamoiPrompts(server: McpServer) {
 	server.registerPrompt(
 		"dynamoi_release_launch_plan",
 		{
-			argsSchema: Schema.toStandardJSONSchemaV1(
-				Schema.toStandardSchemaV1(
-					Schema.Struct({
-						artistId: optionalWire(WireUuid),
-						contentTitle: optionalWire(trimWire(Schema.String)),
-						contentType: optionalWire(
-							enumWire(["TRACK", "ALBUM", "PLAYLIST", "VIDEO"]),
-						),
-					}),
-				),
-			),
+			argsSchema: RELEASE_LAUNCH_PLAN_ARGS_SCHEMA,
 			description:
 				"Create a pragmatic release launch plan and propose a Dynamoi campaign setup.",
 			title: "Release Launch Plan",
@@ -174,13 +192,7 @@ export function registerDynamoiPrompts(server: McpServer) {
 	server.registerPrompt(
 		"dynamoi_why_campaign_blocked",
 		{
-			argsSchema: Schema.toStandardJSONSchemaV1(
-				Schema.toStandardSchemaV1(
-					Schema.Struct({
-						campaignId: WireUuid,
-					}),
-				),
-			),
+			argsSchema: WHY_CAMPAIGN_BLOCKED_ARGS_SCHEMA,
 			description:
 				"Diagnose why a campaign is blocked/stuck and recommend the next fix.",
 			title: "Why Is My Campaign Blocked?",

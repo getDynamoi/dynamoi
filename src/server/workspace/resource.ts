@@ -2,6 +2,7 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
+import { failureText } from "../../failure-text.js";
 import { Base64 } from "effect/encoding";
 import { WORKSPACE_STYLE } from "./style";
 import { WORKSPACE_SCRIPT_GZIP } from "./workspace-script.generated";
@@ -15,7 +16,11 @@ export const WORKSPACE_METADATA = {
 class WorkspaceAssetError extends Schema.TaggedError<
 	WorkspaceAssetError,
 	{ readonly brand: unique symbol }
->()("WorkspaceAssetError", { cause: Schema.Unknown }) {}
+>()("WorkspaceAssetError", { cause: Schema.Unknown }) {
+	override get message() {
+		return `Workspace asset could not be prepared: ${failureText(this.cause)}`;
+	}
+}
 
 const streamFailure = (cause: unknown) => new WorkspaceAssetError({ cause });
 

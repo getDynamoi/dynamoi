@@ -54,7 +54,8 @@ function runWorkspaceHost() {
 		const writer = yield* Effect.forkScoped(
 			Effect.forever(
 				Queue.take(contextQueue).pipe(Effect.flatMap(view.writeContext)),
-			).pipe(Effect.catch(() => Effect.void)),
+				// The writer stops when the context queue ends or the host stops accepting context.
+			).pipe(Effect.ignore),
 			{ startImmediately: true },
 		);
 		let stopResize: (() => void) | undefined;

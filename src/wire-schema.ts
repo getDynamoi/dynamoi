@@ -195,6 +195,9 @@ export function defaultWire<S extends Schema.Top>(schema: S, value: S["Type"]) {
 	return withOptionalJsonEncoding(annotated, original);
 }
 
+/** A value Number() throws on (a symbol) is not a numeric input. */
+const coerceNumber = Option.liftThrowable((input: unknown) => Number(input));
+
 /** Wire metadata describes the checked numeric domain after coercion. */
 export function coercedWireNumber<
 	S extends Schema.Constraint & { Type: number },
@@ -202,15 +205,16 @@ export function coercedWireNumber<
 	return Schema.Unknown.pipe(
 		Schema.decodeTo(schema, {
 			decode: SchemaGetter.transformEffect((input, parseOptions) =>
-				Effect.try({
-					try: () => Number(input),
-					catch: () =>
-						new SchemaIssue.InvalidValue(
-							{ expected: "a numeric input" },
-							input,
-							parseOptions,
-						),
-				}),
+				Effect.fromOption(coerceNumber(input)).pipe(
+					Effect.mapError(
+						() =>
+							new SchemaIssue.InvalidValue(
+								{ expected: "a numeric input" },
+								input,
+								parseOptions,
+							),
+					),
+				),
 			),
 			encode: SchemaGetter.passthrough(),
 		}),

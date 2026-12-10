@@ -7,6 +7,7 @@ import {
 	type HttpClientResponse,
 } from "effect/http";
 import { runMcpHostEffect } from "../src/server/effect-boundary";
+import { failureText } from "../src/failure-text";
 
 const EXPECTED_MCP_NAME = "io.github.getDynamoi/dynamoi";
 const EXPECTED_PACKAGE_NAME = "@dynamoi/mcp";
@@ -183,7 +184,7 @@ class RegistryContractFailure extends Schema.TaggedError<
 const registryFailure = (cause: unknown) =>
 	new RegistryContractFailure({
 		cause,
-		message: cause instanceof Error ? cause.message : String(cause),
+		message: failureText(cause),
 	});
 
 const readJson = Effect.fn("registry.readJson")(function* (file: string) {

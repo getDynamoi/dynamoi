@@ -3,11 +3,16 @@ import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
+import { failureText } from "../../failure-text.js";
 
 class WorkspaceSdkError extends Schema.TaggedError<
 	WorkspaceSdkError,
 	{ readonly brand: unique symbol }
->()("WorkspaceSdkError", { cause: Schema.Unknown }) {}
+>()("WorkspaceSdkError", { cause: Schema.Unknown }) {
+	override get message() {
+		return `Workspace host call failed: ${failureText(this.cause)}`;
+	}
+}
 
 type WorkspaceSdk = Pick<
 	App,

@@ -9,6 +9,7 @@ import {
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
+import * as Option from "effect/Option";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
 import {
@@ -1091,55 +1092,47 @@ const runObserverBounded = (
 		Effect.timeoutOption(timeoutMs),
 		Effect.asVoid,
 	);
+// Observers see a thrown value without being able to break it: any throwing step,
+// including a proxy's instanceof trap or a custom error accessor, is skipped.
+const cloneForObserver = Option.liftThrowable((value: unknown): unknown =>
+	structuredClone(value),
+);
+const isErrorValue = Option.liftThrowable(
+	(value: object): value is Error => value instanceof Error,
+);
+const readErrorText = (error: Error, key: "name" | "message" | "stack") =>
+	Option.filter(
+		Option.liftThrowable((): unknown => error[key])(),
+		(text): text is string => typeof text === "string",
+	);
 function snapshotForObserver(value: unknown) {
-	try {
-		return structuredClone(value);
-	} catch {
-		if (
-			value === null ||
-			(typeof value !== "object" && typeof value !== "function")
-		) {
-			return value;
-		}
-		try {
-			if (value instanceof Error) {
-				const snapshot = new Error(
-					"The thrown error could not be cloned for observation.",
-				);
-				try {
-					const name = value.name;
-					if (typeof name === "string") {
-						snapshot.name = name;
-					}
-				} catch {
-					// Keep the fallback snapshot isolated if a custom error accessor throws.
-				}
-				try {
-					const message = value.message;
-					if (typeof message === "string") {
-						snapshot.message = message;
-					}
-				} catch {
-					// Keep the fallback snapshot isolated if a custom error accessor throws.
-				}
-				try {
-					const stack = value.stack;
-					if (typeof stack === "string") {
-						snapshot.stack = stack;
-					}
-				} catch {
-					// Keep the fallback snapshot isolated if a custom error accessor throws.
-				}
-				return snapshot;
-			}
-		} catch {
-			// Fall through to a static object for arbitrary uncloneable values.
-		}
-		return {
-			kind: "unknown",
-			message: "The thrown value could not be cloned for observation.",
-		};
+	const cloned = cloneForObserver(value);
+	if (Option.isSome(cloned)) {
+		return cloned.value;
 	}
+	if (
+		value === null ||
+		(typeof value !== "object" && typeof value !== "function")
+	) {
+		return value;
+	}
+	if (Option.getOrElse(isErrorValue(value), () => false)) {
+		const error = value as Error;
+		const snapshot = new Error(
+			"The thrown error could not be cloned for observation.",
+		);
+		for (const key of ["name", "message", "stack"] as const) {
+			const text = readErrorText(error, key);
+			if (Option.isSome(text)) {
+				snapshot[key] = text.value;
+			}
+		}
+		return snapshot;
+	}
+	return {
+		kind: "unknown",
+		message: "The thrown value could not be cloned for observation.",
+	};
 }
 function asTextResult(envelope: unknown) {
 	const isToolError =

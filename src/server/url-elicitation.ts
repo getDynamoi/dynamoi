@@ -1,4 +1,5 @@
 import * as Effect from "effect/Effect";
+import * as Option from "effect/Option";
 import { McpHostFailure } from "./effect-boundary.js";
 import {
 	CLIENT_CAPABILITIES_META_KEY,
@@ -39,15 +40,12 @@ const ALLOWED_HOSTS = new Set([
 	"business.facebook.com",
 ]);
 
+const parseUrl = Option.liftThrowable((value: string) => new URL(value));
+
 function isAllowedHandoffUrl(value: string): boolean {
-	let url: URL;
-	try {
-		url = new URL(value);
-	} catch {
-		return false;
-	}
+	const url = Option.getOrUndefined(parseUrl(value));
 	return (
-		url.protocol === "https:" &&
+		url?.protocol === "https:" &&
 		url.username === "" &&
 		url.password === "" &&
 		(ALLOWED_HOSTS.has(url.hostname) || url.hostname.endsWith(".dynamoi.com"))

@@ -1,3 +1,4 @@
+import * as Option from "effect/Option";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
 import { ChannelResultsSchema } from "../channel-results-schema.js";
@@ -100,28 +101,27 @@ export function cursor(value: unknown): string | undefined {
 		? value
 		: undefined;
 }
+const parseUrl = Option.liftThrowable((value: string) => new URL(value));
+
 /** Only generated Dynamoi public links; no credentials, fragments or tracking query. */
 export function publicLink(value: unknown): string | undefined {
 	if (typeof value !== "string" || value.length > 2048) {
 		return undefined;
 	}
-	try {
-		const url = new URL(value);
-		if (
-			url.protocol !== "https:" ||
-			url.username ||
-			url.password ||
-			url.port ||
-			!["streamit.fm", "play.dynamoi.com"].includes(url.hostname) ||
-			url.search ||
-			url.hash
-		) {
-			return undefined;
-		}
-		return url.href;
-	} catch {
+	const url = Option.getOrUndefined(parseUrl(value));
+	if (
+		!url ||
+		url.protocol !== "https:" ||
+		url.username ||
+		url.password ||
+		url.port ||
+		!["streamit.fm", "play.dynamoi.com"].includes(url.hostname) ||
+		url.search ||
+		url.hash
+	) {
 		return undefined;
 	}
+	return url.href;
 }
 export type WorkspaceRoute = {
 	artistId: string;

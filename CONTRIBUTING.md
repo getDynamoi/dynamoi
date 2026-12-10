@@ -54,8 +54,8 @@ packages). Bump `cli/package.json` when the CLI changes; it needs no
 
 `README.md` is the GitHub and npm landing page; depth belongs on
 [dynamoi.com/docs](https://dynamoi.com/docs/mcp-server). The monorepo's
-`scripts/public/static/validate-agent-discovery-assets.ts` checks its tool
-table, profile counts and positioning copy.
+`scripts/public/static/validate-public-site.ts --source` checks its
+positioning copy.
 
 ## Artist workspace (`dynamoi_open_workspace`)
 

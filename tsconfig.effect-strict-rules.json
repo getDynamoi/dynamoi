@@ -3,6 +3,7 @@
 		"plugins": [
 			{
 				"name": "@effect/language-service",
+				"allowedUnstableApis": ["effect/http", "effect/http-api"],
 				"diagnostics": true,
 				"includeSuggestionsInTsc": false,
 				"ignoreEffectErrorsInTscExitCode": false,

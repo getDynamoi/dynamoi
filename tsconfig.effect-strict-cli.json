@@ -1,0 +1,3 @@
+{
+	"extends": ["./cli/tsconfig.json", "./tsconfig.effect-strict-rules.json"]
+}

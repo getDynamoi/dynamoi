@@ -678,7 +678,7 @@
 		"changeset:version": "changeset version",
 		"changeset:publish": "changeset publish",
 		"prepack": "bun scripts/build.cjs",
-		"typecheck:effect": "effect-tsgo tsrs@7.1.0-beta.tsrs9 --noEmit -p tsconfig.effect-strict.json && effect-tsgo tsrs@7.1.0-beta.tsrs9 --noEmit -p scripts/tsconfig.json && tsrs --noEmit -p cli/tsconfig.json"
+		"typecheck:effect": "effect-tsgo tsrs@7.1.0-beta.tsrs9 --noEmit -p tsconfig.effect-strict.json && effect-tsgo tsrs@7.1.0-beta.tsrs9 --noEmit -p scripts/tsconfig.json && effect-tsgo tsrs@7.1.0-beta.tsrs9 --noEmit -p tsconfig.effect-strict-cli.json"
 	},
 	"dependencies": {
 		"@modelcontextprotocol/server": "2.3.0",

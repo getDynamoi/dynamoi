@@ -9,6 +9,7 @@
 				"ignoreEffectErrorsInTscExitCode": false,
 				"ignoreEffectWarningsInTscExitCode": false,
 				"diagnosticSeverity": {
+					"preferUnsafeConstructor": "off",
 					"abortControllerInEffect": "error",
 					"acquireReleaseDisposable": "error",
 					"allOfMapToForEach": "error",

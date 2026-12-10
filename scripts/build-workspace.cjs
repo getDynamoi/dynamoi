@@ -3,10 +3,10 @@ const { gzipSync } = require("node:zlib");
 const { policy, checkWorkspace } = require("./inputs.cjs");
 const root = require("node:fs").realpathSync(path.resolve(__dirname, ".."));
 async function buildWorkspace(check = false) {
-	checkWorkspace();
+	const audit = checkWorkspace();
 	const build = await Bun.build({
 		entrypoints: [path.join(root, "src/server/workspace/browser.ts")],
-		plugins: [policy(true).plugin],
+		plugins: [policy(true, audit).plugin],
 		sourcemap: "none",
 		target: "browser",
 		format: "iife",

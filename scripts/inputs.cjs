@@ -16,13 +16,14 @@ const isBuiltin = (name) =>
 const root = fs.realpathSync(path.resolve(__dirname, ".."));
 const src = path.join(root, "src");
 const metadata = require(path.join(root, "package.json"));
-// Reuse the repository’s pinned compatibility compiler: TS7 has no host-controlled emit API.
-const ts = require("typescript-6-compat");
 const inside = (base, file) => file.startsWith(`${base}${path.sep}`);
 const fail = () => {
 	throw new Error("Unapproved SDK input or package inventory");
 };
-if (!metadata.devDependencies?.["typescript-6-compat"]) fail();
+const digest = (text) =>
+	require("node:crypto").createHash("sha256").update(text).digest("hex");
+// TS7's API client needs Node: only the type program below loads it.
+const from = (name) => require(require.resolve(name, { paths: [root] }));
 function packageRoot(name, from) {
 	let file;
 	try {
@@ -105,8 +106,8 @@ if (
 	metadata.bundleDependencies
 )
 	fail();
-function policy(browser = false, typeInputs = false) {
-	const allowed = dependencies(
+const allowedInputs = (browser, typeInputs) =>
+	dependencies(
 		browser
 			? [
 					"@modelcontextprotocol/ext-apps",
@@ -115,12 +116,8 @@ function policy(browser = false, typeInputs = false) {
 				]
 			: [...runtime, "@types/node"],
 	);
-	const compiler = path.dirname(
-		fs.realpathSync(
-			require.resolve("typescript-6-compat/package.json", { paths: [root] }),
-		),
-	);
-	const cache = new Map();
+// `compilerLib` is TS7's bundled lib directory; only the type program reads it.
+function rules(allowed, browser, compilerLib) {
 	function owner(file) {
 		return [...allowed].find(
 			(dir) =>
@@ -149,78 +146,14 @@ function policy(browser = false, typeInputs = false) {
 			(!publicSource &&
 				!owner(canonical) &&
 				!(
-					inside(path.join(compiler, "lib"), canonical) &&
+					compilerLib &&
+					inside(compilerLib, canonical) &&
 					/\/lib[^/]*\.d\.ts$/.test(canonical)
 				) &&
 				canonical !== path.join(root, "package.json"))
 		)
 			return;
 		return { canonical, publicSource };
-	}
-	function read(file) {
-		const input = identity(file);
-		if (!input) {
-			if (path.basename(file) === "package.json" || !fs.existsSync(file))
-				return undefined;
-			fail();
-		}
-		const { canonical, publicSource } = input;
-		if (!cache.has(canonical)) {
-			const text = fs.readFileSync(canonical, "utf8");
-			if (publicSource) {
-				const ast = ts.createSourceFile(
-					canonical,
-					text,
-					ts.ScriptTarget.Latest,
-					true,
-				);
-				if (
-					ast.referencedFiles.length ||
-					ast.typeReferenceDirectives.length ||
-					ast.libReferenceDirectives.length
-				)
-					fail();
-				function visit(node) {
-					if (
-						node.attributes ||
-						node.assertClause ||
-						ts.isImportEqualsDeclaration(node) ||
-						(ts.isIdentifier(node) && node.text === "require")
-					)
-						fail();
-					for (const comment of [
-						...(ts.getLeadingCommentRanges(text, node.pos) || []),
-						...(ts.getTrailingCommentRanges(text, node.end) || []),
-					]) {
-						if (
-							/[#@]\s*sourceMappingURL\s*=/.test(
-								text.slice(comment.pos, comment.end),
-							)
-						)
-							fail();
-					}
-					const literal =
-						node.moduleSpecifier ||
-						(ts.isImportTypeNode(node) ? node.argument.literal : undefined);
-					if (literal) edge(literal.text, canonical);
-					if (
-						ts.isCallExpression(node) &&
-						node.expression.kind === ts.SyntaxKind.ImportKeyword
-					) {
-						if (
-							node.arguments.length !== 1 ||
-							!ts.isStringLiteral(node.arguments[0])
-						)
-							fail();
-						edge(node.arguments[0].text, canonical);
-					}
-					ts.forEachChild(node, visit);
-				}
-				visit(ast);
-			}
-			cache.set(canonical, text);
-		}
-		return cache.get(canonical);
 	}
 	function edge(specifier, importer) {
 		if (specifier.startsWith(".")) {
@@ -240,6 +173,24 @@ function policy(browser = false, typeInputs = false) {
 			)
 		)
 			fail();
+	}
+	return { owner, identity, edge };
+}
+// Bundles load only public source whose bytes the TS7 type program audited.
+function policy(browser, audit) {
+	const allowed = allowedInputs(browser, false);
+	const { owner, identity, edge } = rules(allowed, browser);
+	function read(file) {
+		const input = identity(file);
+		if (!input) {
+			if (path.basename(file) === "package.json" || !fs.existsSync(file))
+				return undefined;
+			fail();
+		}
+		const text = fs.readFileSync(input.canonical, "utf8");
+		if (input.publicSource && audit.sources[input.canonical] !== digest(text))
+			fail();
+		return text;
 	}
 	const plugin = {
 		name: "public-sdk-inputs",
@@ -279,118 +230,282 @@ function policy(browser = false, typeInputs = false) {
 			}));
 		},
 	};
-	return { read, plugin, exists: (file) => !!identity(file) };
+	return { plugin };
 }
-function compile(roots, browser = false, outdir) {
-	const config = ts.readConfigFile(
-		path.join(root, "tsconfig.json"),
-		ts.sys.readFile,
+const workspaceEntry = path.join(src, "server/workspace/browser.ts");
+// TS7 has no host-controlled emit, and its API client needs Node: this file runs
+// itself under Node to check the program through the policy's file callbacks, and
+// TS7's CLI then emits declarations only if it reads exactly that program.
+function typecheck(roots, browser = false, outdir) {
+	return JSON.parse(
+		require("node:child_process").execFileSync("node", [__filename], {
+			cwd: root,
+			input: JSON.stringify({
+				allowed: [...allowedInputs(browser, true)],
+				browser,
+				outdir,
+				roots,
+			}),
+			maxBuffer: 1 << 26,
+			stdio: ["pipe", "pipe", "inherit"],
+		}),
 	);
-	if (config.error || config.config.extends) fail();
-	const parsed = ts.convertCompilerOptionsFromJson(
-		config.config.compilerOptions,
-		root,
+}
+function typeProgram({ allowed, browser, outdir, roots }) {
+	const { API } = from("typescript/unstable/sync");
+	const { SyntaxKind, getLeadingCommentRanges, getTrailingCommentRanges } =
+		from("typescript/unstable/ast");
+	const exe = require(
+		path.join(
+			path.dirname(
+				require.resolve("typescript/package.json", { paths: [root] }),
+			),
+			"lib/getExePath.js",
+		),
+	).default();
+	const { identity, edge } = rules(
+		new Set(allowed),
+		browser,
+		path.dirname(exe),
 	);
-	if (parsed.errors.length) fail();
-	const options = {
-		...parsed.options,
-		declaration: true,
-		emitDeclarationOnly: true,
-		sourceMap: false,
-		declarationMap: false,
-		rootDir: src,
-		outDir: outdir,
-		noEmit: false,
-		incremental: false,
-		noEmitOnError: true,
-	};
-	const host = ts.createCompilerHost(options);
-	const inputs = policy(browser, true);
-	host.readFile = inputs.read;
-	host.fileExists = inputs.exists;
-	host.getSourceFile = (file, languageVersion) => {
-		const text = inputs.read(file);
-		return text === undefined
-			? undefined
-			: ts.createSourceFile(file, text, languageVersion, true);
-	};
-	host.resolveModuleNames = (names, containing) =>
-		names.map((name) => {
-			const resolved = ts.resolveModuleName(
-				name,
-				containing,
-				options,
-				host,
-			).resolvedModule;
+	const baseConfig = path.join(root, "tsconfig.json");
+	if (/"extends"\s*:/.test(fs.readFileSync(baseConfig, "utf8"))) fail();
+	const staging = fs.mkdtempSync(path.join(root, ".mcp-build-types-"));
+	const config = path.join(staging, "tsconfig.json");
+	fs.writeFileSync(
+		config,
+		JSON.stringify({
+			extends: "../tsconfig.json",
+			compilerOptions: {
+				declaration: true,
+				emitDeclarationOnly: true,
+				sourceMap: false,
+				declarationMap: false,
+				rootDir: src,
+				outDir: outdir || path.join(staging, "out"),
+				noEmit: false,
+				incremental: false,
+				noEmitOnError: true,
+			},
+			files: roots,
+			include: [],
+		}),
+	);
+	let rejected = false;
+	const served = new Map();
+	const policed = (file) => file !== config && file !== baseConfig;
+	const api = new API({
+		cwd: root,
+		fs: {
+			readFile(file) {
+				if (!policed(file)) return undefined;
+				const input = identity(file);
+				if (input) {
+					const text = fs.readFileSync(input.canonical, "utf8");
+					served.set(input.canonical, digest(text));
+					return text;
+				}
+				if (path.basename(file) !== "package.json" && fs.existsSync(file))
+					rejected = true;
+				return null;
+			},
+			fileExists: (file) => (policed(file) ? !!identity(file) : undefined),
+		},
+	});
+	try {
+		const program = api
+			.updateSnapshot({ openProject: config })
+			.getProject(config).program;
+		const files = program.getSourceFileNames();
+		if (
+			rejected ||
+			program.getConfigFileParsingDiagnostics().length ||
+			program.getProgramDiagnostics().length ||
+			program.getGlobalDiagnostics().length ||
+			program.getSyntacticDiagnostics().length ||
+			program.getSemanticDiagnostics().length ||
+			program.getDeclarationDiagnostics().length
+		)
+			fail();
+		const sources = {};
+		for (const file of files) {
+			const input = identity(file);
+			if (!input) fail();
+			if (!input.publicSource) continue;
+			const ast = program.getSourceFile(file);
+			const { text } = ast;
 			if (
-				!resolved &&
-				!isBuiltin(name) &&
+				ast.referencedFiles.length ||
+				ast.typeReferenceDirectives.length ||
+				ast.libReferenceDirectives.length
+			)
+				fail();
+			function visit(node) {
+				if (
+					node.attributes ||
+					node.kind === SyntaxKind.ImportEqualsDeclaration ||
+					(node.kind === SyntaxKind.Identifier && node.text === "require")
+				)
+					fail();
+				for (const comment of [
+					...(getLeadingCommentRanges(text, node.pos) || []),
+					...(getTrailingCommentRanges(text, node.end) || []),
+				]) {
+					if (
+						/[#@]\s*sourceMappingURL\s*=/.test(
+							text.slice(comment.pos, comment.end),
+						)
+					)
+						fail();
+				}
+				const literal =
+					node.moduleSpecifier ||
+					(node.kind === SyntaxKind.ImportType
+						? node.argument.literal
+						: undefined);
+				if (literal) edge(literal.text, input.canonical);
+				if (
+					node.kind === SyntaxKind.CallExpression &&
+					node.expression.kind === SyntaxKind.ImportKeyword
+				) {
+					if (
+						node.arguments.length !== 1 ||
+						node.arguments[0].kind !== SyntaxKind.StringLiteral
+					)
+						fail();
+					edge(node.arguments[0].text, input.canonical);
+				}
+				node.forEachChild(visit);
+			}
+			visit(ast);
+			// The bundler must load the exact bytes audited here (TS7's AST drops a BOM).
+			if (!served.has(input.canonical)) fail();
+			sources[input.canonical] = served.get(input.canonical);
+		}
+		// The CLI reads the real file system: it must load exactly the audited program,
+		// and, as TS6's resolveModuleNames did, resolve every module and type reference
+		// (diagnostics alone can be suppressed), except builtins @types/node declares.
+		const listed = [];
+		let resolving;
+		for (const line of require("node:child_process")
+			.execFileSync(exe, ["-p", config, "--listFiles", "--traceResolution"], {
+				cwd: root,
+				encoding: "utf8",
+				maxBuffer: 1 << 28,
+				stdio: ["ignore", "pipe", "inherit"],
+			})
+			.split("\n")) {
+			const start =
+				/^======== Resolving module '(.+)' from '(.+)'\. ========$/.exec(line);
+			if (start) resolving = { name: start[1], from: start[2] };
+			const missed =
+				/^======== Module name '(.+)' was not resolved\. ========$/.exec(line);
+			if (
+				missed &&
+				!isBuiltin(missed[1]) &&
 				!(
-					name.startsWith("node:") &&
-					inside(packageRoot("@types/node", root), containing)
+					missed[1].startsWith("node:") &&
+					resolving?.name === missed[1] &&
+					inside(packageRoot("@types/node", root), resolving.from)
 				)
 			)
 				fail();
-			return resolved;
-		});
-	host.resolveTypeReferenceDirectives = (names, containing) =>
-		names.map((name) => {
-			const resolved = ts.resolveTypeReferenceDirective(
-				typeof name === "string" ? name : name.fileName,
-				containing,
-				options,
-				host,
-			).resolvedTypeReferenceDirective;
-			if (!resolved) fail();
-			return resolved;
-		});
-	return ts.createProgram(roots, options, host);
+			if (/^======== Type reference directive .* was not resolved/.test(line))
+				fail();
+			if (line.startsWith(path.sep) && !line.includes("========"))
+				listed.push(line);
+		}
+		if (listed.sort().join("\n") !== [...files].sort().join("\n")) fail();
+		return { sources, files };
+	} finally {
+		api.close();
+		fs.rmSync(staging, { force: true, recursive: true });
+	}
 }
-function checkWorkspace() {
-	if (
-		ts.getPreEmitDiagnostics(
-			compile([path.join(src, "server/workspace/browser.ts")], true),
-		).length
-	)
-		fail();
-}
-function declarations(outdir) {
-	const program = compile(publicRoots, false, outdir);
+// Emitted declarations may import only retained declarations and public packages.
+function auditDeclarations(outdir, files) {
+	const { API } = from("typescript/unstable/sync");
+	const { SyntaxKind } = from("typescript/unstable/ast");
 	const expected = new Set(
-		program
-			.getSourceFiles()
-			.filter((file) => inside(src, file.fileName))
-			.map((file) =>
-				path.relative(src, file.fileName).replace(/\.ts$/, ".d.ts"),
-			),
+		files
+			.filter((file) => inside(src, file))
+			.map((file) => path.relative(src, file).replace(/\.ts$/, ".d.ts")),
 	);
-	if (ts.getPreEmitDiagnostics(program).length) fail();
-	if (program.emit().emitSkipped) fail();
+	const config = path.join(outdir, "declarations.tsconfig.json");
+	fs.writeFileSync(
+		config,
+		JSON.stringify({
+			compilerOptions: {
+				noEmit: true,
+				noLib: true,
+				noResolve: true,
+				types: [],
+			},
+			files: [...expected].map((file) => path.join(outdir, file)),
+		}),
+	);
+	const api = new API({ cwd: outdir });
+	const imports = new Map();
+	try {
+		const program = api
+			.updateSnapshot({ openProject: config })
+			.getProject(config).program;
+		for (const file of expected) {
+			const ast = program.getSourceFile(path.join(outdir, file));
+			if (
+				!ast ||
+				ast.referencedFiles.length ||
+				ast.typeReferenceDirectives.length
+			)
+				fail();
+			const found = [];
+			(function visit(node) {
+				const literal =
+					node.moduleSpecifier ||
+					(node.kind === SyntaxKind.ImportType
+						? node.argument.literal
+						: undefined) ||
+					(node.kind === SyntaxKind.ExternalModuleReference
+						? node.expression
+						: undefined) ||
+					// As in TS6, `declare module "x"` is an edge (an augmentation) only in a
+					// module file; in a script it declares an ambient module and imports nothing.
+					(node.kind === SyntaxKind.ModuleDeclaration &&
+					node.name.kind === SyntaxKind.StringLiteral &&
+					ast.externalModuleIndicator
+						? node.name
+						: undefined) ||
+					(node.kind === SyntaxKind.CallExpression &&
+					node.expression.kind === SyntaxKind.ImportKeyword
+						? node.arguments[0]
+						: undefined);
+				if (literal) {
+					if (literal.kind !== SyntaxKind.StringLiteral) fail();
+					found.push(literal.text);
+				}
+				node.forEachChild(visit);
+			})(ast);
+			imports.set(file, found);
+		}
+	} finally {
+		api.close();
+		fs.rmSync(config, { force: true });
+	}
 	const retained = new Set();
 	function keep(file) {
 		if (!expected.has(file)) fail();
 		if (retained.has(file)) return;
 		retained.add(file);
-		const text = fs.readFileSync(path.join(outdir, file), "utf8");
-		const info = ts.preProcessFile(text, true, true);
-		if (info.referencedFiles.length || info.typeReferenceDirectives.length)
-			fail();
-		for (const imported of info.importedFiles) {
-			if (imported.fileName.startsWith(".")) {
+		for (const imported of imports.get(file)) {
+			if (imported.startsWith(".")) {
 				let target = path.posix
-					.normalize(
-						path.posix.join(path.posix.dirname(file), imported.fileName),
-					)
+					.normalize(path.posix.join(path.posix.dirname(file), imported))
 					.replace(/\.js$/, "");
 				target = expected.has(`${target}.d.ts`)
 					? `${target}.d.ts`
 					: `${target}/index.d.ts`;
 				keep(target);
-			} else if (
-				!publicDependency(imported.fileName) &&
-				!isBuiltin(imported.fileName)
-			)
-				fail();
+			} else if (!publicDependency(imported) && !isBuiltin(imported)) fail();
 		}
 	}
 	for (const entry of publicRoots)
@@ -399,6 +514,9 @@ function declarations(outdir) {
 		if (!retained.has(file)) fs.rmSync(path.join(outdir, file));
 	return [...retained];
 }
+const checkWorkspace = () => typecheck([workspaceEntry], true);
+// One TS7 pass for the package: audited sources for the bundles, retained declarations.
+const checkSdk = (outdir) => typecheck(publicRoots, false, outdir);
 function packageInventory(outdir, expected) {
 	const temporary = fs.mkdtempSync(
 		path.join(require("node:os").tmpdir(), "sdk-pack-"),
@@ -522,9 +640,19 @@ module.exports = {
 	publicRoots,
 	policy,
 	checkWorkspace,
-	declarations,
+	checkSdk,
 	inventory,
 	packageInventory,
 	sourceFingerprint,
 	fail,
 };
+if (require.main === module) {
+	const request = JSON.parse(fs.readFileSync(0, "utf8"));
+	const { sources, files } = typeProgram(request);
+	process.stdout.write(
+		JSON.stringify({
+			sources,
+			declarations: request.outdir && auditDeclarations(request.outdir, files),
+		}),
+	);
+}

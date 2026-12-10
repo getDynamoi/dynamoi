@@ -18,7 +18,7 @@ const {
 	metadata,
 	publicRoots,
 	policy,
-	declarations,
+	checkSdk,
 	inventory,
 	packageInventory,
 	sourceFingerprint,
@@ -106,6 +106,16 @@ async function build() {
 		};
 	}
 	try {
+		// One TS7 pass checks the public program and emits its declarations; the
+		// bundles then load only the source bytes that pass audited.
+		let sdk;
+		try {
+			sdk = checkSdk(nextOutputRoot);
+		} catch (error) {
+			console.error(error);
+			return false;
+		}
+		const sdkInputs = policy(false, sdk);
 		const baseOptions = {
 			define: {
 				__DYNAMOI_MCP_VERSION__: JSON.stringify(metadata.version),
@@ -126,7 +136,7 @@ async function build() {
 			const result = await Bun.build({
 				...baseOptions,
 				entrypoints: [entry],
-				plugins: [policy().plugin, siblingPublicRootsPlugin(entry)],
+				plugins: [sdkInputs.plugin, siblingPublicRootsPlugin(entry)],
 			});
 			if (!result.success) {
 				for (const log of result.logs) {
@@ -142,7 +152,7 @@ async function build() {
 		const catalog = await Bun.build({
 			...baseOptions,
 			entrypoints: [catalogScopesEntry],
-			plugins: [policy().plugin],
+			plugins: [sdkInputs.plugin],
 			define: {
 				...baseOptions.define,
 				__DYNAMOI_MCP_CATALOG_SCOPES__: JSON.stringify(
@@ -156,12 +166,11 @@ async function build() {
 		}
 
 		try {
-			const types = declarations(nextOutputRoot);
 			const expected = [
 				...publicRoots.map((file) =>
 					path.relative(sourceRoot, file).replace(/\.ts$/, ".js"),
 				),
-				...types,
+				...sdk.declarations,
 			];
 			inventory(nextOutputRoot, expected);
 			const docs = [

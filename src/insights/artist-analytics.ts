@@ -1,4 +1,3 @@
-// Generated from packages/application-api-contract/src/public-wire/insights/artist-analytics.ts. Do not edit.
 import {
 	enumWire,
 	nullableWire,

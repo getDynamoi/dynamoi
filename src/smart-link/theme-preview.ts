@@ -1,4 +1,3 @@
-// Generated from packages/application-api-contract/src/public-wire/smart-link/theme-preview.ts. Do not edit.
 import {
 	maxWire,
 	minWire,

@@ -1,4 +1,3 @@
-// Generated from packages/application-api-contract/src/public-wire/account/mcp.ts. Do not edit.
 import {
 	WireEmptyObject,
 	enumWire,

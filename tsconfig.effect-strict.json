@@ -1,0 +1,9 @@
+{
+	"extends": [
+		"./tsconfig.json",
+		"./tsconfig.effect-strict-rules.json"
+	],
+	"compilerOptions": {
+		"noEmit": true
+	}
+}

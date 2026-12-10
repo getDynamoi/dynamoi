@@ -1,3 +1,5 @@
+import { Data } from "effect";
+
 export type WireIssue = {
 	readonly message: string;
 	readonly code?: string | undefined;
@@ -5,26 +7,29 @@ export type WireIssue = {
 		readonly (PropertyKey | { readonly key: PropertyKey })[] | undefined;
 };
 
-export class WireValidationError extends Error {
-	override readonly name = "WireValidationError";
+export class WireValidationError extends Data.TaggedError(
+	"WireValidationError",
+)<{
+	readonly message: string;
 	readonly issues: readonly {
 		readonly message: string;
 		readonly path: readonly (string | number)[];
 	}[];
+}> {
 	constructor(issues: readonly WireIssue[]) {
-		super(
-			issues
+		super({
+			message: issues
 				.map((issue) => issue.message)
 				.join("; ")
 				.slice(0, 500),
-		);
-		this.issues = issues.map((issue) => ({
-			message: issue.message,
-			path: (issue.path ?? []).map((part) => {
-				const key = typeof part === "object" ? part.key : part;
-				return typeof key === "symbol" ? String(key) : key;
-			}),
-		}));
+			issues: issues.map((issue) => ({
+				message: issue.message,
+				path: (issue.path ?? []).map((part) => {
+					const key = typeof part === "object" ? part.key : part;
+					return typeof key === "symbol" ? String(key) : key;
+				}),
+			})),
+		});
 	}
 }
 

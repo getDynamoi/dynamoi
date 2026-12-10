@@ -12,6 +12,13 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Author shared wire primitives, campaign and Shop limits, and account schemas in the public package.
 - Run MCP dispatch, workspace reads, and HTTP transport on Effect 4 with stateless request cleanup.
 
+## [1.3.9] - 2026-12-09
+
+### Changed
+- Preserve wire validation errors with a typed error constructor.
+- Enforce strict Effect checks for the package and registry command in the monorepo release gate.
+- Use native HTTP and bounded Effect retry for release metadata checks.
+
 ## [1.3.8] - 2026-12-04
 
 ### Changed

@@ -32,7 +32,6 @@ const TokenResponse = Schema.Struct({
 const isObject = Schema.is(Schema.Record(Schema.String, Schema.Unknown));
 
 const serverMetadata = Effect.fn("cli.oauthMetadata")(function* () {
-	// @effect-diagnostics-next-line unstableApiUsage:off -- Pinned Effect 4.2 native HTTP boundary; wire and scoped lifetime fixtures cover this API.
 	const client = HttpClient.withScope(yield* HttpClient.HttpClient);
 	const response = yield* client
 		.get(`${BASE_URL}/.well-known/oauth-authorization-server`)
@@ -52,19 +51,14 @@ const postForm = Effect.fn("cli.oauthForm")(function* (
 	url: string,
 	body: Record<string, string>,
 ) {
-	// @effect-diagnostics-next-line unstableApiUsage:off -- Pinned Effect 4.2 native HTTP boundary; wire and scoped lifetime fixtures cover this API.
 	const request = HttpClientRequest.post(url).pipe(
-		// @effect-diagnostics-next-line unstableApiUsage:off -- Pinned Effect 4.2 native HTTP boundary; wire and scoped lifetime fixtures cover this API.
 		HttpClientRequest.acceptJson,
-		// @effect-diagnostics-next-line unstableApiUsage:off -- Pinned Effect 4.2 native HTTP boundary; wire and scoped lifetime fixtures cover this API.
 		HttpClientRequest.setBody(
-			// @effect-diagnostics-next-line unstableApiUsage:off -- Pinned Effect 4.2 native HTTP boundary; wire and scoped lifetime fixtures cover this API.
 			HttpBody.raw(new URLSearchParams(body), {
 				contentType: "application/x-www-form-urlencoded;charset=UTF-8",
 			}),
 		),
 	);
-	// @effect-diagnostics-next-line unstableApiUsage:off -- Pinned Effect 4.2 native HTTP boundary; wire and scoped lifetime fixtures cover this API.
 	const client = HttpClient.withScope(yield* HttpClient.HttpClient);
 	const response = yield* client
 		.execute(request)
@@ -287,7 +281,6 @@ export const revoke = Effect.fn("cli.revoke")(function* (
 
 export const userInfo = Effect.fn("cli.userInfo")(function* (token: string) {
 	const meta = yield* serverMetadata();
-	// @effect-diagnostics-next-line unstableApiUsage:off -- Pinned Effect 4.2 native HTTP boundary; wire and scoped lifetime fixtures cover this API.
 	const client = HttpClient.withScope(yield* HttpClient.HttpClient);
 	const response = yield* client
 		.get(meta.userinfo_endpoint ?? "", {

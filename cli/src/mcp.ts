@@ -93,7 +93,6 @@ export class CliRpc extends Context.Service<
 
 /** Streamable HTTP replies are JSON, or SSE carrying JSON in the last data line. */
 const readRpc = Effect.fn("cli.readRpc")(function* (
-	// @effect-diagnostics-next-line unstableApiUsage:off -- Pinned Effect 4.2 native HTTP boundary; wire and scoped lifetime fixtures cover this API.
 	response: HttpClientResponse,
 ) {
 	const text = yield* response.text.pipe(Effect.mapError(fromHttpError));
@@ -124,7 +123,6 @@ const post = Effect.fn("cli.postRpc")(function* (
 		method: request.method,
 		params: request.params,
 	});
-	// @effect-diagnostics-next-line unstableApiUsage:off -- Pinned Effect 4.2 native HTTP boundary; wire and scoped lifetime fixtures cover this API.
 	const postRequest = HttpClientRequest.post(target?.endpoint ?? MCP_URL, {
 		headers: {
 			accept: "application/json, text/event-stream",
@@ -132,18 +130,14 @@ const post = Effect.fn("cli.postRpc")(function* (
 			...(token ? { authorization: `Bearer ${token}` } : {}),
 		},
 	}).pipe(
-		// @effect-diagnostics-next-line unstableApiUsage:off -- Pinned Effect 4.2 native HTTP boundary; wire and scoped lifetime fixtures cover this API.
 		HttpClientRequest.setBody(
-			// @effect-diagnostics-next-line unstableApiUsage:off -- Pinned Effect 4.2 native HTTP boundary; wire and scoped lifetime fixtures cover this API.
 			HttpBody.raw(body, { contentType: "application/json" }),
 		),
 	);
-	// @effect-diagnostics-next-line unstableApiUsage:off -- Pinned Effect 4.2 native HTTP boundary; wire and scoped lifetime fixtures cover this API.
 	const client = HttpClient.withScope(yield* HttpClient.HttpClient);
 	const send = client.execute(postRequest).pipe(Effect.mapError(fromHttpError));
 	return yield* target
 		? send.pipe(
-				// @effect-diagnostics-next-line unstableApiUsage:off -- Pinned Effect 4.2 native HTTP boundary; wire and scoped lifetime fixtures cover this API.
 				Effect.provideService(FetchHttpClient.RequestInit, {
 					redirect: "error",
 				}),
@@ -187,7 +181,6 @@ export const rpcLayer = (target?: LocalTarget) =>
 		CliRpc,
 		Effect.gen(function* () {
 			const services = yield* Effect.context<
-				// @effect-diagnostics-next-line unstableApiUsage:off -- Pinned Effect 4.2 native HTTP boundary; wire and scoped lifetime fixtures cover this API.
 				HttpClient.HttpClient | CredentialStore
 			>();
 			return {

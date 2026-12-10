@@ -222,12 +222,10 @@ function runCliHost(args: string[]): void {
 	const dependencies = Layer.mergeAll(
 		terminalLayer,
 		credentialStoreLayer,
-		// @effect-diagnostics-next-line unstableApiUsage:off -- Pinned Effect 4.2 native HTTP boundary; wire and scoped lifetime fixtures cover this API.
 		FetchHttpClient.layer,
 	);
 	const program = main(args).pipe(
 		Effect.provide(dependencies),
-		// @effect-diagnostics-next-line unstableApiUsage:off -- Pinned Effect 4.2 native HTTP boundary; wire and scoped lifetime fixtures cover this API.
 		Effect.provideService(HttpClient.TracerPropagationEnabled, false),
 		Effect.scoped,
 	);

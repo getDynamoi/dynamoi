@@ -18,6 +18,5 @@ export const parseJson = (text: string): Effect.Effect<unknown, CliError> =>
 	Effect.try({ try: (): unknown => JSON.parse(text), catch: fromError });
 
 export const fromHttpError = (
-	// @effect-diagnostics-next-line unstableApiUsage:off -- Pinned Effect 4.2 native HTTP boundary; wire and scoped lifetime fixtures cover this API.
 	error: import("effect/http/HttpClientError").HttpClientError,
 ): CliError => fromError(error.cause ?? error);

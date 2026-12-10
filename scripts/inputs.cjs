@@ -599,7 +599,7 @@ function inventory(dir, expected) {
 	if (found.sort().join() !== [...expected].sort().join()) fail();
 }
 // Repository freshness metadata is private; standalone SDK builds have no bun.lock.
-// Keep the UTF-8 byte stream identical to dynamoi-engine's mcp-stamp command.
+// Keep the UTF-8 byte stream identical to scripts/setup/worktree-runtime.ts mcpBuildSourceFingerprint.
 function sourceFingerprint(worktreeRoot) {
 	const inputs = [];
 	function collect(dir) {

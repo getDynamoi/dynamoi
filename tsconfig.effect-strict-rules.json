@@ -3,7 +3,12 @@
 		"plugins": [
 			{
 				"name": "@effect/language-service",
-				"allowedUnstableApis": ["effect/http", "effect/http-api"],
+				// Trevor 2026-12-11 (D-2/P-2e): UUID owners use secure effect/crypto, never Effect Random.
+				"allowedUnstableApis": [
+					"effect/crypto",
+					"effect/http",
+					"effect/http-api"
+				],
 				"diagnostics": true,
 				"includeSuggestionsInTsc": false,
 				"ignoreEffectErrorsInTscExitCode": false,
@@ -23,7 +28,6 @@
 					"catchTagToCatchReason": "error",
 					"catchUnfailableEffect": "error",
 					"classSelfMismatch": "error",
-					// Trevor 2026-12-11 (D-2/P-2e): cryptoRandomUUID fixes must use secure effect/crypto, never Effect Random.
 					"duplicatePackage": "error",
 					"effectDoNotation": "error",
 					// Trevor 2026-12-11 (D-2/P-2f): effectFnOpportunity stays deferred; later scope is exported domain operations because spans cost Worker CPU.

@@ -1,4 +1,7 @@
-import { WireValidationError as PureWireValidationError } from "./wire-validation.js";
+import {
+	WireValidationError as PureWireValidationError,
+	wireIsoDateTimePattern,
+} from "./wire-validation.js";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
@@ -618,28 +621,7 @@ export function WireIsoDateTime(
 		local?: boolean;
 	} = {},
 ) {
-	const hhmm = String.raw`(?:[01]\d|2[0-3]):[0-5]\d`;
-	const time = (seconds: boolean) =>
-		typeof options.precision === "number"
-			? options.precision === -1
-				? hhmm
-				: options.precision === 0
-					? hhmm + ":[0-5]\\d"
-					: hhmm + ":[0-5]\\d\\.\\d{" + options.precision + "}"
-			: seconds
-				? hhmm + ":[0-5]\\d(?:\\.\\d+)?"
-				: hhmm + "(?::[0-5]\\d(?:\\.\\d+)?)?";
-	const zones = options.offset ? "Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)" : "Z";
-	const qualified = time(true) + "(?:" + zones + ")";
-	const pattern = new RegExp(
-		"^" +
-			dateSource +
-			"T(?:" +
-			qualified +
-			(options.local ? "|" + time(false) : "") +
-			")$",
-		"u",
-	);
+	const pattern = wireIsoDateTimePattern(options);
 	return Schema.String.check(
 		Schema.isPattern(pattern, { message: "Invalid ISO datetime" }),
 	).annotate({ format: "date-time" });

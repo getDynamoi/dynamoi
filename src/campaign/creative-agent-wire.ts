@@ -30,7 +30,7 @@ const MAX_SOURCE_AUDIO_BYTES = CAMPAIGN_LIMITS.MAX_SOURCE_AUDIO_BYTES;
 
 const MAX_SOURCE_AUDIO_MIB = CAMPAIGN_LIMITS.MAX_SOURCE_AUDIO_MIB;
 
-const UploadedSelectionSchema = strictWire(
+export const UploadedSelectionSchema = strictWire(
 	Schema.Struct({
 		fileName: defaultWire(Schema.String, ""),
 		fileSize: defaultWire(
@@ -258,7 +258,7 @@ export const SmartCampaignCreativeInputSchema = refineWire(
 	},
 );
 
-const GeneratedCreativeSchema = strictWire(
+export const GeneratedCreativeSchema = strictWire(
 	Schema.Struct({
 		clipDurationSeconds: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0)),
 		clipStartSeconds: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0)),
@@ -279,7 +279,7 @@ const CountrySchema = strictWire(
 	}),
 );
 
-const LocationOutputSchema = strictWire(
+export const LocationOutputSchema = strictWire(
 	Schema.Struct({
 		activeStep: enumWire(["location", "adCopy"]),
 		availableCountries: optionalWire(
@@ -308,7 +308,7 @@ const LocationOutputSchema = strictWire(
 	}),
 );
 
-const MediaUploadResultSchema = Schema.Union([
+export const MediaUploadResultSchema = Schema.Union([
 	strictWire(
 		Schema.Struct({
 			expiresAt: WireIsoDateTime(),

@@ -61,6 +61,8 @@
 					"globalFetchInEffect": "error",
 					// Trevor 2026-12-11 (D-1/P-1 Tier 1): native Random is required inside Effect; the locked graph is clean.
 					"globalRandomInEffect": "error",
+					// Trevor 2026-12-11 (D-L01-r16): every strict browser timer uses native Effect scheduling.
+					"globalTimers": "error",
 					"globalTimersInEffect": "error",
 					"layerMergeAllWithDependencies": "error",
 					"lazyPromiseInEffectSync": "error",

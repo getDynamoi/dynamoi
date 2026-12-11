@@ -1,3 +1,4 @@
+import * as Console from "effect/Console";
 import * as Effect from "effect/Effect";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
@@ -78,7 +79,7 @@ export const openLinkMessage = Effect.fn("Workspace.openLinkMessage")(
 			return "Public Smart Link opened through your host.";
 		}
 		if (Result.isFailure(result)) {
-			console.error(
+			yield* Console.error(
 				"Workspace host could not open the public link",
 				result.failure.cause,
 			);

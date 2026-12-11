@@ -1,5 +1,6 @@
 import { applyHostStyleVariables } from "@modelcontextprotocol/ext-apps";
 import type * as Cause from "effect/Cause";
+import * as Console from "effect/Console";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as Fiber from "effect/Fiber";
@@ -65,11 +66,9 @@ function runWorkspaceHost() {
 				closed = true;
 				yield* closeWorkspaceApp(app).pipe(
 					Effect.catch((error) =>
-						Effect.sync(() =>
-							console.error(
-								"Workspace host could not close the connection",
-								error.cause,
-							),
+						Console.error(
+							"Workspace host could not close the connection",
+							error.cause,
 						),
 					),
 				);
@@ -174,7 +173,7 @@ function runWorkspaceHost() {
 	Effect.runFork(
 		Effect.scoped(session).pipe(
 			Effect.provide(workspaceAppLayer),
-			Effect.catch((error) => Effect.sync(() => console.error(error.message))),
+			Effect.catch((error) => Console.error(error.message)),
 		),
 	);
 }

@@ -6,6 +6,7 @@ import {
 	WebStandardStreamableHTTPServerTransport,
 } from "@modelcontextprotocol/server";
 
+import * as Console from "effect/Console";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as Scope from "effect/Scope";
@@ -163,7 +164,7 @@ const handleLegacyRequest = Effect.fn("Mcp.serveLegacy")(function* (
 	yield* Scope.addFinalizer(
 		scope,
 		closeLegacyServer(server).pipe(
-			Effect.catch((error) => Effect.sync(() => console.error(error.cause))),
+			Effect.catch((error) => Console.error(error.cause)),
 			Effect.ensuring(
 				Effect.sync(() => signal.removeEventListener("abort", onAbort)),
 			),

@@ -156,8 +156,10 @@ export const parseArgs = Effect.fn("cli.parseArgs")(function* (
 			parsed.flags[property] = [
 				...list,
 				...(itemSchema
-					? yield* Effect.forEach(items, (item) =>
-							convert(property, itemSchema, item),
+					? yield* Effect.forEach(
+							items,
+							(item) => convert(property, itemSchema, item),
+							{ concurrency: 1 },
 						)
 					: items),
 			];

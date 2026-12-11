@@ -30,7 +30,7 @@ type WorkspaceSdk = Pick<
 >;
 
 export class WorkspaceApp extends Context.Service<WorkspaceApp, WorkspaceSdk>()(
-	"Dynamoi/WorkspaceApp",
+	"@dynamoi/mcp/server/workspace/sdk/WorkspaceApp",
 ) {}
 
 export const workspaceAppLayer = Layer.sync(

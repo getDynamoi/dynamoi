@@ -681,7 +681,7 @@ type McpAdapter = Phase3Adapter | NativePhase3Adapter;
 class McpAdapterService extends Context.Service<
 	McpAdapterService,
 	McpAdapter
->()("@dynamoi/mcp/Adapter") {}
+>()("@dynamoi/mcp/server/create-server/McpAdapterService") {}
 
 type DynamoiToolDispatcher = (
 	adapter: McpAdapter,

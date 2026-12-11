@@ -208,7 +208,7 @@ export class CredentialStore extends Context.Service<
 		readonly save: (credentials: Credentials) => Effect.Effect<void, CliError>;
 		readonly clear: Effect.Effect<void, CliError>;
 	}
->()("dynamoi/cli/CredentialStore") {}
+>()("dynamoi/store/CredentialStore") {}
 
 export const credentialStoreLayer = Layer.succeed(CredentialStore, {
 	load: load(),

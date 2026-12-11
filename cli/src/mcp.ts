@@ -89,7 +89,7 @@ export class CliRpc extends Context.Service<
 	{
 		readonly request: (request: RpcRequest) => Effect.Effect<unknown, CliError>;
 	}
->()("dynamoi/cli/Rpc") {}
+>()("dynamoi/mcp/CliRpc") {}
 
 /** Streamable HTTP replies are JSON, or SSE carrying JSON in the last data line. */
 const readRpc = Effect.fn("cli.readRpc")(function* (

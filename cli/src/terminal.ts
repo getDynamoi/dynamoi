@@ -12,7 +12,7 @@ export class Terminal extends Context.Service<
 		readonly open: (url: string) => Effect.Effect<void>;
 		readonly out: (line: string) => Effect.Effect<void>;
 	}
->()("dynamoi/cli/Terminal") {}
+>()("dynamoi/terminal") {}
 
 const ask = (question: string) =>
 	Effect.callback<string, CliError>((resume) => {

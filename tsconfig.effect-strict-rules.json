@@ -28,6 +28,8 @@
 					"catchTagToCatchReason": "error",
 					"catchUnfailableEffect": "error",
 					"classSelfMismatch": "error",
+					// Trevor 2026-12-11 (D-1, L01 r13): native module paths identify in-memory services; preserve persisted keys and tags.
+					"deterministicKeys": "error",
 					"duplicatePackage": "error",
 					"effectDoNotation": "error",
 					// Trevor 2026-12-11 (D-2/P-2f): effectFnOpportunity stays deferred; later scope is exported domain operations because spans cost Worker CPU.

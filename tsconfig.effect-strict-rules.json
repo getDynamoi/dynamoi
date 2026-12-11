@@ -48,7 +48,8 @@
 					"floatingEffect": "error",
 					"floatingEffectInVitest": "error",
 					"genericEffectServices": "error",
-					// Trevor 2026-12-11 (D-2/P-2c): omit globalConsole; oxlint owns that hit, while globalConsoleInEffect remains a separate migration.
+					// Trevor 2026-12-11 (D-2/P-2c): oxlint owns globalConsole; native Console is required inside Effect.
+					"globalConsoleInEffect": "error",
 					"globalErrorInEffectCatch": "error",
 					"globalErrorInEffectFailure": "error",
 					"globalFetchInEffect": "error",

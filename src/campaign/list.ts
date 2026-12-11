@@ -5,11 +5,11 @@ import {
 	minWire,
 	optionalWire,
 	strictWire,
-	superRefineWire,
 	formatWire,
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 import { CampaignAnalyticsInputSchema } from "./analytics-wire.js";
+import { DateRangeSchema } from "../insights/smart-link-analytics.js";
 
 export const WIRE_CATALOG_CURRENCIES = [
 	"USD",
@@ -157,55 +157,6 @@ export const CurrencyExponentSchema = maxWire(
 
 export const MinorAmountSchema = Schema.Finite.check(Schema.isInt()).check(
 	Schema.isGreaterThanOrEqualTo(0),
-);
-
-const IsoDateSchema = Schema.String.check(
-	Schema.isPattern(/^\d{4}-\d{2}-\d{2}$/, {
-		toJsonSchema: () => ({ pattern: /^\d{4}-\d{2}-\d{2}$/.source }),
-	}),
-);
-
-function isValidCalendarDate(value: string): boolean {
-	const date = new Date(`${value}T00:00:00.000Z`);
-	return (
-		Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
-	);
-}
-
-const DateRangeSchema = superRefineWire(
-	strictWire(
-		Schema.Struct({
-			end: IsoDateSchema,
-			start: IsoDateSchema,
-		}),
-	),
-	(data, ctx) => {
-		if (!isValidCalendarDate(data.start)) {
-			ctx.addIssue({
-				code: "custom",
-				message: "start must be a valid calendar date",
-				path: ["start"],
-			});
-		}
-		if (!isValidCalendarDate(data.end)) {
-			ctx.addIssue({
-				code: "custom",
-				message: "end must be a valid calendar date",
-				path: ["end"],
-			});
-		}
-		if (
-			isValidCalendarDate(data.start) &&
-			isValidCalendarDate(data.end) &&
-			data.start > data.end
-		) {
-			ctx.addIssue({
-				code: "custom",
-				message: "start must be on or before end",
-				path: ["start"],
-			});
-		}
-	},
 );
 
 export const DynamoiListCampaignsInputSchema = strictWire(

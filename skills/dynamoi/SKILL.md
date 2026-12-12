@@ -12,7 +12,7 @@ promote a song on Spotify or promote a video on YouTube, on any distributor:
 
 - **Free Smart Links:** a free smart link for music and a free link in bio for
   musicians (release pages and artist hubs from Spotify URLs), with Meta,
-  TikTok and Google Ads pixels and link analytics, no plan needed
+  TikTok, Google Ads, GA4, Snap, X, Spotify and Reddit pixels and link analytics, no plan needed
 - **Campaigns:** Smart Campaigns run managed Instagram and Facebook ads for
   Spotify releases; YouTube campaigns run real Google ads for music videos and
   channels. Dynamoi runs the ad accounts on official ad networks.

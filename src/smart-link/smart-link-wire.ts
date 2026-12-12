@@ -90,6 +90,11 @@ export const DynamoiGetSmartLinkArtistSettingsInputSchema = strictWire(
 	}),
 );
 
+// Stored values are validated server-side; these caps only bound the request size.
+const PixelIdInput = optionalWire(
+	nullableWire(maxWire(trimWire(Schema.String), 64)),
+);
+
 export const SmartLinkTrackingInputFields = {
 	googleAdsConversionId: optionalWire(
 		nullableWire(maxWire(trimWire(Schema.String), 32)),
@@ -104,7 +109,58 @@ export const SmartLinkTrackingInputFields = {
 	tiktokPixelId: optionalWire(
 		nullableWire(maxWire(trimWire(Schema.String), 32)),
 	),
+	ga4MeasurementId: PixelIdInput,
+	snapPixelId: PixelIdInput,
+	xPixelId: PixelIdInput,
+	xConversionEventId: PixelIdInput,
+	spotifyPixelId: PixelIdInput,
+	redditPixelId: PixelIdInput,
+	googleAdsSaveConversionLabel: optionalWire(
+		nullableWire(maxWire(trimWire(Schema.String), 64)),
+	),
+	xSaveEventId: PixelIdInput,
 };
+
+// A pasted event snippet is split before we validate the actual stored identifiers.
+const PixelPasteInput = optionalWire(
+	nullableWire(maxWire(trimWire(Schema.String), 500)),
+);
+export const SmartLinkMcpTrackingInputFields = {
+	...SmartLinkTrackingInputFields,
+	googleAdsSendTo: optionalWire(
+		minWire(maxWire(trimWire(Schema.String), 500), 1),
+	),
+	googleAdsSaveConversionLabel: PixelPasteInput,
+	xPixelId: PixelPasteInput,
+	xConversionEventId: PixelPasteInput,
+	xSaveEventId: PixelPasteInput,
+};
+
+/** Every pixel/conversion field on the Smart Link tracking input, in one list. */
+export const SMART_LINK_TRACKING_FIELD_NAMES = [
+	"googleAdsSendTo",
+	"googleAdsConversionId",
+	"googleAdsConversionLabel",
+	"googleAdsPageViewConversionLabel",
+	"metaPixelId",
+	"tiktokPixelId",
+	"ga4MeasurementId",
+	"snapPixelId",
+	"xPixelId",
+	"xConversionEventId",
+	"spotifyPixelId",
+	"redditPixelId",
+	"googleAdsSaveConversionLabel",
+	"xSaveEventId",
+] as const;
+
+function hasNoTrackingField(data: {
+	readonly [K in (typeof SMART_LINK_TRACKING_FIELD_NAMES)[number]]?: unknown;
+}): boolean {
+	return SMART_LINK_TRACKING_FIELD_NAMES.every(
+		(field) => data[field] === undefined,
+	);
+}
 
 export const DynamoiUpdateSmartLinkInputSchema = superRefineWire(
 	strictWire(
@@ -118,7 +174,7 @@ export const DynamoiUpdateSmartLinkInputSchema = superRefineWire(
 			expectedUpdatedAt: optionalWire(
 				formatWire(Schema.String, WireIsoDateTime()),
 			),
-			...SmartLinkTrackingInputFields,
+			...SmartLinkMcpTrackingInputFields,
 			playLinkId: optionalWire(formatWire(Schema.String, WireUuid)),
 			theme: optionalWire(SmartLinkThemeSchema),
 			userIntentSummary: UserIntentSummarySchema,
@@ -151,14 +207,7 @@ export const DynamoiUpdateSmartLinkInputSchema = superRefineWire(
 					path: ["artistId"],
 				});
 			}
-			if (
-				data.theme === undefined &&
-				data.metaPixelId === undefined &&
-				data.tiktokPixelId === undefined &&
-				data.googleAdsConversionLabel === undefined &&
-				data.googleAdsPageViewConversionLabel === undefined &&
-				data.googleAdsConversionId === undefined
-			) {
+			if (data.theme === undefined && hasNoTrackingField(data)) {
 				ctx.addIssue({
 					code: "custom",
 					message: "Provide at least one setting to update",
@@ -169,12 +218,8 @@ export const DynamoiUpdateSmartLinkInputSchema = superRefineWire(
 		if (data.action !== "update_artist_settings") {
 			for (const field of [
 				"artistId",
-				"googleAdsConversionId",
-				"googleAdsConversionLabel",
-				"googleAdsPageViewConversionLabel",
-				"metaPixelId",
 				"theme",
-				"tiktokPixelId",
+				...SMART_LINK_TRACKING_FIELD_NAMES,
 			] as const) {
 				if (data[field] !== undefined) {
 					ctx.addIssue({
@@ -193,20 +238,13 @@ export const DynamoiUpdateSmartLinkArtistSettingsInputSchema = superRefineWire(
 		Schema.Struct({
 			artistId: formatWire(Schema.String, WireUuid),
 			clientRequestId: ClientRequestIdSchema,
-			...SmartLinkTrackingInputFields,
+			...SmartLinkMcpTrackingInputFields,
 			theme: optionalWire(SmartLinkThemeSchema),
 			userIntentSummary: UserIntentSummarySchema,
 		}),
 	),
 	(data, ctx) => {
-		if (
-			data.theme === undefined &&
-			data.metaPixelId === undefined &&
-			data.tiktokPixelId === undefined &&
-			data.googleAdsConversionLabel === undefined &&
-			data.googleAdsPageViewConversionLabel === undefined &&
-			data.googleAdsConversionId === undefined
-		) {
+		if (data.theme === undefined && hasNoTrackingField(data)) {
 			ctx.addIssue({
 				code: "custom",
 				message: "Provide at least one setting to update",
@@ -271,7 +309,7 @@ const ArtistStudioSettingsHandlerInputSchema = superRefineWire(
 			artistId: formatWire(Schema.String, WireUuid),
 			clientRequestId: ClientRequestIdSchema,
 			expectedVersion: optionalWire(maxWire(minWire(Schema.String, 1), 128)),
-			...SmartLinkTrackingInputFields,
+			...SmartLinkMcpTrackingInputFields,
 			...ArtistHubSettingsShape,
 			theme: optionalWire(SmartLinkThemeSchema),
 			userIntentSummary: UserIntentSummarySchema,
@@ -280,11 +318,7 @@ const ArtistStudioSettingsHandlerInputSchema = superRefineWire(
 	(data, ctx) => {
 		if (
 			data.theme === undefined &&
-			data.metaPixelId === undefined &&
-			data.tiktokPixelId === undefined &&
-			data.googleAdsConversionLabel === undefined &&
-			data.googleAdsPageViewConversionLabel === undefined &&
-			data.googleAdsConversionId === undefined &&
+			hasNoTrackingField(data) &&
 			data.hubDescription === undefined &&
 			data.profileLinks === undefined &&
 			data.servicePriority === undefined &&
@@ -387,9 +421,13 @@ export const LIST_SMART_LINKS_DEFINITION = {
 	title: "List Smart Links",
 } as const;
 
+const PIXEL_FIELDS_NOTE =
+	" Pixel fields (omit to keep, null clears): metaPixelId and tiktokPixelId fire ViewContent on a music-service tap and AddToWishlist on a save or pre-add; googleAdsConversionId (AW-123456789) with googleAdsConversionLabel (fires the click conversion), googleAdsPageViewConversionLabel and optional googleAdsSaveConversionLabel (fires only on a save or pre-add; must differ from the other labels); ga4MeasurementId (G-XXXXXXXX) fires streamit_service_tap and streamit_save; snapPixelId (UUID) fires VIEW_CONTENT and SAVE; xPixelId with xConversionEventId (tw-<pixel>-<event>, fires on click) and optional xSaveEventId (another tw-<pixel>-<event> of the same pixel, fires only on a save or pre-add); spotifyPixelId (hex) fires lead (type save on a save); redditPixelId (a2_/t2_/p2_…) fires ViewContent and AddToWishlist. Meta, TikTok and Reddit also receive the custom events Streamit_PageView, Streamit_ServiceTap and Streamit_Save. Use googleAdsSendTo for a pasted AW-…/label or gtag snippet, instead of googleAdsConversionId. A pasted tw-…-… value is split automatically. A missing Google Ads click label or X event ID saves with a warning; a missing save label or save event ID only means saves are not sent to that platform.";
+
 export const UPDATE_SMART_LINK_DEFINITION = {
 	description:
-		"Use this when the user wants to change one Smart Link's public description or update artist-level Smart Link theme/pixel settings. Set action to update_description or update_artist_settings. Public availability requires both artist-wide availability and per-release publication; this tool does not publish or unpublish individual links. Theme-only updates switch instantly; description or pixel changes may queue background rendering.",
+		"Use this when the user wants to change one Smart Link's public description or update artist-level Smart Link theme/pixel settings. Set action to update_description or update_artist_settings. Public availability requires both artist-wide availability and per-release publication; this tool does not publish or unpublish individual links. Theme-only updates switch instantly; description or pixel changes may queue background rendering." +
+		PIXEL_FIELDS_NOTE,
 	destructiveHint: true,
 	idempotentHint: true,
 	name: "dynamoi_update_smart_link",
@@ -415,7 +453,8 @@ export const UPDATE_SMART_LINK_DESCRIPTION_DEFINITION = {
 
 export const UPDATE_SMART_LINK_ARTIST_SETTINGS_DEFINITION = {
 	description:
-		"Use this when the user wants to change artist-level Smart Link theme or validated pixel settings. This tool only changes artist settings; it cannot change a link description or publish or unpublish links. Confirm the requested settings before calling. Theme-only changes switch instantly; pixel changes may queue background rendering.",
+		"Use this when the user wants to change artist-level Smart Link theme or validated pixel settings. This tool only changes artist settings; it cannot change a link description or publish or unpublish links. Confirm the requested settings before calling. Theme-only changes switch instantly; pixel changes may queue background rendering." +
+		PIXEL_FIELDS_NOTE,
 	destructiveHint: true,
 	idempotentHint: true,
 	name: "dynamoi_update_smart_link_artist_settings",
@@ -428,7 +467,8 @@ export const UPDATE_SMART_LINK_ARTIST_SETTINGS_DEFINITION = {
 
 export const UPDATE_SMART_LINK_ARTIST_HUB_SETTINGS_DEFINITION = {
 	description:
-		"Use this when the user wants to change artist Smart Link theme, pixels, introduction, official profile links or service order. Pass the read artistHub.version as expectedVersion. Omitted fields preserve stored values; null explicitly clears supported fields. Confirm the requested settings before calling. The result includes the saved artistHub readback. If the theme applies but other changes are refused, reload with dynamoi_get_smart_link (artistId, includeArtistSettings=true) before retrying.",
+		"Use this when the user wants to change artist Smart Link theme, pixels, introduction, official profile links or service order. Pass the read artistHub.version as expectedVersion. Omitted fields preserve stored values; null explicitly clears supported fields. Confirm the requested settings before calling. The result includes the saved artistHub readback. If the theme applies but other changes are refused, reload with dynamoi_get_smart_link (artistId, includeArtistSettings=true) before retrying." +
+		PIXEL_FIELDS_NOTE,
 	destructiveHint: true,
 	idempotentHint: true,
 	name: "dynamoi_update_smart_link_artist_hub_settings",

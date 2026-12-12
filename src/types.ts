@@ -301,6 +301,14 @@ export type SmartLinkSettingsData = {
 		googleAdsConversionId: string | null;
 		googleAdsConversionLabel?: string | null | undefined;
 		googleAdsPageViewConversionLabel?: string | null | undefined;
+		ga4MeasurementId?: string | null | undefined;
+		snapPixelId?: string | null | undefined;
+		xPixelId?: string | null | undefined;
+		xConversionEventId?: string | null | undefined;
+		spotifyPixelId?: string | null | undefined;
+		redditPixelId?: string | null | undefined;
+		googleAdsSaveConversionLabel?: string | null | undefined;
+		xSaveEventId?: string | null | undefined;
 	};
 	availableThemes: SmartLinkTheme[];
 	summary?: string;

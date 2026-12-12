@@ -11,7 +11,10 @@ import {
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 import { CatalogPlanFields } from "./intake-native.js";
-import { SmartLinkTrackingInputFields } from "./smart-link-wire.js";
+import {
+	SmartLinkMcpTrackingInputFields,
+	SmartLinkTrackingInputFields,
+} from "./smart-link-wire.js";
 
 export const DynamoiSmartLinkControlsInputSchema = strictWire(
 	Schema.Struct({
@@ -31,6 +34,16 @@ export const DynamoiSmartLinkControlsInputSchema = strictWire(
 			SmartLinkTrackingInputFields.googleAdsConversionLabel,
 		googleAdsPageViewConversionLabel:
 			SmartLinkTrackingInputFields.googleAdsPageViewConversionLabel,
+		googleAdsSendTo: SmartLinkMcpTrackingInputFields.googleAdsSendTo,
+		ga4MeasurementId: SmartLinkTrackingInputFields.ga4MeasurementId,
+		snapPixelId: SmartLinkTrackingInputFields.snapPixelId,
+		xPixelId: SmartLinkMcpTrackingInputFields.xPixelId,
+		xConversionEventId: SmartLinkMcpTrackingInputFields.xConversionEventId,
+		spotifyPixelId: SmartLinkTrackingInputFields.spotifyPixelId,
+		redditPixelId: SmartLinkTrackingInputFields.redditPixelId,
+		googleAdsSaveConversionLabel:
+			SmartLinkMcpTrackingInputFields.googleAdsSaveConversionLabel,
+		xSaveEventId: SmartLinkMcpTrackingInputFields.xSaveEventId,
 		platform: optionalWire(nullableWire(enumWire(["ios", "android"]))),
 		playLinkId: optionalWire(minWire(trimWire(Schema.String), 1)),
 		tracking: optionalWire(
@@ -52,7 +65,7 @@ export const SMART_LINK_PROMOTE_CONTRACT = {
 		action: "promote_request",
 		definition: {
 			description:
-				"Sync the native catalog, change artist-wide Smart Link availability, replace tracking IDs, or record a promote request. Confirm the requested change first. Before disabling, preview which artist hub and release Smart Links go offline, then send confirm: true after the user confirms. Tracking requires all three IDs (null clears) and forwards expectedVersion from artistHub.version. Availability is unversioned. Catalog sync previews at most 25 frozen links. Show the exact count and titles, then repeat the original limit/offset with phase=confirm, previewId and matching confirmedCount. No background catalog continuation is started; another batch requires a new preview and confirmation. Promote request requires playLinkId; it only records the native platform analytics event, sends no message and starts no paid work. Omitted platform uses the native default (iOS).",
+				"Sync the native catalog, change artist-wide Smart Link availability, replace tracking IDs, or record a promote request. Confirm the requested change first. Before disabling, preview which artist hub and release Smart Links go offline, then send confirm: true after the user confirms. Tracking requires the Google Ads, Meta and TikTok IDs (null clears); other pixel fields are optional (omit to keep, null to clear). For a Google Ads snippet, set googleAdsSendTo and pass null for tracking.googleAdsConversionId. Forward expectedVersion from artistHub.version. Availability is unversioned. Catalog sync previews at most 25 frozen links. Show the exact count and titles, then repeat the original limit/offset with phase=confirm, previewId and matching confirmedCount. No background catalog continuation is started; another batch requires a new preview and confirmation. Promote request requires playLinkId; it only records the native platform analytics event, sends no message and starts no paid work. Omitted platform uses the native default (iOS).",
 			destructiveHint: true,
 			idempotentHint: false,
 			name: "dynamoi_smart_link_controls",

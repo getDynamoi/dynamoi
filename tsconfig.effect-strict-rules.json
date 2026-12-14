@@ -5,9 +5,14 @@
 				"name": "@effect/language-service",
 				// Trevor 2026-12-11 (D-2/P-2e): UUID owners use secure effect/crypto, never Effect Random.
 				"allowedUnstableApis": [
+					"effect/cli",
 					"effect/crypto",
+					"effect/encoding",
 					"effect/http",
-					"effect/http-api"
+					"effect/http-api",
+					"effect/jose",
+					"effect/observability",
+					"effect/testing"
 				],
 				"diagnostics": true,
 				"includeSuggestionsInTsc": false,

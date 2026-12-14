@@ -53,7 +53,7 @@ import {
 	PROSPECTIVE_BUDGET_FUNDING_CONSENT_VERSION as prospectiveFundingConsentVersion,
 	TOTAL_BUDGET_FUNDING_CONSENT_COPY_HASH as totalFundingConsentCopyHash,
 	TOTAL_BUDGET_FUNDING_CONSENT_VERSION as totalFundingConsentVersion,
-} from "../consent.js";
+} from "../campaign/funding-consent.js";
 import {
 	ACCOUNT_OVERVIEW_CONTRACT,
 	ARTIST_ROSTER_CONTRACT,

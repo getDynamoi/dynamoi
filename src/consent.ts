@@ -21,11 +21,7 @@ export {
 	TOTAL_BUDGET_FUNDING_CONSENT_COPY_HASH,
 } from "./campaign/funding-consent.js";
 
-/**
- * The previous daily consent, with the same terms as v6 spelled out in the
- * copy. Campaigns that accepted it keep renewing under it; new launches and
- * resumes require v7.
- */
+// Published receipt identifiers only. Wallet funding does not depend on these pairs.
 export const PROSPECTIVE_BUDGET_FUNDING_CONSENT_V5_VERSION =
 	"managed-ads-prospective-daily-v5";
 export const PROSPECTIVE_BUDGET_FUNDING_CONSENT_V5_COPY =
@@ -33,11 +29,6 @@ export const PROSPECTIVE_BUDGET_FUNDING_CONSENT_V5_COPY =
 export const PROSPECTIVE_BUDGET_FUNDING_CONSENT_V5_COPY_HASH =
 	"14a318c6ef3defc44a13aa4813f0af9d3432db1c2910bada98581e762b35f9e2";
 
-/**
- * The daily consent before v5, with the same terms as v5 plus a funding time
- * zone in the copy. Campaigns that accepted it keep renewing under it; new
- * launches and resumes require v7.
- */
 export const PROSPECTIVE_BUDGET_FUNDING_CONSENT_V4_VERSION =
 	"managed-ads-prospective-daily-v4";
 export const PROSPECTIVE_BUDGET_FUNDING_CONSENT_V4_COPY =
@@ -45,10 +36,6 @@ export const PROSPECTIVE_BUDGET_FUNDING_CONSENT_V4_COPY =
 export const PROSPECTIVE_BUDGET_FUNDING_CONSENT_V4_COPY_HASH =
 	"e40485780d7b025c7a10bde969a25eecdcb0b4ebf1783251440e870fd8e10a60";
 
-/**
- * The Pacific-day consent, with the same terms as v4. Campaigns that
- * accepted it keep renewing under it; new launches and resumes require v7.
- */
 export const PROSPECTIVE_BUDGET_FUNDING_CONSENT_V3_VERSION =
 	"managed-ads-prospective-daily-v3";
 export const PROSPECTIVE_BUDGET_FUNDING_CONSENT_V3_COPY =
@@ -56,10 +43,6 @@ export const PROSPECTIVE_BUDGET_FUNDING_CONSENT_V3_COPY =
 export const PROSPECTIVE_BUDGET_FUNDING_CONSENT_V3_COPY_HASH =
 	"53647786746f962c91f5cad78d8bba531c478109041b2808a4a81efbe380abf1";
 
-/**
- * The earlier 24-hour-window daily consent. Campaigns that accepted it keep
- * renewing under its exact terms; new launches and resumes require v7.
- */
 export const PROSPECTIVE_BUDGET_FUNDING_CONSENT_V2_VERSION =
 	"managed-ads-prospective-daily-v2";
 export const PROSPECTIVE_BUDGET_FUNDING_CONSENT_V2_COPY =
@@ -87,7 +70,6 @@ export function isCurrentProspectiveBudgetFundingConsent(input: {
 	);
 }
 
-/** Previous exact consent pair; existing receipts remain renewable. */
 export const PROSPECTIVE_BUDGET_FUNDING_CONSENT_V6_VERSION =
 	"managed-ads-prospective-daily-v6";
 export const PROSPECTIVE_BUDGET_FUNDING_CONSENT_V6_COPY =
@@ -95,7 +77,6 @@ export const PROSPECTIVE_BUDGET_FUNDING_CONSENT_V6_COPY =
 export const PROSPECTIVE_BUDGET_FUNDING_CONSENT_V6_COPY_HASH =
 	"b4c2d0b0eef5a3d54165c4225e9b316d473f07f8581b0715f803575fc815557b";
 
-/** Previous exact consent pair; existing receipts remain renewable. */
 export const TOTAL_BUDGET_FUNDING_CONSENT_V2_VERSION =
 	"managed-ads-total-daily-v2";
 export const TOTAL_BUDGET_FUNDING_CONSENT_V2_COPY =
@@ -103,7 +84,6 @@ export const TOTAL_BUDGET_FUNDING_CONSENT_V2_COPY =
 export const TOTAL_BUDGET_FUNDING_CONSENT_V2_COPY_HASH =
 	"e6afbb5d76383f9f336f4924caaf51022c686fa5b77bba4e2f480a1d5a118aed";
 
-/** Exact (version, hash) pairs whose accepted campaigns may renew daily. */
 export function isRenewableProspectiveBudgetFundingConsent(input: {
 	copyHash: string;
 	copyVersion: string;

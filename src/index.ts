@@ -11,7 +11,7 @@ export {
 	TOTAL_BUDGET_FUNDING_CONSENT_COPY,
 	TOTAL_BUDGET_FUNDING_CONSENT_COPY_HASH,
 	TOTAL_BUDGET_FUNDING_CONSENT_VERSION,
-} from "./consent.js";
+} from "./campaign/funding-consent.js";
 export {
 	type AccessRole,
 	type ApplyForDistributionData,

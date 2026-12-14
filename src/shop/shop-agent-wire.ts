@@ -23,6 +23,33 @@ import {
 
 export const DYNAMOI_SHOP_FULL_SCOPE = "dynamoi:mcp.full" as const;
 
+const ShopIntSchema = Schema.Finite.check(Schema.isInt());
+
+export const ShopPositiveIntSchema = ShopIntSchema.check(
+	Schema.isGreaterThan(0),
+);
+
+export const ShopCurrencySchema = Schema.String.check(
+	Schema.isPattern(/^[A-Z]{3}$/, {
+		toJsonSchema: () => ({ pattern: /^[A-Z]{3}$/.source }),
+	}),
+);
+
+export const ShopCountryCodesSchema = Schema.mutable(
+	Schema.Array(
+		Schema.String.check(
+			Schema.isPattern(/^[A-Z]{2}$/, {
+				toJsonSchema: () => ({ pattern: /^[A-Z]{2}$/.source }),
+			}),
+		),
+	),
+);
+
+export const ShopCustomDurationDaysSchema = maxWire(
+	minWire(ShopIntSchema, SHOP_CUSTOM_MIN_DURATION_DAYS),
+	SHOP_CUSTOM_MAX_DURATION_DAYS,
+);
+
 const ShopPackageSelectionInputSchema = strictWire(
 	Schema.Struct({
 		kind: Schema.Literal("package"),
@@ -32,19 +59,10 @@ const ShopPackageSelectionInputSchema = strictWire(
 
 const ShopCustomSelectionInputSchema = strictWire(
 	Schema.Struct({
-		campaignDurationDays: maxWire(
-			minWire(
-				Schema.Finite.check(Schema.isInt()),
-				SHOP_CUSTOM_MIN_DURATION_DAYS,
-			),
-			SHOP_CUSTOM_MAX_DURATION_DAYS,
-		),
+		campaignDurationDays: ShopCustomDurationDaysSchema,
 		kind: Schema.Literal("custom"),
 		targetViews: maxWire(
-			minWire(
-				Schema.Finite.check(Schema.isInt()),
-				SHOP_CUSTOM_MIN_TARGET_VIEWS,
-			),
+			minWire(ShopIntSchema, SHOP_CUSTOM_MIN_TARGET_VIEWS),
 			SHOP_CUSTOM_MAX_TARGET_VIEWS,
 		),
 	}),
@@ -62,18 +80,7 @@ const ShopGlobalTargetingInputSchema = strictWire(
 const ShopIncludedTargetingInputSchema = strictWire(
 	Schema.Struct({
 		countryCodes: maxWire(
-			minWire(
-				Schema.mutable(
-					Schema.Array(
-						Schema.String.check(
-							Schema.isPattern(/^[A-Z]{2}$/, {
-								toJsonSchema: () => ({ pattern: /^[A-Z]{2}$/.source }),
-							}),
-						),
-					),
-				),
-				1,
-			),
+			minWire(ShopCountryCodesSchema, 1),
 			SHOP_MAX_TARGET_COUNTRY_CODES,
 		),
 		mode: Schema.Literal("INCLUDE"),
@@ -111,14 +118,8 @@ export const DynamoiShopCreateCheckoutInputSchema = strictWire(
 	Schema.Struct({
 		expectedTotal: strictWire(
 			Schema.Struct({
-				amountMinor: Schema.Finite.check(Schema.isInt()).check(
-					Schema.isGreaterThan(0),
-				),
-				currency: Schema.String.check(
-					Schema.isPattern(/^[A-Z]{3}$/, {
-						toJsonSchema: () => ({ pattern: /^[A-Z]{3}$/.source }),
-					}),
-				),
+				amountMinor: ShopPositiveIntSchema,
+				currency: ShopCurrencySchema,
 			}),
 		),
 		promotion: DynamoiShopGetQuoteInputSchema,
@@ -133,18 +134,7 @@ const ShopTargetingOutputSchema = Schema.Union(
 		ShopGlobalTargetingInputSchema,
 		strictWire(
 			Schema.Struct({
-				countryCodes: minWire(
-					Schema.mutable(
-						Schema.Array(
-							Schema.String.check(
-								Schema.isPattern(/^[A-Z]{2}$/, {
-									toJsonSchema: () => ({ pattern: /^[A-Z]{2}$/.source }),
-								}),
-							),
-						),
-					),
-					1,
-				),
+				countryCodes: minWire(ShopCountryCodesSchema, 1),
 				mode: Schema.Literal("INCLUDE"),
 			}),
 		),
@@ -154,33 +144,21 @@ const ShopTargetingOutputSchema = Schema.Union(
 
 const ShopMoneyOutputSchema = strictWire(
 	Schema.Struct({
-		amountMinor: Schema.Finite.check(Schema.isInt()).check(
-			Schema.isGreaterThan(0),
-		),
-		currency: Schema.String.check(
-			Schema.isPattern(/^[A-Z]{3}$/, {
-				toJsonSchema: () => ({ pattern: /^[A-Z]{3}$/.source }),
-			}),
-		),
+		amountMinor: ShopPositiveIntSchema,
+		currency: ShopCurrencySchema,
 		formatted: maxWire(minWire(Schema.String, 1), 80),
 	}),
 );
 
 export const DynamoiShopQuoteDataSchema = strictWire(
 	Schema.Struct({
-		campaignDurationDays: nullableWire(
-			Schema.Finite.check(Schema.isInt()).check(Schema.isGreaterThan(0)),
-		),
+		campaignDurationDays: nullableWire(ShopPositiveIntSchema),
 		estimatedViews: nullableWire(
 			strictWire(
 				Schema.Struct({
 					basis: Schema.Literal("rolling_30_day_cpv"),
-					max: Schema.Finite.check(Schema.isInt()).check(
-						Schema.isGreaterThanOrEqualTo(0),
-					),
-					min: Schema.Finite.check(Schema.isInt()).check(
-						Schema.isGreaterThanOrEqualTo(0),
-					),
+					max: ShopIntSchema.check(Schema.isGreaterThanOrEqualTo(0)),
+					min: ShopIntSchema.check(Schema.isGreaterThanOrEqualTo(0)),
 					notGuaranteed: Schema.Literal(true),
 				}),
 			),
@@ -190,11 +168,7 @@ export const DynamoiShopQuoteDataSchema = strictWire(
 		selection: ShopSelectionOutputSchema,
 		storefront: strictWire(
 			Schema.Struct({
-				currency: Schema.String.check(
-					Schema.isPattern(/^[A-Z]{3}$/, {
-						toJsonSchema: () => ({ pattern: /^[A-Z]{3}$/.source }),
-					}),
-				),
+				currency: ShopCurrencySchema,
 				marketLocale: Schema.String,
 				slug: Schema.String,
 			}),
@@ -243,10 +217,7 @@ export type DynamoiShopCheckoutData =
 export const DynamoiShopListOrdersInputSchema = strictWire(
 	Schema.Struct({
 		artistId: maxWire(minWire(trimWire(Schema.String), 1), 255),
-		limit: defaultWire(
-			maxWire(minWire(Schema.Finite.check(Schema.isInt()), 1), 20),
-			10,
-		),
+		limit: defaultWire(maxWire(minWire(ShopIntSchema, 1), 20), 10),
 		orderId: optionalWire(maxWire(minWire(trimWire(Schema.String), 1), 255)),
 	}),
 );

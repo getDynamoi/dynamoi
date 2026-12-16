@@ -20,6 +20,7 @@ export const MAX_SMART_LINK_ANALYTICS_RANGE_DAYS = 366;
 
 export const MobileAnalyticsRangeSchema = enumWire(["7d", "30d", "90d"]);
 
+/** @public Published npm API of `@dynamoi/mcp/insights/smart-link-analytics`; external consumers may import it. */
 export const MobileAnalyticsServiceKeySchema = enumWire([
 	"spotify",
 	"apple_music",
@@ -278,6 +279,7 @@ const StrictDynamoiGetSmartLinkInputSchema = superRefineWire(
 	validateDynamoiGetSmartLinkInput,
 );
 
+/** @public Published npm API of `@dynamoi/mcp/insights/smart-link-analytics`; external consumers may import it. */
 export const DynamoiGetSmartLinkInputSchema =
 	StrictDynamoiGetSmartLinkInputSchema;
 

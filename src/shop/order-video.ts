@@ -31,6 +31,7 @@ export const ShopReplaceVideoRequestSchema = extendWire(
 	},
 );
 
+/** @public Published npm API of `@dynamoi/mcp/shop/order-video`; external consumers may import it. */
 export const ShopVideoDestinationSchema = strictWire(
 	Schema.Struct({
 		artistId: Schema.String,

@@ -26,6 +26,7 @@ const UserIntentSummarySchema = optionalWire(
 	maxWire(trimWire(Schema.String), 500),
 );
 
+/** @public Published npm API of `@dynamoi/mcp/smart-link/smart-link-wire`; external consumers may import it. */
 export const SmartLinkStatusFiltersSchema = {
 	claimStatus: optionalWire(
 		enumWire([
@@ -42,6 +43,7 @@ export const SmartLinkStatusFiltersSchema = {
 	),
 } as const;
 
+/** @public Published npm API of `@dynamoi/mcp/smart-link/smart-link-wire`; external consumers may import it. */
 export const SmartLinkThemeSchema = enumWire([
 	"classic",
 	"brutalist",
@@ -136,7 +138,10 @@ export const SmartLinkMcpTrackingInputFields = {
 	xSaveEventId: PixelPasteInput,
 };
 
-/** Every pixel/conversion field on the Smart Link tracking input, in one list. */
+/**
+ * Every pixel/conversion field on the Smart Link tracking input, in one list.
+ * @public Published npm API of `@dynamoi/mcp/smart-link/smart-link-wire`; external consumers may import it.
+ */
 export const SMART_LINK_TRACKING_FIELD_NAMES = [
 	"googleAdsSendTo",
 	"googleAdsConversionId",
@@ -233,6 +238,7 @@ export const DynamoiUpdateSmartLinkInputSchema = superRefineWire(
 	},
 );
 
+/** @public Published npm API of `@dynamoi/mcp/smart-link/smart-link-wire`; external consumers may import it. */
 export const DynamoiUpdateSmartLinkArtistSettingsInputSchema = superRefineWire(
 	strictWire(
 		Schema.Struct({
@@ -254,6 +260,7 @@ export const DynamoiUpdateSmartLinkArtistSettingsInputSchema = superRefineWire(
 	},
 );
 
+/** @public Published npm API of `@dynamoi/mcp/smart-link/smart-link-wire`; external consumers may import it. */
 export const DynamoiUpdateSmartLinkDescriptionInputSchema = strictWire(
 	Schema.Struct({
 		clientRequestId: ClientRequestIdSchema,
@@ -266,6 +273,7 @@ export const DynamoiUpdateSmartLinkDescriptionInputSchema = strictWire(
 	}),
 );
 
+/** @public Published npm API of `@dynamoi/mcp/smart-link/smart-link-wire`; external consumers may import it. */
 export const ArtistHubSettingsShape = {
 	hubDescription: optionalWire(nullableWire(maxWire(Schema.String, 500))),
 	profileLinks: optionalWire(

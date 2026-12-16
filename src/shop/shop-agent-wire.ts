@@ -21,6 +21,7 @@ import {
 	SHOP_MAX_TARGET_COUNTRY_CODES,
 } from "../shop-limits.js";
 
+/** @public Published npm API of `@dynamoi/mcp/shop/shop-agent-wire`; external consumers may import it. */
 export const DYNAMOI_SHOP_FULL_SCOPE = "dynamoi:mcp.full" as const;
 
 const ShopIntSchema = Schema.Finite.check(Schema.isInt());
@@ -68,6 +69,7 @@ const ShopCustomSelectionInputSchema = strictWire(
 	}),
 );
 
+/** @public Published npm API of `@dynamoi/mcp/shop/shop-agent-wire`; external consumers may import it. */
 export const DynamoiShopSelectionInputSchema = Schema.Union(
 	[ShopPackageSelectionInputSchema, ShopCustomSelectionInputSchema],
 	{ mode: "oneOf" },
@@ -87,6 +89,7 @@ const ShopIncludedTargetingInputSchema = strictWire(
 	}),
 );
 
+/** @public Published npm API of `@dynamoi/mcp/shop/shop-agent-wire`; external consumers may import it. */
 export const DynamoiShopTargetingInputSchema = Schema.Union(
 	[ShopGlobalTargetingInputSchema, ShopIncludedTargetingInputSchema],
 	{ mode: "oneOf" },

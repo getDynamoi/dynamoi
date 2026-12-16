@@ -27,6 +27,7 @@ export const MetaCampaignGroupsRequestSchema = strictWire(
 	}),
 );
 
+/** @public Published npm API of `@dynamoi/mcp/campaign/meta-groups`; external consumers may import it. */
 export const MetaCampaignGroupsInputSchema = strictWire(
 	extendWire(MetaCampaignGroupsRequestSchema, { artistId: WireUuid }),
 );

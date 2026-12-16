@@ -45,11 +45,17 @@ export type YouTubeFreshnessClock =
 	| "channel_analytics"
 	| "public_snapshot";
 
+/** @public Published npm API of `@dynamoi/mcp/youtube-metrics`; external consumers may import it. */
 export const YOUTUBE_CHANNEL_ANALYTICS_LAG_DAYS = 3;
+/** @public Published npm API of `@dynamoi/mcp/youtube-metrics`; external consumers may import it. */
 export const YOUTUBE_PROVISIONAL_CONVERSION_DAYS = 2;
 
-/** Google Ads conversion action ids that carry YouTube follow-on credit. */
+/**
+ * Google Ads conversion action ids that carry YouTube follow-on credit.
+ * @public Published npm API of `@dynamoi/mcp/youtube-metrics`; external consumers may import it.
+ */
 export const YOUTUBE_FOLLOW_ON_VIEWS_CONVERSION_ACTION_ID = "7108487969";
+/** @public Published npm API of `@dynamoi/mcp/youtube-metrics`; external consumers may import it. */
 export const YOUTUBE_SUBSCRIBERS_CONVERSION_ACTION_ID = "1001375898";
 
 export const YOUTUBE_METRIC_IDS = [
@@ -153,6 +159,7 @@ export const YOUTUBE_METRIC_DICTIONARY = {
 	},
 } as const satisfies Record<YouTubeMetricId, YouTubeMetricDefinition>;
 
+/** @public Published npm API of `@dynamoi/mcp/youtube-metrics`; external consumers may import it. */
 export function getYouTubeMetric(id: YouTubeMetricId): YouTubeMetricDefinition {
 	return YOUTUBE_METRIC_DICTIONARY[id];
 }
@@ -160,6 +167,7 @@ export function getYouTubeMetric(id: YouTubeMetricId): YouTubeMetricDefinition {
 /**
  * Agent-facing knowledge. Later changes generate the server instructions, the
  * strategy resource, llms.txt and the docs glossary from these strings.
+ * @public Published npm API of `@dynamoi/mcp/youtube-metrics`; external consumers may import it.
  */
 export const YOUTUBE_AGENT_KNOWLEDGE = {
 	doNotClaim: [

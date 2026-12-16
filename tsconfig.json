@@ -10,6 +10,7 @@
 		"allowUnusedLabels": false,
 		"exactOptionalPropertyTypes": true,
 		"noUncheckedIndexedAccess": true,
+		"noUncheckedSideEffectImports": true,
 		"noImplicitOverride": true,
 		"useUnknownInCatchVariables": true,
 		"noFallthroughCasesInSwitch": true,

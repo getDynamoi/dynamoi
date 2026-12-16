@@ -1,6 +1,7 @@
 export const PROSPECTIVE_BUDGET_FUNDING_CONSENT_V7_VERSION =
 	"managed-ads-prospective-daily-v7";
 
+/** @public Published npm API of `@dynamoi/mcp/campaign/funding-consent`; external consumers may import it. */
 export const PROSPECTIVE_BUDGET_FUNDING_CONSENT_V7_COPY =
 	"Charge my default payment method daily for this campaign's budget, after my available credits, until I pause or end it.";
 
@@ -10,6 +11,7 @@ export const PROSPECTIVE_BUDGET_FUNDING_CONSENT_V7_COPY_HASH =
 export const TOTAL_BUDGET_FUNDING_CONSENT_V3_VERSION =
 	"managed-ads-total-daily-v3";
 
+/** @public Published npm API of `@dynamoi/mcp/campaign/funding-consent`; external consumers may import it. */
 export const TOTAL_BUDGET_FUNDING_CONSENT_V3_COPY =
 	"Charge my default payment method daily for this campaign, after my available credits, up to my total budget.";
 
@@ -31,6 +33,7 @@ const currentTotalFundingTerms = {
 export const PROSPECTIVE_BUDGET_FUNDING_CONSENT_VERSION =
 	currentDailyFundingTerms.version;
 
+/** @public Published npm API of `@dynamoi/mcp/campaign/funding-consent`; external consumers may import it. */
 export const PROSPECTIVE_BUDGET_FUNDING_CONSENT_COPY =
 	currentDailyFundingTerms.copy;
 
@@ -40,6 +43,7 @@ export const PROSPECTIVE_BUDGET_FUNDING_CONSENT_COPY_HASH =
 export const TOTAL_BUDGET_FUNDING_CONSENT_VERSION =
 	currentTotalFundingTerms.version;
 
+/** @public Published npm API of `@dynamoi/mcp/campaign/funding-consent`; external consumers may import it. */
 export const TOTAL_BUDGET_FUNDING_CONSENT_COPY = currentTotalFundingTerms.copy;
 
 export const TOTAL_BUDGET_FUNDING_CONSENT_COPY_HASH =

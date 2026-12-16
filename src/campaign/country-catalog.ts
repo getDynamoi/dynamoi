@@ -8,6 +8,7 @@ import {
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 
+/** @public Published npm API of `@dynamoi/mcp/campaign/country-catalog`; external consumers may import it. */
 export const DynamoiListAvailableCountriesInputSchema = strictWire(
 	Schema.Struct({
 		campaignType: enumWire(["SMART_CAMPAIGN", "YOUTUBE"]),

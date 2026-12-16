@@ -9,6 +9,7 @@ import {
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 
+/** @public Published npm API of `@dynamoi/mcp/shop/purchase-history`; external consumers may import it. */
 export const ShopHistoryCursorSchema = strictWire(
 	Schema.Struct({
 		createdAtISO: WireIsoDateTime(),
@@ -27,6 +28,7 @@ export const ShopHistoryRequestSchema = strictWire(
 	}),
 );
 
+/** @public Published npm API of `@dynamoi/mcp/shop/purchase-history`; external consumers may import it. */
 export const ShopPurchaseRowSchema = strictWire(
 	Schema.Struct({
 		id: Schema.String,

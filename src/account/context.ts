@@ -71,6 +71,7 @@ export const ARTIST_CONTEXT_CONTRACT = {
 	mcp: ARTIST_ROSTER_CONTRACT.mcp,
 } as const;
 
+/** @public Published npm API of `@dynamoi/mcp/account/context`; external consumers may import it. */
 export const DynamoiOpenWorkspaceInputSchema = strictWire(WireEmptyObject);
 
 export const MobileArtistWorkspaceResponseSchema = Schema.Struct({

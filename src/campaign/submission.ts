@@ -152,6 +152,7 @@ export const totalFundingConsentFields = {
 	),
 };
 
+/** @public Published npm API of `@dynamoi/mcp/campaign/submission`; external consumers may import it. */
 export const DynamoiLaunchCampaignInputSchema = superRefineWire(
 	strictWire(
 		Schema.Struct({

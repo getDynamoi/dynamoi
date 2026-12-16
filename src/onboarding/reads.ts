@@ -10,6 +10,7 @@ import {
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 
+/** @public Published npm API of `@dynamoi/mcp/onboarding/reads`; external consumers may import it. */
 export const PlatformStatusInputSchema = strictWire(
 	Schema.Struct({
 		artistId: formatWire(Schema.String, WireUuid),

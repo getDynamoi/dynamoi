@@ -8,6 +8,7 @@ import {
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 
+/** @public Published npm API of `@dynamoi/mcp/support/agent-feedback`; external consumers may import it. */
 export const AGENT_FEEDBACK_KINDS = [
 	"tool_problem",
 	"confusing_result",
@@ -17,8 +18,10 @@ export const AGENT_FEEDBACK_KINDS = [
 	"other",
 ] as const;
 
+/** @public Published npm API of `@dynamoi/mcp/support/agent-feedback`; external consumers may import it. */
 export const AGENT_FEEDBACK_SEVERITIES = ["low", "medium", "high"] as const;
 
+/** @public Published npm API of `@dynamoi/mcp/support/agent-feedback`; external consumers may import it. */
 export const DynamoiSendFeedbackInputSchema = strictWire(
 	Schema.Struct({
 		clientContext: optionalWire(maxWire(trimWire(Schema.String), 120)),

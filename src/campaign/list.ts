@@ -159,6 +159,7 @@ export const MinorAmountSchema = Schema.Finite.check(Schema.isInt()).check(
 	Schema.isGreaterThanOrEqualTo(0),
 );
 
+/** @public Published npm API of `@dynamoi/mcp/campaign/list`; external consumers may import it. */
 export const DynamoiListCampaignsInputSchema = strictWire(
 	Schema.Struct({
 		artistId: formatWire(Schema.String, WireUuid),
@@ -185,6 +186,7 @@ export const DynamoiListCampaignsInputSchema = strictWire(
 	}),
 );
 
+/** @public Published npm API of `@dynamoi/mcp/campaign/list`; external consumers may import it. */
 export const DynamoiGetCampaignInputSchema = strictWire(
 	Schema.Struct({
 		analyticsDateRange: optionalWire(DateRangeSchema),

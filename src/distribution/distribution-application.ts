@@ -9,6 +9,7 @@ import {
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 
+/** @public Published npm API of `@dynamoi/mcp/distribution/distribution-application`; external consumers may import it. */
 export const DynamoiApplyForDistributionInputSchema = strictWire(
 	Schema.Struct({
 		adultSignerAttestation: Schema.Literal(true),

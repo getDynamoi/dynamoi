@@ -73,6 +73,7 @@
 					"lazyPromiseInEffectSync": "error",
 					"leakingRequirements": "error",
 					"manualMetricTapToTrack": "error",
+					"mapConstToAs": "error",
 					"mapSomeCatchNoSuchElement": "error",
 					"matchBooleanToIsSuccess": "error",
 					"matchEffectToMapBoth": "error",

@@ -707,6 +707,7 @@ const emptyObjectDecoder = Schema.Unknown.check(
 		encode: SchemaGetter.passthrough(),
 	}),
 );
+/** @public Published npm API of `@dynamoi/mcp/wire-schema`; external consumers may import it. */
 export const WireVoid = Schema.declare<void>(
 	(input): input is void => input === undefined,
 	{ toCodecJson: () => undefined },

@@ -15,7 +15,10 @@ const Points = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0)).check(
 	Schema.isLessThanOrEqualTo(100),
 );
 
-/** Bands of the score at 20, 40, 60 and 80. */
+/**
+ * Bands of the score at 20, 40, 60 and 80.
+ * @public Published npm API of `@dynamoi/mcp/insights/dynamoi-score`; external consumers may import it.
+ */
 export const DynamoiScoreStageSchema = Schema.Literals([
 	"Spark",
 	"Foundation",
@@ -25,7 +28,10 @@ export const DynamoiScoreStageSchema = Schema.Literals([
 ]);
 export type DynamoiScoreStage = typeof DynamoiScoreStageSchema.Type;
 
-/** The four levers the score's eight parts belong to. */
+/**
+ * The four levers the score's eight parts belong to.
+ * @public Published npm API of `@dynamoi/mcp/insights/dynamoi-score`; external consumers may import it.
+ */
 export const DynamoiScoreLeverSchema = Schema.Literals([
 	"audience-demand",
 	"momentum",
@@ -37,6 +43,7 @@ export type DynamoiScoreLever = typeof DynamoiScoreLeverSchema.Type;
 /**
  * One lever: what its parts add to the score and what they could add given the readings there were
  * (`maxPoints` 0: none of its parts has a reading). The levers' points add up to the score.
+ * @public Published npm API of `@dynamoi/mcp/insights/dynamoi-score`; external consumers may import it.
  */
 export const DynamoiScoreLeverPointsSchema = Schema.Struct({
 	id: DynamoiScoreLeverSchema,
@@ -44,7 +51,10 @@ export const DynamoiScoreLeverPointsSchema = Schema.Struct({
 	maxPoints: Points,
 });
 
-/** Most each lever can add when every part has a reading, for the audit before a score exists. */
+/**
+ * Most each lever can add when every part has a reading, for the audit before a score exists.
+ * @public Published npm API of `@dynamoi/mcp/insights/dynamoi-score`; external consumers may import it.
+ */
 export const DynamoiScoreLeverMaximumSchema = Schema.Struct({
 	id: DynamoiScoreLeverSchema,
 	maxPoints: Points,

@@ -238,6 +238,7 @@ const MobileYouTubeCampaignContentDraftObjectSchema = Schema.Struct({
 export const MobileYouTubeCampaignContentDraftSchema =
 	MobileYouTubeCampaignContentDraftObjectSchema;
 
+/** @public Published npm API of `@dynamoi/mcp/campaign/youtube-wire`; external consumers may import it. */
 export const MobileYouTubeCampaignLocationDraftSchema = Schema.Struct({
 	countries: Schema.mutable(
 		Schema.Array(
@@ -250,6 +251,7 @@ export const MobileYouTubeCampaignLocationDraftSchema = Schema.Struct({
 	mode: enumWire(["GLOBAL", "COUNTRIES"]),
 });
 
+/** @public Published npm API of `@dynamoi/mcp/campaign/youtube-wire`; external consumers may import it. */
 export const MobileYouTubeCampaignAdCopyDraftSchema = Schema.Struct({
 	adCopy: Schema.String,
 	mode: MobileYouTubeCampaignAdCopyModeSchema,

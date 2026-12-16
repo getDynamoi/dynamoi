@@ -1,10 +1,12 @@
 import * as Schema from "effect/Schema";
 import { strictWire, trimmedWireString } from "../wire-schema.js";
 
+/** @public Published npm API of `@dynamoi/mcp/agent-discovery/protocols`; external consumers may import it. */
 export const DynamoiOpenAiSearchInputSchema = strictWire(
 	Schema.Struct({ query: trimmedWireString(1, 120) }),
 );
 
+/** @public Published npm API of `@dynamoi/mcp/agent-discovery/protocols`; external consumers may import it. */
 export const DynamoiOpenAiFetchInputSchema = strictWire(
 	Schema.Struct({ id: trimmedWireString(1, 200) }),
 );

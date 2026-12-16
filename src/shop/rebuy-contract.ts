@@ -90,6 +90,7 @@ export const ShopRebuyPresetsRequestSchema = extendWire(base, {
 	),
 });
 
+/** @public Published npm API of `@dynamoi/mcp/shop/rebuy-contract`; external consumers may import it. */
 export const ShopRebuyQuoteSchema = strictWire(
 	Schema.Struct({
 		amountCents: Schema.Finite.check(Schema.isInt()).check(
@@ -113,6 +114,7 @@ export const ShopRebuyCustomResponseSchema = strictWire(
 	Schema.Struct({ quote: ShopRebuyQuoteSchema }),
 );
 
+/** @public Published npm API of `@dynamoi/mcp/shop/rebuy-contract`; external consumers may import it. */
 export const ShopRebuyEstimateSchema = strictWire(
 	Schema.Struct({
 		key: Schema.String,
@@ -149,6 +151,7 @@ export const ShopRebuyCheckoutRequestSchema = extendWire(
 	},
 );
 
+/** @public Published npm API of `@dynamoi/mcp/shop/rebuy-contract`; external consumers may import it. */
 export const ShopRebuyProposalSchema = omitWire(
 	ShopRebuyCheckoutRequestSchema,
 	{

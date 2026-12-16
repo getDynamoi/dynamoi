@@ -1,12 +1,14 @@
 import * as Schema from "effect/Schema";
 import { maxWire, minWire, trimWire } from "../wire-schema.js";
 
+/** @public Published npm API of `@dynamoi/mcp/agent-discovery/public-try-tools`; external consumers may import it. */
 export const PublicSpotifyPopularityInputSchema = Schema.Struct({
 	spotifyUrl: maxWire(minWire(trimWire(Schema.String), 1), 2048).annotate({
 		description: "Spotify artist, album, or track URL to inspect.",
 	}),
 });
 
+/** @public Published npm API of `@dynamoi/mcp/agent-discovery/public-try-tools`; external consumers may import it. */
 export const PublicYouTubeChannelAuditInputSchema = Schema.Struct({
 	query: maxWire(minWire(trimWire(Schema.String), 1), 200).annotate({
 		description: "YouTube channel URL, @handle, channel ID, or channel name.",

@@ -45,6 +45,7 @@ const YouTubeStrategySchema = enumWire([
 	description: `YouTube campaign strategy. Labels for users: CHEAPEST_VIEWS = Views, ORGANIC_VIEWS = Watch Time, SUBSCRIBERS = Subscribers, ORGANIC_VIEWS_AND_SUBSCRIBERS = Channel Growth (default for non-monetized channels), ADSENSE_ROI = Revenue (monetized channels only).`,
 });
 
+/** @public Published npm API of `@dynamoi/mcp/campaign/youtube-draft`; external consumers may import it. */
 export const DynamoiManageYoutubeDraftInputSchema = superRefineWire(
 	strictWire(
 		Schema.Struct({

@@ -7,6 +7,7 @@ import {
 	formatWire,
 } from "../wire-schema.js";
 
+/** @public Published npm API of `@dynamoi/mcp/billing/funding-checkout`; external consumers may import it. */
 export const DynamoiAddCampaignFundsInputSchema = strictWire(
 	Schema.Struct({
 		amountMinor: Schema.Finite.check(Schema.isInt()).check(

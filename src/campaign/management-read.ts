@@ -27,6 +27,7 @@ export const CampaignManagementQuerySchema = Schema.Struct({
 	),
 });
 
+/** @public Published npm API of `@dynamoi/mcp/campaign/management-read`; external consumers may import it. */
 export const CampaignManagementInputSchema = strictWire(
 	extendWire(CampaignManagementQuerySchema, { artistId: WireUuid }),
 );

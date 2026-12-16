@@ -1,9 +1,11 @@
+/** @public Published npm API of `@dynamoi/mcp`; external consumers may import it. */
 export {
 	buildWwwAuthenticateHeader,
 	DYNAMOI_BETTER_AUTH_MCP_SCOPES,
 	DYNAMOI_MCP_TOOL_SCOPES,
 	getDynamoiToolScopes,
 } from "./auth/protected-resource.js";
+/** @public Published npm API of `@dynamoi/mcp`; external consumers may import it. */
 export {
 	PROSPECTIVE_BUDGET_FUNDING_CONSENT_COPY,
 	PROSPECTIVE_BUDGET_FUNDING_CONSENT_COPY_HASH,
@@ -12,6 +14,7 @@ export {
 	TOTAL_BUDGET_FUNDING_CONSENT_COPY_HASH,
 	TOTAL_BUDGET_FUNDING_CONSENT_VERSION,
 } from "./campaign/funding-consent.js";
+/** @public Published npm API of `@dynamoi/mcp`; external consumers may import it. */
 export {
 	type AccessRole,
 	type ApplyForDistributionData,
@@ -246,6 +249,7 @@ export {
 	YouTubeChannelDatasetSchema,
 	type YouTubeStrategyGuide,
 } from "./schemas.js";
+/** @public Published npm API of `@dynamoi/mcp`; external consumers may import it. */
 export {
 	asValidatedTextResult,
 	createDynamoiMcpServer,
@@ -262,6 +266,7 @@ export {
 	type WorkspaceData,
 	type WorkspaceReaders,
 } from "./server.js";
+/** @public Published npm API of `@dynamoi/mcp`; external consumers may import it. */
 export {
 	getYouTubeMetric,
 	YOUTUBE_AGENT_KNOWLEDGE,

@@ -1,8 +1,10 @@
 /** Public campaign policy shared by standalone adapters and backend owners. */
 export const CAMPAIGN_CREATIVE_SELECTION_LIMIT = 10;
+/** @public Published npm API of `@dynamoi/mcp/campaign-limits`; external consumers may import it. */
 export const CAMPAIGN_CREATIVE_TOTAL_SELECTION_LIMIT =
 	3 * CAMPAIGN_CREATIVE_SELECTION_LIMIT;
 export const MIN_CAMPAIGN_DAYS = 5;
+/** @public Published npm API of `@dynamoi/mcp/campaign-limits`; external consumers may import it. */
 export const MAX_SOURCE_AUDIO_MIB = 250;
 export const MAX_SOURCE_AUDIO_BYTES = MAX_SOURCE_AUDIO_MIB * 1024 * 1024;
 

@@ -25,6 +25,7 @@ export {
 } from "./server/artist-intake-tools.js";
 export { BILLING_READ_MCP } from "./billing/billing-read.js";
 export type { ChannelResults } from "./server/channel-results-schema.js";
+/** @public Published npm API of `@dynamoi/mcp/schemas`; external consumers may import it. */
 export { ChannelResultsSchema } from "./server/channel-results-schema.js";
 export { ARTIST_WORKSPACE_CONTRACT } from "./account/context.js";
 export {
@@ -38,6 +39,7 @@ export {
 	DRAFT_MEDIA_READ_TOOL_DEFINITION,
 	DraftMediaReadInputSchema,
 } from "./server/draft-media-read.js";
+/** @public Published npm API of `@dynamoi/mcp/schemas`; external consumers may import it. */
 export {
 	DRAFT_REOPEN_CONTRACT,
 	MEDIA_CATALOG_CONTRACT,
@@ -51,6 +53,7 @@ export {
 	MEDIA_MODERATION_READ_CONTRACT,
 	MediaModerationResponseSchema,
 } from "./campaign/media-moderation.js";
+/** @public Published npm API of `@dynamoi/mcp/schemas`; external consumers may import it. */
 export {
 	DYNAMOI_MCP_REGISTRY_DESCRIPTION_MAX_LENGTH,
 	DYNAMOI_MCP_SERVER_NAME,
@@ -65,6 +68,7 @@ export {
 	type OpenAiFetchData,
 	type OpenAiSearchData,
 } from "./server/openai-tools.js";
+/** @public Published npm API of `@dynamoi/mcp/schemas`; external consumers may import it. */
 export {
 	addRecoverySafetyIssues,
 	type ContactSupportData,
@@ -100,6 +104,7 @@ export {
 	DynamoiShopRebuyPresetsInputSchema,
 	SHOP_REBUY_TOOL_DEFINITIONS,
 } from "./server/shop-rebuy.js";
+/** @public Published npm API of `@dynamoi/mcp/schemas`; external consumers may import it. */
 export {
 	DYNAMOI_SHOP_FULL_SCOPE,
 	DYNAMOI_SHOP_MAX_TARGET_COUNTRY_CODES,
@@ -135,6 +140,7 @@ export {
 	SMART_LINK_THEME_PREVIEW_RESOURCE_URI,
 	SMART_LINK_THEME_PREVIEW_TOOL_DEFINITION,
 } from "./server/smart-link-theme-preview.js";
+/** @public Published npm API of `@dynamoi/mcp/schemas`; external consumers may import it. */
 export {
 	DynamoiCreateSmartLinkFromSpotifyInputSchema,
 	DynamoiCreateSmartLinksFromSpotifyArtistInputSchema,
@@ -162,6 +168,7 @@ export {
 	parseDynamoiUpdateSmartLinkReleaseSettingsInput,
 	SMART_LINK_UPDATE_OPERATION_TOOL_DEFINITIONS,
 } from "./server/smart-link-tools.js";
+/** @public Published npm API of `@dynamoi/mcp/schemas`; external consumers may import it. */
 export {
 	DYNAMOI_SUPPORT_CATEGORIES,
 	type DynamoiContactSupportInput,
@@ -171,6 +178,7 @@ export {
 	SUPPORT_TOOL_DEFINITIONS,
 } from "./server/support-tools.js";
 export { SMART_LINK_THEME_PREVIEW_CONTRACT } from "./smart-link/theme-preview.js";
+/** @public Published npm API of `@dynamoi/mcp/schemas`; external consumers may import it. */
 export {
 	DateRangeSchema,
 	DynamoiAddCampaignFundsInputSchema,
@@ -234,6 +242,7 @@ export {
 	wireJsonSchema,
 } from "./wire-schema.js";
 export { PHASE_3_TOOL_DEFINITIONS } from "./server/workflow-tools.js";
+/** @public Published npm API of `@dynamoi/mcp/schemas`; external consumers may import it. */
 export {
 	type DynamoiGetYouTubeChannelDataInput,
 	DynamoiGetYouTubeChannelDataInputSchema,
@@ -250,6 +259,7 @@ export {
 	buildYouTubeStrategyGuide,
 	YOUTUBE_CAMPAIGN_STRATEGIES_RESOURCE_URI,
 } from "./server/youtube-strategy-guide.js";
+/** @public Published npm API of `@dynamoi/mcp/schemas`; external consumers may import it. */
 export type {
 	AccessRole,
 	ApplyForDistributionData,

@@ -26,6 +26,7 @@ export const AccountDeletionWebMcpSchema = strictWire(
 	}),
 );
 
+/** @public Published npm API of `@dynamoi/mcp/account/settings`; external consumers may import it. */
 export const DeleteAccountSchema = strictWire(
 	Schema.Struct({
 		authProvider: optionalWire(

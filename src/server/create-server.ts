@@ -181,6 +181,18 @@ type DynamoiToolAnnotations = {
 	openWorldHint: boolean;
 	readOnlyHint: boolean;
 };
+function smartLinkUpdateDescription() {
+	return passthroughWire(
+		extendWire(Schema.Struct(DescriptiveEntitySchema.fields), {
+			artistId: optionalWire(Schema.String),
+			artistName: optionalWire(Schema.String),
+			defaultTheme: optionalWire(Schema.String),
+			renderQueuedCount: optionalWire(Schema.Finite),
+			renderWarning: optionalWire(nullableWire(Schema.String)),
+		}),
+	);
+}
+
 const DIRECTORY_DESCRIPTIVE_DATA_SCHEMAS = {
 	dynamoi_get_meta_campaign_groups:
 		META_CAMPAIGN_GROUPS_CONTRACT.mobile.responseSchema,
@@ -261,24 +273,8 @@ const DIRECTORY_DESCRIPTIVE_DATA_SCHEMAS = {
 			totalCount: optionalWire(Schema.Finite),
 		}),
 	),
-	dynamoi_update_smart_link_artist_settings: passthroughWire(
-		extendWire(Schema.Struct(DescriptiveEntitySchema.fields), {
-			artistId: optionalWire(Schema.String),
-			artistName: optionalWire(Schema.String),
-			defaultTheme: optionalWire(Schema.String),
-			renderQueuedCount: optionalWire(Schema.Finite),
-			renderWarning: optionalWire(nullableWire(Schema.String)),
-		}),
-	),
-	dynamoi_update_smart_link_description: passthroughWire(
-		extendWire(Schema.Struct(DescriptiveEntitySchema.fields), {
-			artistId: optionalWire(Schema.String),
-			artistName: optionalWire(Schema.String),
-			defaultTheme: optionalWire(Schema.String),
-			renderQueuedCount: optionalWire(Schema.Finite),
-			renderWarning: optionalWire(nullableWire(Schema.String)),
-		}),
-	),
+	dynamoi_update_smart_link_artist_settings: smartLinkUpdateDescription(),
+	dynamoi_update_smart_link_description: smartLinkUpdateDescription(),
 	fetch: DescriptiveEntitySchema,
 	search: passthroughWire(
 		Schema.Struct({

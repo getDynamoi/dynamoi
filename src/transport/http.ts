@@ -35,21 +35,12 @@ function methodNotAllowed(): Response {
 	);
 }
 
-function detectLegacyHttpRequest(options: HandleOptions) {
+// Interruptibility belongs to the SDK operation: connection and modern dispatch must settle.
+function sdkCall<A>(run: () => PromiseLike<A>) {
 	return Effect.tryPromise({
-		try: () => isLegacyRequest(options.request, options.parsedBody),
+		try: run,
 		catch: (cause) => new McpHostFailure({ cause }),
 	});
-}
-
-function connectLegacyTransport(
-	server: McpServer,
-	transport: WebStandardStreamableHTTPServerTransport,
-) {
-	return Effect.tryPromise({
-		try: () => server.connect(transport),
-		catch: (cause) => new McpHostFailure({ cause }),
-	}).pipe(Effect.uninterruptible);
 }
 
 function requestLegacyTransport(
@@ -88,32 +79,6 @@ function requestLegacyTransport(
 			signal.removeEventListener("abort", abort);
 		});
 	}).pipe(Effect.interruptible);
-}
-
-function closeLegacyServer(server: McpServer) {
-	return Effect.tryPromise({
-		try: () => server.close(),
-		catch: (cause) => new McpHostFailure({ cause }),
-	});
-}
-
-function readLegacyResponseChunk(
-	reader: ReadableStreamDefaultReader<Uint8Array>,
-) {
-	return Effect.tryPromise({
-		try: () => reader.read(),
-		catch: (cause) => new McpHostFailure({ cause }),
-	});
-}
-
-function cancelLegacyResponse(
-	reader: ReadableStreamDefaultReader<Uint8Array>,
-	reason: unknown,
-) {
-	return Effect.tryPromise({
-		try: () => reader.cancel(reason),
-		catch: (cause) => new McpHostFailure({ cause }),
-	});
 }
 
 // CUSTOM INTEROP SHIM (2025-era clients such as ChatGPT):
@@ -163,7 +128,7 @@ const handleLegacyRequest = Effect.fn("Mcp.serveLegacy")(function* (
 	};
 	yield* Scope.addFinalizer(
 		scope,
-		closeLegacyServer(server).pipe(
+		sdkCall(() => server.close()).pipe(
 			Effect.catch((error) => Console.error(error.cause)),
 			Effect.ensuring(
 				Effect.sync(() => signal.removeEventListener("abort", onAbort)),
@@ -172,7 +137,9 @@ const handleLegacyRequest = Effect.fn("Mcp.serveLegacy")(function* (
 	);
 
 	const response = yield* Effect.gen(function* () {
-		yield* connectLegacyTransport(server, transport);
+		yield* sdkCall(() => server.connect(transport)).pipe(
+			Effect.uninterruptible,
+		);
 		if (signal.aborted) return yield* Effect.interrupt;
 		signal.addEventListener("abort", onAbort, { once: true });
 		return yield* requestLegacyTransport(
@@ -195,7 +162,7 @@ const handleLegacyRequest = Effect.fn("Mcp.serveLegacy")(function* (
 	const pull = Effect.fn("Mcp.readLegacyResponse")(function* (
 		controller: ReadableStreamDefaultController<Uint8Array>,
 	) {
-		const chunk = yield* readLegacyResponseChunk(reader).pipe(
+		const chunk = yield* sdkCall(() => reader.read()).pipe(
 			Effect.onExit((exit) => (Exit.isFailure(exit) ? release : Effect.void)),
 		);
 		if (chunk.done) {
@@ -209,7 +176,7 @@ const handleLegacyRequest = Effect.fn("Mcp.serveLegacy")(function* (
 		pull: (controller) => runMcpHostEffect(pull(controller)),
 		cancel: (reason) =>
 			runMcpHostEffect(
-				cancelLegacyResponse(reader, reason).pipe(
+				sdkCall(() => reader.cancel(reason)).pipe(
 					Effect.ignore,
 					Effect.ensuring(release),
 				),
@@ -251,14 +218,6 @@ function getModernHandler(): McpHttpHandler {
 	return modernHandler;
 }
 
-function fetchModernRequest(handler: McpHttpHandler, options: HandleOptions) {
-	return Effect.tryPromise({
-		try: () =>
-			handler.fetch(options.request, { parsedBody: options.parsedBody }),
-		catch: (cause) => new McpHostFailure({ cause }),
-	}).pipe(Effect.uninterruptible);
-}
-
 /**
  * Serves one stateless MCP POST. 2026-07-28 requests go through the SDK's
  * per-request handler; 2025-era requests (including `initialize`) go through
@@ -277,13 +236,20 @@ export const handleMcpHttpRequestEffect = Effect.fn("Mcp.serveHttp")(function* (
 	if (options.request.method.toUpperCase() !== "POST") {
 		return methodNotAllowed();
 	}
-	const legacy = yield* detectLegacyHttpRequest(options);
+	const legacy = yield* sdkCall(() =>
+		isLegacyRequest(options.request, options.parsedBody),
+	);
 	if (legacy) return yield* handleLegacyRequest(options);
 	return yield* Effect.acquireUseRelease(
 		Effect.sync(() =>
 			modernServerFactories.set(options.request, options.createServer),
 		),
-		() => fetchModernRequest(getModernHandler(), options),
+		() => {
+			const handler = getModernHandler();
+			return sdkCall(() =>
+				handler.fetch(options.request, { parsedBody: options.parsedBody }),
+			).pipe(Effect.uninterruptible);
+		},
 		() =>
 			Effect.sync(() => {
 				modernServerFactories.delete(options.request);

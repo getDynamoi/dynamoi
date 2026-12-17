@@ -1,3 +1,4 @@
+import { flow } from "effect/Function";
 import { addWireIssue, UserIntentSummarySchema } from "../shared-schemas.js";
 import { PositiveInteger } from "../integer-wire.js";
 import { IsoCalendarDateSchema, YouTubeStrategySchema } from "./submission.js";
@@ -17,95 +18,85 @@ import {
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 
+const strictStruct = flow(Schema.Struct, strictWire);
+
 /** @public Published npm API of `@dynamoi/mcp/campaign/youtube-draft`; external consumers may import it. */
 export const DynamoiManageYoutubeDraftInputSchema = superRefineWire(
-	strictWire(
-		Schema.Struct({
-			action: enumWire([
-				"inspect",
-				"discard",
-				"setup",
-				"videos",
-				"screen",
-				"save_content",
-				"save_location",
-				"save_ad_copy",
-				"save_budget",
-			]),
-			adCopySave: optionalWire(
-				strictWire(
-					Schema.Struct({
-						adCopy: Schema.String,
-						campaignId: WireUuid,
-						mode: enumWire(["assisted", "preserve"]),
-					}),
+	strictStruct({
+		action: enumWire([
+			"inspect",
+			"discard",
+			"setup",
+			"videos",
+			"screen",
+			"save_content",
+			"save_location",
+			"save_ad_copy",
+			"save_budget",
+		]),
+		adCopySave: optionalWire(
+			strictStruct({
+				adCopy: Schema.String,
+				campaignId: WireUuid,
+				mode: enumWire(["assisted", "preserve"]),
+			}),
+		),
+		artistId: formatWire(Schema.String, WireUuid),
+		budgetSave: optionalWire(
+			strictStruct({
+				budgetAmountCents: PositiveInteger,
+				budgetAmountMinor: optionalWire(PositiveInteger),
+				budgetType: enumWire(["DAILY", "TOTAL"]),
+				campaignId: WireUuid,
+				currency: optionalWire(lengthWire(Schema.String, 3)),
+				endDate: nullableWire(
+					Schema.Union([
+						IsoCalendarDateSchema,
+						formatWire(Schema.String, WireIsoDateTime()),
+					]),
 				),
-			),
-			artistId: formatWire(Schema.String, WireUuid),
-			budgetSave: optionalWire(
-				strictWire(
-					Schema.Struct({
-						budgetAmountCents: PositiveInteger,
-						budgetAmountMinor: optionalWire(PositiveInteger),
-						budgetType: enumWire(["DAILY", "TOTAL"]),
-						campaignId: WireUuid,
-						currency: optionalWire(lengthWire(Schema.String, 3)),
-						endDate: nullableWire(
-							Schema.Union([
-								IsoCalendarDateSchema,
-								formatWire(Schema.String, WireIsoDateTime()),
-							]),
-						),
-					}),
+			}),
+		),
+		campaignId: optionalWire(formatWire(Schema.String, WireUuid)),
+		contentSave: optionalWire(
+			strictStruct({
+				campaignId: WireUuid,
+				playlistId: optionalWire(
+					nullableWire(maxWire(minWire(trimWire(Schema.String), 1), 128)),
 				),
-			),
-			campaignId: optionalWire(formatWire(Schema.String, WireUuid)),
-			contentSave: optionalWire(
-				strictWire(
-					Schema.Struct({
-						campaignId: WireUuid,
-						playlistId: optionalWire(
-							nullableWire(maxWire(minWire(trimWire(Schema.String), 1), 128)),
-						),
-						strategy: YouTubeStrategySchema,
-						videoId: maxWire(minWire(trimWire(Schema.String), 1), 100),
-					}),
-				),
-			),
-			expectedUpdatedAt: optionalWire(
-				formatWire(Schema.String, WireIsoDateTime()),
-			),
-			locationSave: optionalWire(
-				strictWire(
-					Schema.Struct({
-						campaignId: WireUuid,
-						targeting: Schema.Union([
-							strictWire(Schema.Struct({ mode: Schema.Literal("GLOBAL") })),
-							strictWire(
-								Schema.Struct({
-									countries: maxWire(
-										minWire(
-											Schema.mutable(
-												Schema.Array(lengthWire(trimWire(Schema.String), 2)),
-											),
-											1,
-										),
-										250,
-									),
-									mode: Schema.Literal("COUNTRIES"),
-								}),
+				strategy: YouTubeStrategySchema,
+				videoId: maxWire(minWire(trimWire(Schema.String), 1), 100),
+			}),
+		),
+		expectedUpdatedAt: optionalWire(
+			formatWire(Schema.String, WireIsoDateTime()),
+		),
+		locationSave: optionalWire(
+			strictStruct({
+				campaignId: WireUuid,
+				targeting: Schema.Union([
+					strictStruct({ mode: Schema.Literal("GLOBAL") }),
+					strictStruct({
+						countries: maxWire(
+							minWire(
+								Schema.mutable(
+									Schema.Array(lengthWire(trimWire(Schema.String), 2)),
+								),
+								1,
 							),
-						]),
+							250,
+						),
+						mode: Schema.Literal("COUNTRIES"),
 					}),
-				),
-			),
-			pageToken: optionalWire(
-				nullableWire(maxWire(minWire(trimWire(Schema.String), 1), 512)),
-			),
-			userIntentSummary: optionalWire(UserIntentSummarySchema),
-			videoId: optionalWire(maxWire(minWire(trimWire(Schema.String), 1), 100)),
-		}),
-	),
+				]),
+			}),
+		),
+		pageToken: optionalWire(
+			nullableWire(maxWire(minWire(trimWire(Schema.String), 1), 512)),
+		),
+		userIntentSummary: optionalWire(UserIntentSummarySchema),
+		videoId: optionalWire(maxWire(minWire(trimWire(Schema.String), 1), 100)),
+	}),
 	(data, ctx) => {
 		for (const [action, field] of [
 			["screen", "videoId"],

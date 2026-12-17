@@ -1,3 +1,4 @@
+import { flow } from "effect/Function";
 import { addWireIssue } from "../shared-schemas.js";
 import {
 	enumWire,
@@ -19,6 +20,8 @@ import {
 	SMART_CAMPAIGN_SUBMISSION_CONTRACT,
 	YouTubeStrategyKeySchema,
 } from "../campaign/submission.js";
+
+const strictStruct = flow(Schema.Struct, strictWire);
 
 export const MOBILE_YOUTUBE_CHANNEL_DATASETS = [
 	"channel_daily",
@@ -166,13 +169,11 @@ const YouTubeAdsenseSchema = strictWire(
 			Schema.Array(strictWire(MobileYouTubeAdsenseCountrySchema)),
 		),
 		formats: nullableWire(
-			strictWire(
-				Schema.Struct({
-					...MobileYouTubeAdsenseFormatsSchema.fields,
-					longForm: strictWire(MobileYouTubeAdsenseFormatSchema),
-					shorts: strictWire(MobileYouTubeAdsenseFormatSchema),
-				}),
-			),
+			strictStruct({
+				...MobileYouTubeAdsenseFormatsSchema.fields,
+				longForm: strictWire(MobileYouTubeAdsenseFormatSchema),
+				shorts: strictWire(MobileYouTubeAdsenseFormatSchema),
+			}),
 		),
 		recovery: nullableWire(strictWire(MobileYouTubeAdsenseRecoverySchema)),
 		windowDays: Schema.Finite.check(Schema.isInt()),
@@ -181,84 +182,72 @@ const YouTubeAdsenseSchema = strictWire(
 	}),
 );
 
-export const YouTubeChannelDataSchema = strictWire(
-	Schema.Struct({
-		adsense: nullableWire(YouTubeAdsenseSchema),
-		adsenseNote: Schema.String,
-		artistId: Schema.String,
-		campaigns: Schema.mutable(
-			Schema.Array(
-				strictWire(
-					Schema.Struct({
-						...omitWire(MobileYouTubeChannelDataCampaignSchema, {
-							strategyKey: true,
-							title: true,
-						}).fields,
-						promotedVideos: Schema.mutable(
-							Schema.Array(
-								strictWire(MobileYouTubeChannelDataPromotedVideoSchema),
-							),
-						),
-						strategy: strictWire(
-							Schema.Struct({
-								key: SMART_CAMPAIGN_SUBMISSION_CONTRACT.youtubeStrategyKeySchema,
-								label: Schema.String,
-							}),
-						),
-						title: MobileYouTubeChannelDataCampaignSchema.fields.title,
-					}),
+export const YouTubeChannelDataSchema = strictStruct({
+	adsense: nullableWire(YouTubeAdsenseSchema),
+	adsenseNote: Schema.String,
+	artistId: Schema.String,
+	campaigns: Schema.mutable(
+		Schema.Array(
+			strictStruct({
+				...omitWire(MobileYouTubeChannelDataCampaignSchema, {
+					strategyKey: true,
+					title: true,
+				}).fields,
+				promotedVideos: Schema.mutable(
+					Schema.Array(strictWire(MobileYouTubeChannelDataPromotedVideoSchema)),
 				),
-			),
-		),
-		channelId: Schema.String,
-		channelName: nullableWire(Schema.String),
-		coverage: strictWire(
-			Schema.Struct({
-				datasetLatestDay:
-					MobileYouTubeChannelDataCoverageSchema.fields.datasetLatestDay,
-				latestCompleteDay:
-					MobileYouTubeChannelDataCoverageSchema.fields.latestCompleteDay,
-				missingDays: MobileYouTubeChannelDataCoverageSchema.fields.missingDays,
-				note: Schema.String,
-				observedThroughDay:
-					MobileYouTubeChannelDataCoverageSchema.fields.observedThroughDay,
-				placeholderDays:
-					MobileYouTubeChannelDataCoverageSchema.fields.placeholderDays,
-				requestedEndDate:
-					MobileYouTubeChannelDataCoverageSchema.fields.requestedEndDate,
-				requestedStartDate:
-					MobileYouTubeChannelDataCoverageSchema.fields.requestedStartDate,
-				revenueThroughDay:
-					MobileYouTubeChannelDataCoverageSchema.fields.revenueThroughDay,
+				strategy: strictStruct({
+					key: SMART_CAMPAIGN_SUBMISSION_CONTRACT.youtubeStrategyKeySchema,
+					label: Schema.String,
+				}),
+				title: MobileYouTubeChannelDataCampaignSchema.fields.title,
 			}),
 		),
-		dataLagNote: Schema.String,
-		dataset: MobileYouTubeChannelDatasetSchema,
-		nextCursor: optionalWire(Schema.String),
-		notAvailable: Schema.mutable(Schema.Array(Schema.String)),
-		rowCount: minWire(Schema.Finite.check(Schema.isInt()), 0),
-		rows: optionalWire(
-			Schema.mutable(
-				Schema.Array(
-					recordWire(
+	),
+	channelId: Schema.String,
+	channelName: nullableWire(Schema.String),
+	coverage: strictStruct({
+		datasetLatestDay:
+			MobileYouTubeChannelDataCoverageSchema.fields.datasetLatestDay,
+		latestCompleteDay:
+			MobileYouTubeChannelDataCoverageSchema.fields.latestCompleteDay,
+		missingDays: MobileYouTubeChannelDataCoverageSchema.fields.missingDays,
+		note: Schema.String,
+		observedThroughDay:
+			MobileYouTubeChannelDataCoverageSchema.fields.observedThroughDay,
+		placeholderDays:
+			MobileYouTubeChannelDataCoverageSchema.fields.placeholderDays,
+		requestedEndDate:
+			MobileYouTubeChannelDataCoverageSchema.fields.requestedEndDate,
+		requestedStartDate:
+			MobileYouTubeChannelDataCoverageSchema.fields.requestedStartDate,
+		revenueThroughDay:
+			MobileYouTubeChannelDataCoverageSchema.fields.revenueThroughDay,
+	}),
+	dataLagNote: Schema.String,
+	dataset: MobileYouTubeChannelDatasetSchema,
+	nextCursor: optionalWire(Schema.String),
+	notAvailable: Schema.mutable(Schema.Array(Schema.String)),
+	rowCount: minWire(Schema.Finite.check(Schema.isInt()), 0),
+	rows: optionalWire(
+		Schema.mutable(
+			Schema.Array(
+				recordWire(
+					Schema.String,
+					Schema.Union([
 						Schema.String,
-						Schema.Union([
-							Schema.String,
-							Schema.Finite,
-							Schema.Boolean,
-							Schema.Null,
-						]),
-					),
+						Schema.Finite,
+						Schema.Boolean,
+						Schema.Null,
+					]),
 				),
 			),
 		),
-		source: strictWire(
-			Schema.Struct({ attribution: Schema.String, name: Schema.String }),
-		),
-		strategyGuideResource: optionalWire(Schema.String),
-		summary: Schema.String,
-	}),
-);
+	),
+	source: strictStruct({ attribution: Schema.String, name: Schema.String }),
+	strategyGuideResource: optionalWire(Schema.String),
+	summary: Schema.String,
+});
 
 const IsoCalendarDateSchema = refineWire(
 	Schema.String.check(
@@ -288,28 +277,26 @@ const YouTubeVideoIdSchema = Schema.String.check(
 );
 
 export const DynamoiGetYouTubeChannelDataInputSchema = superRefineWire(
-	strictWire(
-		Schema.Struct({
-			artistId: formatWire(Schema.String, WireUuid),
-			cursor: optionalWire(maxWire(minWire(Schema.String, 1), 1000)),
-			dataset: MobileYouTubeChannelDatasetSchema,
-			endDate: IsoCalendarDateSchema,
-			format: optionalWire(ToolFormatSchema),
-			limit: optionalWire(
-				maxWire(
-					minWire(Schema.Finite.check(Schema.isInt()), 1),
-					MOBILE_YOUTUBE_CHANNEL_DATA_MAX_LIMIT,
-				),
+	strictStruct({
+		artistId: formatWire(Schema.String, WireUuid),
+		cursor: optionalWire(maxWire(minWire(Schema.String, 1), 1000)),
+		dataset: MobileYouTubeChannelDatasetSchema,
+		endDate: IsoCalendarDateSchema,
+		format: optionalWire(ToolFormatSchema),
+		limit: optionalWire(
+			maxWire(
+				minWire(Schema.Finite.check(Schema.isInt()), 1),
+				MOBILE_YOUTUBE_CHANNEL_DATA_MAX_LIMIT,
 			),
-			startDate: IsoCalendarDateSchema,
-			videoIds: optionalWire(
-				maxWire(
-					minWire(Schema.mutable(Schema.Array(YouTubeVideoIdSchema)), 1),
-					MOBILE_YOUTUBE_CHANNEL_DATA_MAX_VIDEO_IDS,
-				),
+		),
+		startDate: IsoCalendarDateSchema,
+		videoIds: optionalWire(
+			maxWire(
+				minWire(Schema.mutable(Schema.Array(YouTubeVideoIdSchema)), 1),
+				MOBILE_YOUTUBE_CHANNEL_DATA_MAX_VIDEO_IDS,
 			),
-		}),
-	),
+		),
+	}),
 	(data, ctx) => {
 		if (data.startDate > data.endDate) {
 			addWireIssue(ctx, "startDate must be on or before endDate", "startDate");

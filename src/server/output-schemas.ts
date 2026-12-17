@@ -1,3 +1,4 @@
+import { flow } from "effect/Function";
 import { addWireIssue } from "../shared-schemas.js";
 import { NonNegativeInteger, PositiveInteger } from "../integer-wire.js";
 import { ResumeFundingDataSchema } from "../campaign/resume-funding.js";
@@ -33,6 +34,9 @@ import type { GetCampaignReadinessData } from "../readiness-types.js";
 import { ChannelResultsSchema } from "./channel-results-schema.js";
 
 import { YouTubeChannelDataSchema } from "./youtube-channel-data-schema.js";
+
+const strictStruct = flow(Schema.Struct, strictWire);
+
 export const SmartCampaignRecoverySelectionSchema =
 	SMART_CAMPAIGN_SUBMISSION_CONTRACT.recoverySelectionSchema;
 export const SmartCampaignRecoverySchema =
@@ -53,35 +57,27 @@ const ResultErrorCodeSchema = enumWire([
 	"OUTPUT_INVALID",
 	"UNKNOWN_EFFECT",
 ]);
-const ResultNextActionSchema = strictWire(
-	Schema.Struct({
-		field: optionalWire(maxWire(minWire(trimWire(Schema.String), 1), 120)),
-		kind: enumWire(["provide_input", "read_status", "reconnect", "handoff"]),
-		reason: optionalWire(maxWire(minWire(trimWire(Schema.String), 1), 240)),
-	}),
-);
+const ResultNextActionSchema = strictStruct({
+	field: optionalWire(maxWire(minWire(trimWire(Schema.String), 1), 120)),
+	kind: enumWire(["provide_input", "read_status", "reconnect", "handoff"]),
+	reason: optionalWire(maxWire(minWire(trimWire(Schema.String), 1), 240)),
+});
 /** Optional, additive recovery metadata for error envelopes. */
-export const ResultErrorRecoverySchema = strictWire(
-	Schema.Struct({
-		code: optionalWire(ResultErrorCodeSchema),
-		draftId: optionalWire(formatWire(Schema.String, WireUuid)),
-		failureStage: optionalWire(
-			maxWire(minWire(trimWire(Schema.String), 1), 120),
-		),
-		field: optionalWire(maxWire(minWire(trimWire(Schema.String), 1), 120)),
-		nextAction: optionalWire(ResultNextActionSchema),
-		prerequisite: optionalWire(
-			maxWire(minWire(trimWire(Schema.String), 1), 240),
-		),
-		retryAfterSeconds: optionalWire(
-			maxWire(minWire(Schema.Finite.check(Schema.isInt()), 0), 86400),
-		),
-		retryable: optionalWire(Schema.Boolean),
-		screeningResult: optionalWire(
-			maxWire(minWire(trimWire(Schema.String), 1), 120),
-		),
-	}),
-);
+export const ResultErrorRecoverySchema = strictStruct({
+	code: optionalWire(ResultErrorCodeSchema),
+	draftId: optionalWire(formatWire(Schema.String, WireUuid)),
+	failureStage: optionalWire(maxWire(minWire(trimWire(Schema.String), 1), 120)),
+	field: optionalWire(maxWire(minWire(trimWire(Schema.String), 1), 120)),
+	nextAction: optionalWire(ResultNextActionSchema),
+	prerequisite: optionalWire(maxWire(minWire(trimWire(Schema.String), 1), 240)),
+	retryAfterSeconds: optionalWire(
+		maxWire(minWire(Schema.Finite.check(Schema.isInt()), 0), 86400),
+	),
+	retryable: optionalWire(Schema.Boolean),
+	screeningResult: optionalWire(
+		maxWire(minWire(trimWire(Schema.String), 1), 120),
+	),
+});
 /**
  * Retryable recovery is reserved for a bounded rate-limit wait. Producers are
  * responsible for confirming that retrying their operation is safe to repeat.
@@ -130,16 +126,14 @@ const RESULT_ERROR_RECOVERY_FIELDS = [
 	"retryAfterSeconds",
 ] as const;
 const MoneyDisplayOutputSchema = superRefineWire(
-	strictWire(
-		Schema.Struct({
-			amount: Schema.Finite,
-			// Major-unit USD amount, present only when currency is "USD"; kept for
-			// backward compatibility — new consumers should use amount + currency.
-			amountUsd: optionalWire(Schema.Finite),
-			currency: Schema.String,
-			formatted: Schema.String,
-		}),
-	),
+	strictStruct({
+		amount: Schema.Finite,
+		// Major-unit USD amount, present only when currency is "USD"; kept for
+		// backward compatibility — new consumers should use amount + currency.
+		amountUsd: optionalWire(Schema.Finite),
+		currency: Schema.String,
+		formatted: Schema.String,
+	}),
 	(value, context) => {
 		const hasUsdAmount = value.amountUsd !== undefined;
 		if (value.currency.toUpperCase() === "USD" ? !hasUsdAmount : hasUsdAmount) {
@@ -228,68 +222,60 @@ export function createOutputEnvelopeSchema(
 	});
 }
 const AnyToolDataOutputSchema = passthroughWire(Schema.Struct({}));
-export const MediaAssetModerationOutputSchema = strictWire(
-	Schema.Struct({
-		assetId: Schema.String,
-		attemptCount: NonNegativeInteger,
-		errorCode: nullableWire(Schema.String),
-		errorMessage: nullableWire(Schema.String),
-		fileType: nullableWire(Schema.String),
-		provider: nullableWire(
-			enumWire([
-				"GOOGLE_VISION_SAFESEARCH",
-				"GOOGLE_VIDEO_INTELLIGENCE_EXPLICIT",
-				"MANUAL_ADMIN",
-				"SPECIALIST_HASH_PROVIDER",
-			]),
-		),
-		reasonCodes: Schema.mutable(Schema.Array(Schema.String)),
-		riskLevel: nullableWire(
-			enumWire(["NONE", "LOW", "MEDIUM", "HIGH", "SEVERE"]),
-		),
-		scannedAt: nullableWire(Schema.String),
-		status: enumWire([
-			"NOT_REQUIRED",
-			"PENDING",
-			"SCANNING",
-			"APPROVED",
-			"NEEDS_REVIEW",
-			"BLOCKED",
-			"SCAN_FAILED",
-			"PROVIDER_UNAVAILABLE",
+export const MediaAssetModerationOutputSchema = strictStruct({
+	assetId: Schema.String,
+	attemptCount: NonNegativeInteger,
+	errorCode: nullableWire(Schema.String),
+	errorMessage: nullableWire(Schema.String),
+	fileType: nullableWire(Schema.String),
+	provider: nullableWire(
+		enumWire([
+			"GOOGLE_VISION_SAFESEARCH",
+			"GOOGLE_VIDEO_INTELLIGENCE_EXPLICIT",
+			"MANUAL_ADMIN",
+			"SPECIALIST_HASH_PROVIDER",
 		]),
-		summary: nullableWire(recordWire(Schema.String, Schema.Unknown)),
-		verdict: nullableWire(enumWire(["APPROVED", "NEEDS_REVIEW", "BLOCKED"])),
-	}),
-);
-const MediaAssetSummaryOutputSchema = strictWire(
-	Schema.Struct({
-		aspectRatio: optionalWire(Schema.String),
-		createdAt: Schema.String,
-		fileName: optionalWire(Schema.String),
-		fileType: Schema.String,
-		height: optionalWire(Schema.Finite),
-		id: Schema.String,
-		moderation: optionalWire(MediaAssetModerationOutputSchema),
-		thumbnailUrl: optionalWire(Schema.String),
-		url: optionalWire(Schema.String),
-		urlExpiresAt: optionalWire(Schema.String),
-		width: optionalWire(Schema.Finite),
-	}),
-);
-const ListMediaAssetsDataOutputSchema = strictWire(
-	Schema.Struct({
-		assets: Schema.mutable(Schema.Array(MediaAssetSummaryOutputSchema)),
-		nextCursor: optionalWire(Schema.String),
-	}),
-);
-const ListMediaAssetsSummaryOutputSchema = strictWire(
-	Schema.Struct({
-		nextCursor: optionalWire(Schema.String),
-		summary: Schema.String,
-		totalCount: Schema.Finite,
-	}),
-);
+	),
+	reasonCodes: Schema.mutable(Schema.Array(Schema.String)),
+	riskLevel: nullableWire(
+		enumWire(["NONE", "LOW", "MEDIUM", "HIGH", "SEVERE"]),
+	),
+	scannedAt: nullableWire(Schema.String),
+	status: enumWire([
+		"NOT_REQUIRED",
+		"PENDING",
+		"SCANNING",
+		"APPROVED",
+		"NEEDS_REVIEW",
+		"BLOCKED",
+		"SCAN_FAILED",
+		"PROVIDER_UNAVAILABLE",
+	]),
+	summary: nullableWire(recordWire(Schema.String, Schema.Unknown)),
+	verdict: nullableWire(enumWire(["APPROVED", "NEEDS_REVIEW", "BLOCKED"])),
+});
+const MediaAssetSummaryOutputSchema = strictStruct({
+	aspectRatio: optionalWire(Schema.String),
+	createdAt: Schema.String,
+	fileName: optionalWire(Schema.String),
+	fileType: Schema.String,
+	height: optionalWire(Schema.Finite),
+	id: Schema.String,
+	moderation: optionalWire(MediaAssetModerationOutputSchema),
+	thumbnailUrl: optionalWire(Schema.String),
+	url: optionalWire(Schema.String),
+	urlExpiresAt: optionalWire(Schema.String),
+	width: optionalWire(Schema.Finite),
+});
+const ListMediaAssetsDataOutputSchema = strictStruct({
+	assets: Schema.mutable(Schema.Array(MediaAssetSummaryOutputSchema)),
+	nextCursor: optionalWire(Schema.String),
+});
+const ListMediaAssetsSummaryOutputSchema = strictStruct({
+	nextCursor: optionalWire(Schema.String),
+	summary: Schema.String,
+	totalCount: Schema.Finite,
+});
 const SmartLinkStatusSchemas = {
 	claimStatus: enumWire([
 		"auto_approved",
@@ -303,30 +289,28 @@ const SmartLinkStatusSchemas = {
 	takedownStatus: enumWire(["none", "active", "resolved"]),
 	theme: enumWire(["classic", "brutalist", "aurora", "cinematic"]),
 };
-const SmartLinkSummaryOutputSchema = strictWire(
-	Schema.Struct({
-		artistHubUrl: Schema.String,
-		artistId: Schema.String,
-		artistName: Schema.String,
-		claimStatus: SmartLinkStatusSchemas.claimStatus,
-		createdAt: Schema.String,
-		id: Schema.String,
-		isPublic: Schema.Boolean,
-		localizedPublicUrls: optionalWire(
-			Schema.mutable(Schema.Array(Schema.String)),
-		),
-		publicUrl: Schema.String,
-		publishState: SmartLinkStatusSchemas.publishState,
-		releaseSlug: Schema.String,
-		releaseTitle: Schema.String,
-		releaseType: Schema.String,
-		renderState: SmartLinkStatusSchemas.renderState,
-		spotifyUrl: nullableWire(Schema.String),
-		takedownStatus: SmartLinkStatusSchemas.takedownStatus,
-		theme: SmartLinkStatusSchemas.theme,
-		updatedAt: Schema.String,
-	}),
-);
+const SmartLinkSummaryOutputSchema = strictStruct({
+	artistHubUrl: Schema.String,
+	artistId: Schema.String,
+	artistName: Schema.String,
+	claimStatus: SmartLinkStatusSchemas.claimStatus,
+	createdAt: Schema.String,
+	id: Schema.String,
+	isPublic: Schema.Boolean,
+	localizedPublicUrls: optionalWire(
+		Schema.mutable(Schema.Array(Schema.String)),
+	),
+	publicUrl: Schema.String,
+	publishState: SmartLinkStatusSchemas.publishState,
+	releaseSlug: Schema.String,
+	releaseTitle: Schema.String,
+	releaseType: Schema.String,
+	renderState: SmartLinkStatusSchemas.renderState,
+	spotifyUrl: nullableWire(Schema.String),
+	takedownStatus: SmartLinkStatusSchemas.takedownStatus,
+	theme: SmartLinkStatusSchemas.theme,
+	updatedAt: Schema.String,
+});
 const SmartLinkDetailsOutputSchema = strictWire(
 	extendWire(SmartLinkSummaryOutputSchema, {
 		actionRequired: optionalWire(Schema.mutable(Schema.Array(Schema.String))),
@@ -337,65 +321,47 @@ const SmartLinkDetailsOutputSchema = strictWire(
 		warnings: optionalWire(Schema.mutable(Schema.Array(Schema.String))),
 	}),
 );
-const ListSmartLinksDataOutputSchema = strictWire(
-	Schema.Struct({
-		nextCursor: optionalWire(Schema.String),
-		smartLinks: Schema.mutable(Schema.Array(SmartLinkSummaryOutputSchema)),
-	}),
-);
-const ListSmartLinksSummaryOutputSchema = strictWire(
-	Schema.Struct({
-		nextCursor: optionalWire(Schema.String),
-		summary: Schema.String,
-		totalCount: Schema.Finite,
-	}),
-);
-const AvailableCountryOutputSchema = strictWire(
-	Schema.Struct({
-		code: Schema.String,
-		dominantLanguage: optionalWire(Schema.String),
-		googleAdsId: Schema.Finite,
-		name: Schema.String,
-	}),
-);
-const ListAvailableCountriesDataOutputSchema = strictWire(
-	Schema.Struct({
-		campaignType: enumWire(["SMART_CAMPAIGN", "YOUTUBE"]),
-		countries: Schema.mutable(Schema.Array(AvailableCountryOutputSchema)),
-		nextCursor: optionalWire(Schema.String),
-		notes: Schema.mutable(Schema.Array(Schema.String)),
-		source: enumWire(["SMART_CAMPAIGN_COUNTRIES", "GOOGLE_ADS_COUNTRIES"]),
-		totalCount: Schema.Finite,
-	}),
-);
-const SummaryCountOutputSchema = strictWire(
-	Schema.Struct({
-		nextCursor: optionalWire(Schema.String),
-		summary: Schema.String,
-		totalCount: Schema.Finite,
-	}),
-);
-const SummaryWarningsActionsOutputSchema = strictWire(
-	Schema.Struct({
-		actionRequired: optionalWire(Schema.mutable(Schema.Array(Schema.String))),
-		summary: Schema.String,
-		warnings: optionalWire(Schema.mutable(Schema.Array(Schema.String))),
-	}),
-);
+const ListSmartLinksDataOutputSchema = strictStruct({
+	nextCursor: optionalWire(Schema.String),
+	smartLinks: Schema.mutable(Schema.Array(SmartLinkSummaryOutputSchema)),
+});
+const ListSmartLinksSummaryOutputSchema = strictStruct({
+	nextCursor: optionalWire(Schema.String),
+	summary: Schema.String,
+	totalCount: Schema.Finite,
+});
+const AvailableCountryOutputSchema = strictStruct({
+	code: Schema.String,
+	dominantLanguage: optionalWire(Schema.String),
+	googleAdsId: Schema.Finite,
+	name: Schema.String,
+});
+const ListAvailableCountriesDataOutputSchema = strictStruct({
+	campaignType: enumWire(["SMART_CAMPAIGN", "YOUTUBE"]),
+	countries: Schema.mutable(Schema.Array(AvailableCountryOutputSchema)),
+	nextCursor: optionalWire(Schema.String),
+	notes: Schema.mutable(Schema.Array(Schema.String)),
+	source: enumWire(["SMART_CAMPAIGN_COUNTRIES", "GOOGLE_ADS_COUNTRIES"]),
+	totalCount: Schema.Finite,
+});
+const SummaryCountOutputSchema = strictStruct({
+	nextCursor: optionalWire(Schema.String),
+	summary: Schema.String,
+	totalCount: Schema.Finite,
+});
+const SummaryWarningsActionsOutputSchema = strictStruct({
+	actionRequired: optionalWire(Schema.mutable(Schema.Array(Schema.String))),
+	summary: Schema.String,
+	warnings: optionalWire(Schema.mutable(Schema.Array(Schema.String))),
+});
 const NormalizedTargetingOutputSchema = Schema.Union([
-	strictWire(Schema.Struct({ mode: Schema.Literal("GLOBAL") })),
-	strictWire(
-		Schema.Struct({
-			countries: Schema.mutable(
-				Schema.Array(
-					strictWire(
-						Schema.Struct({ code: Schema.String, name: Schema.String }),
-					),
-				),
-			),
-			mode: Schema.Literal("COUNTRIES"),
-		}),
-	),
+	strictStruct({ mode: Schema.Literal("GLOBAL") }),
+	strictStruct({
+		countries: Schema.mutable(
+			Schema.Array(strictStruct({ code: Schema.String, name: Schema.String })),
+		),
+		mode: Schema.Literal("COUNTRIES"),
+	}),
 ]);
 const CampaignProposalBlockerOutputSchema = Schema.Struct({
 	code: enumWire([
@@ -421,61 +387,55 @@ type CampaignReadinessOutputWithFundingPreview = GetCampaignReadinessData & {
 	fundingPreview?: (typeof CampaignFundingPreviewOutputSchema)["Type"] | null;
 };
 const GetCampaignReadinessDataOutputSchema: Schema.Codec<CampaignReadinessOutputWithFundingPreview> =
-	strictWire(
-		Schema.Struct({
-			artistId: Schema.String,
-			artistName: Schema.String,
-			blockingCodes: Schema.mutable(
-				Schema.Array(CampaignProposalBlockerOutputSchema.fields.code),
-			),
-			blockingIssues: Schema.mutable(Schema.Array(Schema.String)),
-			budgetConstraints: nullableWire(
-				strictWire(
-					Schema.Struct({
-						budgetType: nullableWire(enumWire(["DAILY", "TOTAL"])),
-						currency: lengthWire(Schema.String, 3),
-						currencyExponent: maxWire(
-							minWire(Schema.Finite.check(Schema.isInt()), 0),
-							3,
-						),
-						effectiveDailyBudgetMinor: nullableWire(NonNegativeInteger),
-						maximumBudgetMinor: nullableWire(NonNegativeInteger),
-						maximumDailyBudgetMinor: NonNegativeInteger,
-						maximumTotalBudgetMinor: NonNegativeInteger,
-						minimumBudgetMinor: nullableWire(NonNegativeInteger),
-						minimumCampaignDays: PositiveInteger,
-						minimumDailyBudgetMinor: NonNegativeInteger,
-						minimumEndDate: WireIsoDate,
-						minimumTotalBudgetMinor: NonNegativeInteger,
+	strictStruct({
+		artistId: Schema.String,
+		artistName: Schema.String,
+		blockingCodes: Schema.mutable(
+			Schema.Array(CampaignProposalBlockerOutputSchema.fields.code),
+		),
+		blockingIssues: Schema.mutable(Schema.Array(Schema.String)),
+		budgetConstraints: nullableWire(
+			strictStruct({
+				budgetType: nullableWire(enumWire(["DAILY", "TOTAL"])),
+				currency: lengthWire(Schema.String, 3),
+				currencyExponent: maxWire(
+					minWire(Schema.Finite.check(Schema.isInt()), 0),
+					3,
+				),
+				effectiveDailyBudgetMinor: nullableWire(NonNegativeInteger),
+				maximumBudgetMinor: nullableWire(NonNegativeInteger),
+				maximumDailyBudgetMinor: NonNegativeInteger,
+				maximumTotalBudgetMinor: NonNegativeInteger,
+				minimumBudgetMinor: nullableWire(NonNegativeInteger),
+				minimumCampaignDays: PositiveInteger,
+				minimumDailyBudgetMinor: NonNegativeInteger,
+				minimumEndDate: WireIsoDate,
+				minimumTotalBudgetMinor: NonNegativeInteger,
+			}),
+		),
+		campaignType: enumWire(["SMART_CAMPAIGN", "YOUTUBE"]),
+		fundingPreview: optionalWire(
+			nullableWire(CampaignFundingPreviewOutputSchema),
+		),
+		isReady: Schema.Boolean,
+		missingInputs: Schema.mutable(Schema.Array(Schema.String)),
+		normalizedTargeting: NormalizedTargetingOutputSchema,
+		proposalReadiness: optionalWire(
+			nullableWire(ProposalReadinessOutputSchema),
+		),
+		recommendedNextAction: Schema.String,
+		warnings: Schema.mutable(Schema.Array(Schema.String)),
+		youtubeEntries: optionalWire(
+			Schema.mutable(
+				Schema.Array(
+					strictStruct({
+						playlistId: optionalWire(nullableWire(Schema.String)),
+						videoId: Schema.String,
 					}),
 				),
 			),
-			campaignType: enumWire(["SMART_CAMPAIGN", "YOUTUBE"]),
-			fundingPreview: optionalWire(
-				nullableWire(CampaignFundingPreviewOutputSchema),
-			),
-			isReady: Schema.Boolean,
-			missingInputs: Schema.mutable(Schema.Array(Schema.String)),
-			normalizedTargeting: NormalizedTargetingOutputSchema,
-			proposalReadiness: optionalWire(
-				nullableWire(ProposalReadinessOutputSchema),
-			),
-			recommendedNextAction: Schema.String,
-			warnings: Schema.mutable(Schema.Array(Schema.String)),
-			youtubeEntries: optionalWire(
-				Schema.mutable(
-					Schema.Array(
-						strictWire(
-							Schema.Struct({
-								playlistId: optionalWire(nullableWire(Schema.String)),
-								videoId: Schema.String,
-							}),
-						),
-					),
-				),
-			),
-		}),
-	);
+		),
+	});
 const CreateSmartLinkFromSpotifyDataOutputSchema = strictWire(
 	extendWire(SmartLinkDetailsOutputSchema, {
 		outcome: enumWire(["created", "existing"]),
@@ -484,36 +444,32 @@ const CreateSmartLinkFromSpotifyDataOutputSchema = strictWire(
 );
 const CreateSmartLinksFromSpotifyArtistDataOutputSchema =
 	BulkSmartLinkMcpResponseSchema;
-const LaunchCampaignDataOutputSchema = strictWire(
-	Schema.Struct({
-		budget: MoneyDisplayOutputSchema,
-		budgetType: enumWire(["DAILY", "TOTAL"]),
-		campaignType: enumWire(["SMART_CAMPAIGN", "YOUTUBE"]),
-		contentTitle: Schema.String,
-		deliveryState: enumWire(["ACTIVE", "PENDING_REVIEW", "CONTENT_VALIDATION"]),
-		id: Schema.String,
-		isLive: Schema.Boolean,
-		nextSteps: Schema.mutable(Schema.Array(Schema.String)),
-		outcome: optionalWire(enumWire(["created", "replayed"])),
-		platforms: Schema.mutable(Schema.Array(Schema.String)),
-		status: Schema.String,
-		summary: Schema.String,
-		warnings: optionalWire(Schema.mutable(Schema.Array(Schema.String))),
-		youtubeEntries: optionalWire(
-			Schema.mutable(
-				Schema.Array(
-					strictWire(
-						Schema.Struct({
-							playlistId: Schema.String,
-							selectionIndex: Schema.Finite,
-							videoId: Schema.String,
-						}),
-					),
-				),
+const LaunchCampaignDataOutputSchema = strictStruct({
+	budget: MoneyDisplayOutputSchema,
+	budgetType: enumWire(["DAILY", "TOTAL"]),
+	campaignType: enumWire(["SMART_CAMPAIGN", "YOUTUBE"]),
+	contentTitle: Schema.String,
+	deliveryState: enumWire(["ACTIVE", "PENDING_REVIEW", "CONTENT_VALIDATION"]),
+	id: Schema.String,
+	isLive: Schema.Boolean,
+	nextSteps: Schema.mutable(Schema.Array(Schema.String)),
+	outcome: optionalWire(enumWire(["created", "replayed"])),
+	platforms: Schema.mutable(Schema.Array(Schema.String)),
+	status: Schema.String,
+	summary: Schema.String,
+	warnings: optionalWire(Schema.mutable(Schema.Array(Schema.String))),
+	youtubeEntries: optionalWire(
+		Schema.mutable(
+			Schema.Array(
+				strictStruct({
+					playlistId: Schema.String,
+					selectionIndex: Schema.Finite,
+					videoId: Schema.String,
+				}),
 			),
 		),
-	}),
-);
+	),
+});
 export const TeamOutputEnvelopeSchema = createOutputEnvelopeSchema(
 	AnyToolDataOutputSchema,
 	{ allowPartial: true, team: true },
@@ -544,155 +500,119 @@ export const GetCampaignOutputEnvelopeSchema = createOutputEnvelopeSchema(
 	),
 	{ allowPartial: true },
 );
-export const CampaignBudgetPreviewDataSchema = strictWire(
-	Schema.Struct({
-		phase: Schema.Literal("preview"),
-		preview: strictWire(
-			Schema.Struct({
-				action: Schema.Literal("update_budget"),
-				campaignId: Schema.String,
-				artistId: Schema.String,
-				contentTitle: Schema.String,
-				budgetType: enumWire(["DAILY", "TOTAL"]),
-				previousBudget: MoneyDisplayOutputSchema,
-				newBudget: MoneyDisplayOutputSchema,
-				endDate: nullableWire(CampaignEndDateOutputSchema),
-				expected: strictWire(
-					Schema.Struct({
-						expectedFundingHash: optionalWire(
-							Schema.String.check(
-								Schema.isPattern(/^[a-f0-9]{64}$/u, {
-									toJsonSchema: () => ({ pattern: /^[a-f0-9]{64}$/u.source }),
-								}),
-							),
-						),
+export const CampaignBudgetPreviewDataSchema = strictStruct({
+	phase: Schema.Literal("preview"),
+	preview: strictStruct({
+		action: Schema.Literal("update_budget"),
+		campaignId: Schema.String,
+		artistId: Schema.String,
+		contentTitle: Schema.String,
+		budgetType: enumWire(["DAILY", "TOTAL"]),
+		previousBudget: MoneyDisplayOutputSchema,
+		newBudget: MoneyDisplayOutputSchema,
+		endDate: nullableWire(CampaignEndDateOutputSchema),
+		expected: strictStruct({
+			expectedFundingHash: optionalWire(
+				Schema.String.check(
+					Schema.isPattern(/^[a-f0-9]{64}$/u, {
+						toJsonSchema: () => ({ pattern: /^[a-f0-9]{64}$/u.source }),
 					}),
 				),
-				review: Schema.Union([
-					DailyBudgetReviewOutputSchema,
-					TotalBudgetRaiseOutputSchema,
-				]),
-			}),
-		),
+			),
+		}),
+		review: Schema.Union([
+			DailyBudgetReviewOutputSchema,
+			TotalBudgetRaiseOutputSchema,
+		]),
 	}),
-);
+});
 export const UpdateCampaignOutputEnvelopeSchema = createOutputEnvelopeSchema(
 	Schema.Union([
 		CampaignBudgetPreviewDataSchema,
-		strictWire(
-			Schema.Struct({
-				phase: Schema.Literal("preview"),
-				preview: strictWire(
-					Schema.Struct({
-						action: enumWire(["pause", "resume", "archive", "unarchive"]),
-						campaignId: Schema.String,
-						artistId: Schema.String,
-						contentTitle: Schema.String,
-						currentStatus: Schema.String,
-						expected: strictWire(
-							Schema.Struct({
-								expectedUpdatedAt: WireIsoDateTime(),
-								expectedCurrentStatus: Schema.String,
-								expectedFundingHash: optionalWire(
-									Schema.String.check(
-										Schema.isPattern(/^[a-f0-9]{64}$/u, {
-											toJsonSchema: () => ({
-												pattern: /^[a-f0-9]{64}$/u.source,
-											}),
-										}),
-									),
-								),
+		strictStruct({
+			phase: Schema.Literal("preview"),
+			preview: strictStruct({
+				action: enumWire(["pause", "resume", "archive", "unarchive"]),
+				campaignId: Schema.String,
+				artistId: Schema.String,
+				contentTitle: Schema.String,
+				currentStatus: Schema.String,
+				expected: strictStruct({
+					expectedUpdatedAt: WireIsoDateTime(),
+					expectedCurrentStatus: Schema.String,
+					expectedFundingHash: optionalWire(
+						Schema.String.check(
+							Schema.isPattern(/^[a-f0-9]{64}$/u, {
+								toJsonSchema: () => ({
+									pattern: /^[a-f0-9]{64}$/u.source,
+								}),
 							}),
 						),
-						funding: nullableWire(
-							Schema.suspend(() => ResumeFundingDataSchema),
-						),
+					),
+				}),
+				funding: nullableWire(Schema.suspend(() => ResumeFundingDataSchema)),
+			}),
+		}),
+		strictStruct({
+			actionRequired: optionalWire(Schema.mutable(Schema.Array(Schema.String))),
+			contentTitle: Schema.String,
+			id: Schema.String,
+			newStatus: enumWire(["PAUSED", "ACTIVE"]),
+			platformResults: Schema.mutable(
+				Schema.Array(
+					strictStruct({
+						message: optionalWire(Schema.String),
+						platform: enumWire(["META", "GOOGLE"]),
+						success: Schema.Boolean,
 					}),
 				),
-			}),
-		),
-		strictWire(
-			Schema.Struct({
-				actionRequired: optionalWire(
-					Schema.mutable(Schema.Array(Schema.String)),
+			),
+			warnings: optionalWire(Schema.mutable(Schema.Array(Schema.String))),
+		}),
+		strictStruct({
+			actionRequired: optionalWire(Schema.mutable(Schema.Array(Schema.String))),
+			budgetType: enumWire(["DAILY", "TOTAL"]),
+			contentTitle: Schema.String,
+			endDate: optionalWire(CampaignEndDateOutputSchema),
+			id: Schema.String,
+			newBudget: MoneyDisplayOutputSchema,
+			previousBudget: MoneyDisplayOutputSchema,
+			warnings: optionalWire(Schema.mutable(Schema.Array(Schema.String))),
+		}),
+		strictStruct({
+			contentTitle: Schema.String,
+			didChange: Schema.Boolean,
+			endDate: nullableWire(CampaignEndDateOutputSchema),
+			id: Schema.String,
+			previousEndDate: nullableWire(CampaignEndDateOutputSchema),
+		}),
+		strictStruct({
+			campaignId: Schema.String,
+			locationTargets: Schema.mutable(
+				Schema.Array(
+					strictStruct({ code: Schema.String, name: Schema.String }),
 				),
-				contentTitle: Schema.String,
-				id: Schema.String,
-				newStatus: enumWire(["PAUSED", "ACTIVE"]),
-				platformResults: Schema.mutable(
-					Schema.Array(
-						strictWire(
-							Schema.Struct({
-								message: optionalWire(Schema.String),
-								platform: enumWire(["META", "GOOGLE"]),
-								success: Schema.Boolean,
-							}),
-						),
-					),
-				),
-				warnings: optionalWire(Schema.mutable(Schema.Array(Schema.String))),
-			}),
-		),
-		strictWire(
-			Schema.Struct({
-				actionRequired: optionalWire(
-					Schema.mutable(Schema.Array(Schema.String)),
-				),
-				budgetType: enumWire(["DAILY", "TOTAL"]),
-				contentTitle: Schema.String,
-				endDate: optionalWire(CampaignEndDateOutputSchema),
-				id: Schema.String,
-				newBudget: MoneyDisplayOutputSchema,
-				previousBudget: MoneyDisplayOutputSchema,
-				warnings: optionalWire(Schema.mutable(Schema.Array(Schema.String))),
-			}),
-		),
-		strictWire(
-			Schema.Struct({
-				contentTitle: Schema.String,
-				didChange: Schema.Boolean,
-				endDate: nullableWire(CampaignEndDateOutputSchema),
-				id: Schema.String,
-				previousEndDate: nullableWire(CampaignEndDateOutputSchema),
-			}),
-		),
-		strictWire(
-			Schema.Struct({
-				campaignId: Schema.String,
-				locationTargets: Schema.mutable(
-					Schema.Array(
-						strictWire(
-							Schema.Struct({ code: Schema.String, name: Schema.String }),
-						),
-					),
-				),
-				mode: enumWire(["GLOBAL", "COUNTRIES"]),
-			}),
-		),
-		strictWire(
-			Schema.Struct({
-				campaignId: Schema.String,
-				contentTitle: Schema.String,
-				id: Schema.String,
-				inventoryConfig: Schema.String,
-				strategy: Schema.String,
-			}),
-		),
-		strictWire(
-			Schema.Struct({
-				contentTitle: Schema.String,
-				id: Schema.String,
-				newStatus: Schema.Literal("ARCHIVED"),
-				warnings: Schema.mutable(Schema.Array(Schema.String)),
-			}),
-		),
-		strictWire(
-			Schema.Struct({
-				campaignId: Schema.String,
-				optimizeForOrganicViews: Schema.Boolean,
-				optimizeForSubscribers: Schema.Boolean,
-			}),
-		),
+			),
+			mode: enumWire(["GLOBAL", "COUNTRIES"]),
+		}),
+		strictStruct({
+			campaignId: Schema.String,
+			contentTitle: Schema.String,
+			id: Schema.String,
+			inventoryConfig: Schema.String,
+			strategy: Schema.String,
+		}),
+		strictStruct({
+			contentTitle: Schema.String,
+			id: Schema.String,
+			newStatus: Schema.Literal("ARCHIVED"),
+			warnings: Schema.mutable(Schema.Array(Schema.String)),
+		}),
+		strictStruct({
+			campaignId: Schema.String,
+			optimizeForOrganicViews: Schema.Boolean,
+			optimizeForSubscribers: Schema.Boolean,
+		}),
 	]),
 	{ allowPartial: true },
 );
@@ -709,35 +629,31 @@ export const LaunchCampaignOutputEnvelopeSchema = createOutputEnvelopeSchema(
 export const ManageYoutubeDraftOutputEnvelopeSchema = strictWire(
 	createOutputEnvelopeSchema(
 		Schema.Union([
-			strictWire(
-				Schema.Struct({
-					artistId: formatWire(Schema.String, WireUuid),
-					draft: nullableWire(
-						passthroughWire(
-							Schema.Struct({
-								campaignId: formatWire(Schema.String, WireUuid),
-								completedSteps: Schema.mutable(Schema.Array(Schema.String)),
-								content: passthroughWire(
-									Schema.Struct({
-										screening: nullableWire(
-											passthroughWire(Schema.Struct({ status: Schema.String })),
-										),
-									}),
-								),
-							}),
-						),
+			strictStruct({
+				artistId: formatWire(Schema.String, WireUuid),
+				draft: nullableWire(
+					passthroughWire(
+						Schema.Struct({
+							campaignId: formatWire(Schema.String, WireUuid),
+							completedSteps: Schema.mutable(Schema.Array(Schema.String)),
+							content: passthroughWire(
+								Schema.Struct({
+									screening: nullableWire(
+										passthroughWire(Schema.Struct({ status: Schema.String })),
+									),
+								}),
+							),
+						}),
 					),
-					failureStage: nullableWire(Schema.String),
-					updatedAt: nullableWire(formatWire(Schema.String, WireIsoDateTime())),
-				}),
-			),
-			strictWire(
-				Schema.Struct({
-					artistId: formatWire(Schema.String, WireUuid),
-					campaignId: formatWire(Schema.String, WireUuid),
-					discarded: Schema.Literal(true),
-				}),
-			),
+				),
+				failureStage: nullableWire(Schema.String),
+				updatedAt: nullableWire(formatWire(Schema.String, WireIsoDateTime())),
+			}),
+			strictStruct({
+				artistId: formatWire(Schema.String, WireUuid),
+				campaignId: formatWire(Schema.String, WireUuid),
+				discarded: Schema.Literal(true),
+			}),
 		]),
 	).mapFields(
 		(fields) => ({
@@ -773,12 +689,10 @@ export type ContactSupportData = (typeof ContactSupportDataSchema)["Type"];
 export const ContactSupportOutputEnvelopeSchema = createOutputEnvelopeSchema(
 	ContactSupportDataSchema,
 );
-export const SendFeedbackDataSchema = strictWire(
-	Schema.Struct({
-		message: Schema.Literal("Thanks — recorded."),
-		status: Schema.Literal("recorded"),
-	}),
-);
+export const SendFeedbackDataSchema = strictStruct({
+	message: Schema.Literal("Thanks — recorded."),
+	status: Schema.Literal("recorded"),
+});
 export type SendFeedbackData = (typeof SendFeedbackDataSchema)["Type"];
 export const SendFeedbackOutputEnvelopeSchema = createOutputEnvelopeSchema(
 	SendFeedbackDataSchema,

@@ -1,3 +1,4 @@
+import { flow } from "effect/Function";
 import {
 	addWireIssue,
 	ClientRequestIdSchema,
@@ -22,6 +23,8 @@ import { SmartLinkSearchQuerySchema } from "./list-native.js";
 import { ToolFormatSchema } from "../account/mcp.js";
 import { SMART_LINK_ANALYTICS_CONTRACT } from "../insights/smart-link-analytics.js";
 import { BulkSmartLinkRequestSchema } from "./intake-native.js";
+
+const strictStruct = flow(Schema.Struct, strictWire);
 
 const RequiredClientRequestIdSchema = formatWire(Schema.String, WireUuid);
 
@@ -50,16 +53,14 @@ export const SmartLinkThemeSchema = enumWire([
 	"cinematic",
 ]);
 
-export const DynamoiCreateSmartLinkFromSpotifyInputSchema = strictWire(
-	Schema.Struct({
-		artistId: formatWire(Schema.String, WireUuid),
-		clientRequestId: optionalWire(RequiredClientRequestIdSchema),
-		customDescription: optionalWire(maxWire(trimWire(Schema.String), 500)),
-		format: optionalWire(ToolFormatSchema),
-		spotifyUrl: maxWire(minWire(trimWire(Schema.String), 1), 500),
-		userIntentSummary: UserIntentSummarySchema,
-	}),
-);
+export const DynamoiCreateSmartLinkFromSpotifyInputSchema = strictStruct({
+	artistId: formatWire(Schema.String, WireUuid),
+	clientRequestId: optionalWire(RequiredClientRequestIdSchema),
+	customDescription: optionalWire(maxWire(trimWire(Schema.String), 500)),
+	format: optionalWire(ToolFormatSchema),
+	spotifyUrl: maxWire(minWire(trimWire(Schema.String), 1), 500),
+	userIntentSummary: UserIntentSummarySchema,
+});
 
 export const DynamoiCreateSmartLinksFromSpotifyArtistInputSchema = strictWire(
 	extendWire(BulkSmartLinkRequestSchema, {
@@ -68,28 +69,24 @@ export const DynamoiCreateSmartLinksFromSpotifyArtistInputSchema = strictWire(
 	}),
 );
 
-export const DynamoiListSmartLinksInputSchema = strictWire(
-	Schema.Struct({
-		artistId: formatWire(Schema.String, WireUuid),
-		cursor: optionalWire(Schema.String),
-		format: optionalWire(ToolFormatSchema),
-		limit: optionalWire(
-			maxWire(minWire(Schema.Finite.check(Schema.isInt()), 1), 50),
-		),
-		query: optionalWire(SmartLinkSearchQuerySchema),
-		...SmartLinkStatusFiltersSchema,
-	}),
-);
+export const DynamoiListSmartLinksInputSchema = strictStruct({
+	artistId: formatWire(Schema.String, WireUuid),
+	cursor: optionalWire(Schema.String),
+	format: optionalWire(ToolFormatSchema),
+	limit: optionalWire(
+		maxWire(minWire(Schema.Finite.check(Schema.isInt()), 1), 50),
+	),
+	query: optionalWire(SmartLinkSearchQuerySchema),
+	...SmartLinkStatusFiltersSchema,
+});
 
 export const DynamoiGetSmartLinkInputSchema =
 	SMART_LINK_ANALYTICS_CONTRACT.mcp.definition.schema;
 
-export const DynamoiGetSmartLinkArtistSettingsInputSchema = strictWire(
-	Schema.Struct({
-		artistId: formatWire(Schema.String, WireUuid),
-		format: optionalWire(ToolFormatSchema),
-	}),
-);
+export const DynamoiGetSmartLinkArtistSettingsInputSchema = strictStruct({
+	artistId: formatWire(Schema.String, WireUuid),
+	format: optionalWire(ToolFormatSchema),
+});
 
 // Stored values are validated server-side; these caps only bound the request size.
 const PixelIdInput = optionalWire(
@@ -167,23 +164,19 @@ function hasNoTrackingField(data: {
 }
 
 export const DynamoiUpdateSmartLinkInputSchema = superRefineWire(
-	strictWire(
-		Schema.Struct({
-			action: enumWire(["update_description", "update_artist_settings"]),
-			artistId: optionalWire(formatWire(Schema.String, WireUuid)),
-			clientRequestId: ClientRequestIdSchema,
-			customDescription: optionalWire(
-				nullableWire(maxWire(Schema.String, 500)),
-			),
-			expectedUpdatedAt: optionalWire(
-				formatWire(Schema.String, WireIsoDateTime()),
-			),
-			...SmartLinkMcpTrackingInputFields,
-			playLinkId: optionalWire(formatWire(Schema.String, WireUuid)),
-			theme: optionalWire(SmartLinkThemeSchema),
-			userIntentSummary: UserIntentSummarySchema,
-		}),
-	),
+	strictStruct({
+		action: enumWire(["update_description", "update_artist_settings"]),
+		artistId: optionalWire(formatWire(Schema.String, WireUuid)),
+		clientRequestId: ClientRequestIdSchema,
+		customDescription: optionalWire(nullableWire(maxWire(Schema.String, 500))),
+		expectedUpdatedAt: optionalWire(
+			formatWire(Schema.String, WireIsoDateTime()),
+		),
+		...SmartLinkMcpTrackingInputFields,
+		playLinkId: optionalWire(formatWire(Schema.String, WireUuid)),
+		theme: optionalWire(SmartLinkThemeSchema),
+		userIntentSummary: UserIntentSummarySchema,
+	}),
 	(data, ctx) => {
 		if (
 			data.action === "update_description" &&
@@ -234,15 +227,13 @@ export const DynamoiUpdateSmartLinkInputSchema = superRefineWire(
 
 /** @public Published npm API of `@dynamoi/mcp/smart-link/smart-link-wire`; external consumers may import it. */
 export const DynamoiUpdateSmartLinkArtistSettingsInputSchema = superRefineWire(
-	strictWire(
-		Schema.Struct({
-			artistId: formatWire(Schema.String, WireUuid),
-			clientRequestId: ClientRequestIdSchema,
-			...SmartLinkMcpTrackingInputFields,
-			theme: optionalWire(SmartLinkThemeSchema),
-			userIntentSummary: UserIntentSummarySchema,
-		}),
-	),
+	strictStruct({
+		artistId: formatWire(Schema.String, WireUuid),
+		clientRequestId: ClientRequestIdSchema,
+		...SmartLinkMcpTrackingInputFields,
+		theme: optionalWire(SmartLinkThemeSchema),
+		userIntentSummary: UserIntentSummarySchema,
+	}),
 	(data, ctx) => {
 		if (data.theme === undefined && hasNoTrackingField(data)) {
 			addWireIssue(ctx, "Provide at least one setting to update", "theme");
@@ -251,17 +242,13 @@ export const DynamoiUpdateSmartLinkArtistSettingsInputSchema = superRefineWire(
 );
 
 /** @public Published npm API of `@dynamoi/mcp/smart-link/smart-link-wire`; external consumers may import it. */
-export const DynamoiUpdateSmartLinkDescriptionInputSchema = strictWire(
-	Schema.Struct({
-		clientRequestId: ClientRequestIdSchema,
-		customDescription: nullableWire(maxWire(Schema.String, 500)),
-		expectedUpdatedAt: optionalWire(
-			formatWire(Schema.String, WireIsoDateTime()),
-		),
-		playLinkId: formatWire(Schema.String, WireUuid),
-		userIntentSummary: UserIntentSummarySchema,
-	}),
-);
+export const DynamoiUpdateSmartLinkDescriptionInputSchema = strictStruct({
+	clientRequestId: ClientRequestIdSchema,
+	customDescription: nullableWire(maxWire(Schema.String, 500)),
+	expectedUpdatedAt: optionalWire(formatWire(Schema.String, WireIsoDateTime())),
+	playLinkId: formatWire(Schema.String, WireUuid),
+	userIntentSummary: UserIntentSummarySchema,
+});
 
 /** @public Published npm API of `@dynamoi/mcp/smart-link/smart-link-wire`; external consumers may import it. */
 export const ArtistHubSettingsShape = {
@@ -270,26 +257,24 @@ export const ArtistHubSettingsShape = {
 		maxWire(
 			Schema.mutable(
 				Schema.Array(
-					strictWire(
-						Schema.Struct({
-							isHidden: Schema.Boolean,
-							service: enumWire([
-								"spotify",
-								"applemusic",
-								"youtube",
-								"instagram",
-								"facebook",
-								"tiktok",
-								"soundcloud",
-								"bandcamp",
-								"deezer",
-								"tidal",
-								"boomplay",
-								"audiomack",
-							]),
-							url: nullableWire(maxWire(Schema.String, 1024)),
-						}),
-					),
+					strictStruct({
+						isHidden: Schema.Boolean,
+						service: enumWire([
+							"spotify",
+							"applemusic",
+							"youtube",
+							"instagram",
+							"facebook",
+							"tiktok",
+							"soundcloud",
+							"bandcamp",
+							"deezer",
+							"tidal",
+							"boomplay",
+							"audiomack",
+						]),
+						url: nullableWire(maxWire(Schema.String, 1024)),
+					}),
 				),
 			),
 			12,
@@ -302,17 +287,15 @@ export const ArtistHubSettingsShape = {
 } as const;
 
 const ArtistStudioSettingsHandlerInputSchema = superRefineWire(
-	strictWire(
-		Schema.Struct({
-			artistId: formatWire(Schema.String, WireUuid),
-			clientRequestId: ClientRequestIdSchema,
-			expectedVersion: optionalWire(maxWire(minWire(Schema.String, 1), 128)),
-			...SmartLinkMcpTrackingInputFields,
-			...ArtistHubSettingsShape,
-			theme: optionalWire(SmartLinkThemeSchema),
-			userIntentSummary: UserIntentSummarySchema,
-		}),
-	),
+	strictStruct({
+		artistId: formatWire(Schema.String, WireUuid),
+		clientRequestId: ClientRequestIdSchema,
+		expectedVersion: optionalWire(maxWire(minWire(Schema.String, 1), 128)),
+		...SmartLinkMcpTrackingInputFields,
+		...ArtistHubSettingsShape,
+		theme: optionalWire(SmartLinkThemeSchema),
+		userIntentSummary: UserIntentSummarySchema,
+	}),
 	(data, ctx) => {
 		if (
 			data.theme === undefined &&
@@ -331,37 +314,31 @@ export const DynamoiUpdateSmartLinkArtistHubSettingsInputSchema =
 	ArtistStudioSettingsHandlerInputSchema;
 
 export const DynamoiUpdateSmartLinkReleaseSettingsInputSchema = superRefineWire(
-	strictWire(
-		Schema.Struct({
-			clientRequestId: ClientRequestIdSchema,
-			customDescription: optionalWire(
-				nullableWire(maxWire(Schema.String, 500)),
-			),
-			expectedUpdatedAt: optionalWire(
-				formatWire(Schema.String, WireIsoDateTime()),
-			),
-			expectedVersion: optionalWire(maxWire(minWire(Schema.String, 1), 128)),
-			playLinkId: formatWire(Schema.String, WireUuid),
-			serviceOverrides: optionalWire(
-				maxWire(
-					Schema.mutable(
-						Schema.Array(
-							strictWire(
-								Schema.Struct({
-									hidden: Schema.Boolean,
-									service: maxWire(Schema.String, 32),
-									url: nullableWire(maxWire(Schema.String, 1024)),
-								}),
-							),
-						),
+	strictStruct({
+		clientRequestId: ClientRequestIdSchema,
+		customDescription: optionalWire(nullableWire(maxWire(Schema.String, 500))),
+		expectedUpdatedAt: optionalWire(
+			formatWire(Schema.String, WireIsoDateTime()),
+		),
+		expectedVersion: optionalWire(maxWire(minWire(Schema.String, 1), 128)),
+		playLinkId: formatWire(Schema.String, WireUuid),
+		serviceOverrides: optionalWire(
+			maxWire(
+				Schema.mutable(
+					Schema.Array(
+						strictStruct({
+							hidden: Schema.Boolean,
+							service: maxWire(Schema.String, 32),
+							url: nullableWire(maxWire(Schema.String, 1024)),
+						}),
 					),
-					15,
 				),
+				15,
 			),
-			userIntentSummary: UserIntentSummarySchema,
-			youtubeUrl: optionalWire(nullableWire(maxWire(Schema.String, 512))),
-		}),
-	),
+		),
+		userIntentSummary: UserIntentSummarySchema,
+		youtubeUrl: optionalWire(nullableWire(maxWire(Schema.String, 512))),
+	}),
 	(data, ctx) => {
 		if (
 			data.customDescription === undefined &&

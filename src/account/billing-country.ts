@@ -1,8 +1,8 @@
+import { strictStruct } from "../wire-collections.js";
 import {
 	nullableWire,
 	WireUuid,
 	optionalWire,
-	strictWire,
 	formatWire,
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
@@ -27,9 +27,7 @@ export const BILLING_COUNTRY_READ_CONTRACT = {
 			openWorldHint: false,
 			profiles: { directory: "advertised", full: "advertised" },
 			readOnlyHint: true,
-			schema: strictWire(
-				Schema.Struct({ artistId: formatWire(Schema.String, WireUuid) }),
-			),
+			schema: strictStruct({ artistId: formatWire(Schema.String, WireUuid) }),
 			title: "Get Artist Billing Country",
 		},
 		directoryReason: "Read-only billing country is directory-safe.",
@@ -51,14 +49,12 @@ export const BILLING_COUNTRY_SET_CONTRACT = {
 			openWorldHint: false,
 			profiles,
 			readOnlyHint: false,
-			schema: strictWire(
-				Schema.Struct({
-					artistId: formatWire(Schema.String, WireUuid),
-					confirm: optionalWire(Schema.Boolean),
-					countryCode: Schema.String,
-					expectedCountryCode: nullableWire(Schema.String),
-				}),
-			),
+			schema: strictStruct({
+				artistId: formatWire(Schema.String, WireUuid),
+				confirm: optionalWire(Schema.Boolean),
+				countryCode: Schema.String,
+				expectedCountryCode: nullableWire(Schema.String),
+			}),
 			title: "Set Artist Billing Country",
 		},
 	},

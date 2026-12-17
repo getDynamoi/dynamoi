@@ -1,3 +1,4 @@
+import { strictStruct, mutableArray } from "../wire-collections.js";
 import {
 	enumWire,
 	WireUuid,
@@ -10,22 +11,13 @@ import {
 import * as Schema from "effect/Schema";
 import { MetaAnalyticsDataSchema } from "./meta-analytics-wire.js";
 
-export const MetaCampaignGroupsRequestSchema = strictWire(
-	Schema.Struct({
-		campaignGroups: maxWire(
-			minWire(
-				Schema.mutable(
-					Schema.Array(
-						maxWire(minWire(Schema.mutable(Schema.Array(WireUuid)), 1), 20),
-					),
-				),
-				1,
-			),
-			10,
-		),
-		range: defaultWire(enumWire(["7d", "30d", "90d"]), "30d"),
-	}),
-);
+export const MetaCampaignGroupsRequestSchema = strictStruct({
+	campaignGroups: maxWire(
+		minWire(mutableArray(maxWire(minWire(mutableArray(WireUuid), 1), 20)), 1),
+		10,
+	),
+	range: defaultWire(enumWire(["7d", "30d", "90d"]), "30d"),
+});
 
 /** @public Published npm API of `@dynamoi/mcp/campaign/meta-groups`; external consumers may import it. */
 export const MetaCampaignGroupsInputSchema = strictWire(
@@ -38,7 +30,7 @@ export const MetaAnalyticsFreshnessSchema = Schema.Struct({
 });
 
 export const MetaCampaignGroupSchema = Schema.Struct({
-	campaignIds: Schema.mutable(Schema.Array(Schema.String)),
+	campaignIds: mutableArray(Schema.String),
 	data: MetaAnalyticsDataSchema,
 	freshness: MetaAnalyticsFreshnessSchema,
 });
@@ -47,7 +39,7 @@ export const MetaCampaignGroupsResponseSchema = Schema.Struct({
 	currency: Schema.Literal("USD"),
 	start: Schema.String,
 	end: Schema.String,
-	groups: Schema.mutable(Schema.Array(MetaCampaignGroupSchema)),
+	groups: mutableArray(MetaCampaignGroupSchema),
 });
 
 export const META_CAMPAIGN_GROUPS_CONTRACT = {

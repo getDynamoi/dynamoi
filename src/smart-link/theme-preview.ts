@@ -1,11 +1,6 @@
+import { strictStruct } from "../wire-collections.js";
 import { PositiveInteger, NonNegativeInteger } from "../integer-wire.js";
-import {
-	maxWire,
-	minWire,
-	optionalWire,
-	strictWire,
-	trimWire,
-} from "../wire-schema.js";
+import { maxWire, minWire, optionalWire, trimWire } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 
 const sampleText = maxWire(minWire(trimWire(Schema.String), 1), 80);
@@ -32,12 +27,10 @@ export const SMART_LINK_THEME_PREVIEW_CONTRACT = {
 			openWorldHint: false,
 			profiles: { directory: "advertised", full: "advertised" },
 			readOnlyHint: true,
-			schema: strictWire(
-				Schema.Struct({
-					artistName: optionalWire(sampleText),
-					releaseTitle: optionalWire(sampleText),
-				}),
-			),
+			schema: strictStruct({
+				artistName: optionalWire(sampleText),
+				releaseTitle: optionalWire(sampleText),
+			}),
 			title: "Preview Smart Link Themes",
 		},
 		directoryReason:

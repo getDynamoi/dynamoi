@@ -1,3 +1,4 @@
+import { mutableArray } from "../wire-collections.js";
 import { NonNegativeInteger, PositiveInteger } from "../integer-wire.js";
 import { YouTubeStrategyKeySchema } from "./submission.js";
 import {
@@ -102,7 +103,7 @@ const MobileYouTubeCampaignDraftSummarySchema = Schema.Struct({
 		nullableWire(MobileYouTubeCampaignBudgetDraftSchema),
 	),
 	campaignId: WireUuid,
-	completedSteps: Schema.mutable(Schema.Array(MobileYouTubeCampaignStepSchema)),
+	completedSteps: mutableArray(MobileYouTubeCampaignStepSchema),
 	content: Schema.suspend(() => MobileYouTubeCampaignContentDraftSchema),
 	generationJobId: nullableWire(WireUuid),
 	location: Schema.suspend(() =>
@@ -115,17 +116,13 @@ export const MobileYouTubeCampaignSetupResponseSchema = Schema.Struct({
 	budgetPresentation: optionalWire(MobileCampaignBudgetPresentationSchema),
 	artistId: Schema.String,
 	artistName: Schema.String,
-	availableCountries: Schema.mutable(
-		Schema.Array(
-			Schema.Struct({
-				code: lengthWire(Schema.String, 2),
-				name: minWire(Schema.String, 1),
-			}),
-		),
+	availableCountries: mutableArray(
+		Schema.Struct({
+			code: lengthWire(Schema.String, 2),
+			name: minWire(Schema.String, 1),
+		}),
 	),
-	blockingPrereqs: Schema.mutable(
-		Schema.Array(MobileYouTubeCampaignBlockingPrereqSchema),
-	),
+	blockingPrereqs: mutableArray(MobileYouTubeCampaignBlockingPrereqSchema),
 	budgetPolicy: Schema.Struct({
 		currency: MobileCatalogCurrencySchema,
 		currencyExponent: optionalWire(MobileCurrencyExponentSchema),
@@ -143,10 +140,8 @@ export const MobileYouTubeCampaignSetupResponseSchema = Schema.Struct({
 	draft: nullableWire(MobileYouTubeCampaignDraftSummarySchema),
 	minimumPreservedAdCopyCharacters: PositiveInteger,
 	playlistLoadStatus: enumWire(["load_error", "ready"]),
-	playlists: Schema.mutable(Schema.Array(MobileYouTubeCampaignPlaylistSchema)),
-	setupPrereqs: Schema.mutable(
-		Schema.Array(MobileYouTubeCampaignSetupPrereqSchema),
-	),
+	playlists: mutableArray(MobileYouTubeCampaignPlaylistSchema),
+	setupPrereqs: mutableArray(MobileYouTubeCampaignSetupPrereqSchema),
 	steps: Schema.mutable(
 		Schema.Tuple([
 			Schema.Literal("content"),
@@ -155,9 +150,7 @@ export const MobileYouTubeCampaignSetupResponseSchema = Schema.Struct({
 			Schema.Literal("budget"),
 		]),
 	),
-	strategies: Schema.mutable(
-		Schema.Array(MobileYouTubeCampaignStrategyOptionSchema),
-	),
+	strategies: mutableArray(MobileYouTubeCampaignStrategyOptionSchema),
 });
 
 export const MobileYouTubeCampaignVideoSchema = Schema.Struct({
@@ -179,7 +172,7 @@ const MobileYouTubeScreeningMatchSchema = Schema.Struct({
 
 export const MobileYouTubeCampaignScreeningResponseObjectSchema = Schema.Struct(
 	{
-		matches: Schema.mutable(Schema.Array(MobileYouTubeScreeningMatchSchema)),
+		matches: mutableArray(MobileYouTubeScreeningMatchSchema),
 		// Death, Harm & Tragedy alone is warning-only, including above the reject threshold.
 		status: enumWire(["clear", "warning", "rejected", "unavailable"]),
 		unavailableReason: nullableWire(
@@ -215,13 +208,11 @@ export const MobileYouTubeCampaignContentDraftSchema =
 
 /** @public Published npm API of `@dynamoi/mcp/campaign/youtube-wire`; external consumers may import it. */
 export const MobileYouTubeCampaignLocationDraftSchema = Schema.Struct({
-	countries: Schema.mutable(
-		Schema.Array(
-			Schema.Struct({
-				code: lengthWire(Schema.String, 2),
-				name: minWire(Schema.String, 1),
-			}),
-		),
+	countries: mutableArray(
+		Schema.Struct({
+			code: lengthWire(Schema.String, 2),
+			name: minWire(Schema.String, 1),
+		}),
 	),
 	mode: enumWire(["GLOBAL", "COUNTRIES"]),
 });

@@ -1,4 +1,4 @@
-import { flow } from "effect/Function";
+import { strictStruct, mutableArray } from "../wire-collections.js";
 import { addWireIssue, UserIntentSummarySchema } from "../shared-schemas.js";
 import { PositiveInteger } from "../integer-wire.js";
 import { IsoCalendarDateSchema, YouTubeStrategySchema } from "./submission.js";
@@ -11,14 +11,11 @@ import {
 	maxWire,
 	minWire,
 	optionalWire,
-	strictWire,
 	superRefineWire,
 	trimWire,
 	formatWire,
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
-
-const strictStruct = flow(Schema.Struct, strictWire);
 
 /** @public Published npm API of `@dynamoi/mcp/campaign/youtube-draft`; external consumers may import it. */
 export const DynamoiManageYoutubeDraftInputSchema = superRefineWire(
@@ -78,12 +75,7 @@ export const DynamoiManageYoutubeDraftInputSchema = superRefineWire(
 					strictStruct({ mode: Schema.Literal("GLOBAL") }),
 					strictStruct({
 						countries: maxWire(
-							minWire(
-								Schema.mutable(
-									Schema.Array(lengthWire(trimWire(Schema.String), 2)),
-								),
-								1,
-							),
+							minWire(mutableArray(lengthWire(trimWire(Schema.String), 2)), 1),
 							250,
 						),
 						mode: Schema.Literal("COUNTRIES"),

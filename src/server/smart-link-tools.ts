@@ -1,10 +1,10 @@
+import { strictStruct } from "../wire-collections.js";
 import * as Schema from "effect/Schema";
 import {
 	WireUuid,
 	formatWire,
 	optionalWire,
 	parseWire,
-	strictWire,
 	enumWire,
 } from "../wire-schema.js";
 import { ToolFormatSchema } from "../account/mcp.js";
@@ -146,12 +146,10 @@ export const FULL_SMART_LINK_STUDIO_TOOL_DEFINITIONS = [
 ] as const;
 const SmartLinkAnalyticsDateRangeSchema =
 	SMART_LINK_ANALYTICS_CONTRACT.analyticsDateRangeSchema;
-export const DynamoiGetSmartLinkAnalyticsInputSchema = strictWire(
-	Schema.Struct({
-		dateRange: optionalWire(SmartLinkAnalyticsDateRangeSchema),
-		format: optionalWire(ToolFormatSchema),
-		granularity: optionalWire(enumWire(["TOTAL", "DAILY"])),
-		includeBreakdowns: optionalWire(Schema.Boolean),
-		playLinkId: formatWire(Schema.String, WireUuid),
-	}),
-);
+export const DynamoiGetSmartLinkAnalyticsInputSchema = strictStruct({
+	dateRange: optionalWire(SmartLinkAnalyticsDateRangeSchema),
+	format: optionalWire(ToolFormatSchema),
+	granularity: optionalWire(enumWire(["TOTAL", "DAILY"])),
+	includeBreakdowns: optionalWire(Schema.Boolean),
+	playLinkId: formatWire(Schema.String, WireUuid),
+});

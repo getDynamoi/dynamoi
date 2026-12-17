@@ -1,10 +1,10 @@
+import { strictStruct, mutableArray } from "../wire-collections.js";
 import {
 	enumWire,
 	WireUuid,
 	maxWire,
 	minWire,
 	optionalWire,
-	strictWire,
 	superRefineWire,
 	trimWire,
 	formatWire,
@@ -20,42 +20,36 @@ import {
 } from "./submission.js";
 
 const DynamoiGetCampaignReadinessInputSchema = superRefineWire(
-	strictWire(
-		Schema.Struct({
-			adCopy: optionalWire(maxWire(trimWire(Schema.String), 500)),
-			artistId: formatWire(Schema.String, WireUuid),
-			budgetAmount: optionalWire(
-				Schema.Finite.check(Schema.isFinite()).check(Schema.isGreaterThan(0)),
-			),
-			budgetType: optionalWire(enumWire(["DAILY", "TOTAL"])),
-			campaignType: enumWire(["SMART_CAMPAIGN", "YOUTUBE"]),
-			contentType: optionalWire(
-				enumWire(["TRACK", "ALBUM", "PLAYLIST", "VIDEO"]),
-			),
-			endDate: optionalWire(
-				IsoCalendarDateSchema.annotate({ description: "Last day ads run" }),
-			),
-			format: optionalWire(ToolFormatSchema),
-			locationTargets: optionalWire(
-				Schema.mutable(Schema.Array(LocationTargetSchema)),
-			),
-			mediaAssetIds: optionalWire(
-				Schema.mutable(Schema.Array(formatWire(Schema.String, WireUuid))),
-			),
-			spotifyUrl: optionalWire(
-				maxWire(minWire(trimWire(Schema.String), 1), 500),
-			),
-			useAiGeneratedCopy: optionalWire(Schema.Boolean),
-			youtubeEntries: optionalWire(YouTubeEntriesSchema),
-			youtubePlaylistId: optionalWire(
-				maxWire(minWire(trimWire(Schema.String), 1), 128),
-			),
-			youtubeStrategy: optionalWire(YouTubeStrategySchema),
-			youtubeVideoId: optionalWire(
-				maxWire(minWire(trimWire(Schema.String), 1), 128),
-			),
-		}),
-	),
+	strictStruct({
+		adCopy: optionalWire(maxWire(trimWire(Schema.String), 500)),
+		artistId: formatWire(Schema.String, WireUuid),
+		budgetAmount: optionalWire(
+			Schema.Finite.check(Schema.isFinite()).check(Schema.isGreaterThan(0)),
+		),
+		budgetType: optionalWire(enumWire(["DAILY", "TOTAL"])),
+		campaignType: enumWire(["SMART_CAMPAIGN", "YOUTUBE"]),
+		contentType: optionalWire(
+			enumWire(["TRACK", "ALBUM", "PLAYLIST", "VIDEO"]),
+		),
+		endDate: optionalWire(
+			IsoCalendarDateSchema.annotate({ description: "Last day ads run" }),
+		),
+		format: optionalWire(ToolFormatSchema),
+		locationTargets: optionalWire(mutableArray(LocationTargetSchema)),
+		mediaAssetIds: optionalWire(
+			mutableArray(formatWire(Schema.String, WireUuid)),
+		),
+		spotifyUrl: optionalWire(maxWire(minWire(trimWire(Schema.String), 1), 500)),
+		useAiGeneratedCopy: optionalWire(Schema.Boolean),
+		youtubeEntries: optionalWire(YouTubeEntriesSchema),
+		youtubePlaylistId: optionalWire(
+			maxWire(minWire(trimWire(Schema.String), 1), 128),
+		),
+		youtubeStrategy: optionalWire(YouTubeStrategySchema),
+		youtubeVideoId: optionalWire(
+			maxWire(minWire(trimWire(Schema.String), 1), 128),
+		),
+	}),
 	validateYouTubeEntries,
 );
 

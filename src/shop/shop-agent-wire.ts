@@ -1,3 +1,4 @@
+import { strictStruct, mutableArray } from "../wire-collections.js";
 import {
 	enumWire,
 	nullableWire,
@@ -8,7 +9,6 @@ import {
 	maxWire,
 	minWire,
 	optionalWire,
-	strictWire,
 	trimWire,
 	formatWire,
 } from "../wire-schema.js";
@@ -36,13 +36,11 @@ export const ShopCurrencySchema = Schema.String.check(
 	}),
 );
 
-export const ShopCountryCodesSchema = Schema.mutable(
-	Schema.Array(
-		Schema.String.check(
-			Schema.isPattern(/^[A-Z]{2}$/, {
-				toJsonSchema: () => ({ pattern: /^[A-Z]{2}$/.source }),
-			}),
-		),
+export const ShopCountryCodesSchema = mutableArray(
+	Schema.String.check(
+		Schema.isPattern(/^[A-Z]{2}$/, {
+			toJsonSchema: () => ({ pattern: /^[A-Z]{2}$/.source }),
+		}),
 	),
 );
 
@@ -51,23 +49,19 @@ export const ShopCustomDurationDaysSchema = maxWire(
 	SHOP_CUSTOM_MAX_DURATION_DAYS,
 );
 
-const ShopPackageSelectionInputSchema = strictWire(
-	Schema.Struct({
-		kind: Schema.Literal("package"),
-		tier: enumWire(["starter", "standard", "premium"]),
-	}),
-);
+const ShopPackageSelectionInputSchema = strictStruct({
+	kind: Schema.Literal("package"),
+	tier: enumWire(["starter", "standard", "premium"]),
+});
 
-const ShopCustomSelectionInputSchema = strictWire(
-	Schema.Struct({
-		campaignDurationDays: ShopCustomDurationDaysSchema,
-		kind: Schema.Literal("custom"),
-		targetViews: maxWire(
-			minWire(ShopIntSchema, SHOP_CUSTOM_MIN_TARGET_VIEWS),
-			SHOP_CUSTOM_MAX_TARGET_VIEWS,
-		),
-	}),
-);
+const ShopCustomSelectionInputSchema = strictStruct({
+	campaignDurationDays: ShopCustomDurationDaysSchema,
+	kind: Schema.Literal("custom"),
+	targetViews: maxWire(
+		minWire(ShopIntSchema, SHOP_CUSTOM_MIN_TARGET_VIEWS),
+		SHOP_CUSTOM_MAX_TARGET_VIEWS,
+	),
+});
 
 /** @public Published npm API of `@dynamoi/mcp/shop/shop-agent-wire`; external consumers may import it. */
 export const DynamoiShopSelectionInputSchema = Schema.Union(
@@ -75,19 +69,17 @@ export const DynamoiShopSelectionInputSchema = Schema.Union(
 	{ mode: "oneOf" },
 ).annotate({ "x-dynamoi-oneOf": true });
 
-const ShopGlobalTargetingInputSchema = strictWire(
-	Schema.Struct({ mode: Schema.Literal("GLOBAL") }),
-);
+const ShopGlobalTargetingInputSchema = strictStruct({
+	mode: Schema.Literal("GLOBAL"),
+});
 
-const ShopIncludedTargetingInputSchema = strictWire(
-	Schema.Struct({
-		countryCodes: maxWire(
-			minWire(ShopCountryCodesSchema, 1),
-			SHOP_MAX_TARGET_COUNTRY_CODES,
-		),
-		mode: Schema.Literal("INCLUDE"),
-	}),
-);
+const ShopIncludedTargetingInputSchema = strictStruct({
+	countryCodes: maxWire(
+		minWire(ShopCountryCodesSchema, 1),
+		SHOP_MAX_TARGET_COUNTRY_CODES,
+	),
+	mode: Schema.Literal("INCLUDE"),
+});
 
 /** @public Published npm API of `@dynamoi/mcp/shop/shop-agent-wire`; external consumers may import it. */
 export const DynamoiShopTargetingInputSchema = Schema.Union(
@@ -95,116 +87,96 @@ export const DynamoiShopTargetingInputSchema = Schema.Union(
 	{ mode: "oneOf" },
 ).annotate({ "x-dynamoi-oneOf": true });
 
-export const DynamoiShopGetQuoteInputSchema = strictWire(
-	Schema.Struct({
-		marketLocale: maxWire(minWire(trimWire(Schema.String), 2), 35),
-		selection: DynamoiShopSelectionInputSchema,
-		storefrontSlug: maxWire(minWire(trimWire(Schema.String), 1), 160).check(
-			Schema.isPattern(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, {
-				toJsonSchema: () => ({ pattern: /^[a-z0-9]+(?:-[a-z0-9]+)*$/.source }),
-			}),
-		),
-		targeting: DynamoiShopTargetingInputSchema,
-		// Pay first, video later, as on every other purchase surface: omit the
-		// URL or send "" or "pending" to add the video after payment.
-		youtubeUrl: optionalWire(
-			Schema.Union([
-				Schema.Literal(""),
-				Schema.Literal("pending"),
-				maxWire(formatWire(trimWire(Schema.String), WireUrl), 500),
-			]),
-		),
-	}),
-);
+export const DynamoiShopGetQuoteInputSchema = strictStruct({
+	marketLocale: maxWire(minWire(trimWire(Schema.String), 2), 35),
+	selection: DynamoiShopSelectionInputSchema,
+	storefrontSlug: maxWire(minWire(trimWire(Schema.String), 1), 160).check(
+		Schema.isPattern(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, {
+			toJsonSchema: () => ({ pattern: /^[a-z0-9]+(?:-[a-z0-9]+)*$/.source }),
+		}),
+	),
+	targeting: DynamoiShopTargetingInputSchema,
+	// Pay first, video later, as on every other purchase surface: omit the
+	// URL or send "" or "pending" to add the video after payment.
+	youtubeUrl: optionalWire(
+		Schema.Union([
+			Schema.Literal(""),
+			Schema.Literal("pending"),
+			maxWire(formatWire(trimWire(Schema.String), WireUrl), 500),
+		]),
+	),
+});
 
-export const DynamoiShopCreateCheckoutInputSchema = strictWire(
-	Schema.Struct({
-		expectedTotal: strictWire(
-			Schema.Struct({
-				amountMinor: ShopPositiveIntSchema,
-				currency: ShopCurrencySchema,
-			}),
-		),
-		promotion: DynamoiShopGetQuoteInputSchema,
-		requestId: formatWire(Schema.String, WireUuid),
+export const DynamoiShopCreateCheckoutInputSchema = strictStruct({
+	expectedTotal: strictStruct({
+		amountMinor: ShopPositiveIntSchema,
+		currency: ShopCurrencySchema,
 	}),
-);
+	promotion: DynamoiShopGetQuoteInputSchema,
+	requestId: formatWire(Schema.String, WireUuid),
+});
 
 const ShopSelectionOutputSchema = DynamoiShopSelectionInputSchema;
 
 const ShopTargetingOutputSchema = Schema.Union(
 	[
 		ShopGlobalTargetingInputSchema,
-		strictWire(
-			Schema.Struct({
-				countryCodes: minWire(ShopCountryCodesSchema, 1),
-				mode: Schema.Literal("INCLUDE"),
-			}),
-		),
+		strictStruct({
+			countryCodes: minWire(ShopCountryCodesSchema, 1),
+			mode: Schema.Literal("INCLUDE"),
+		}),
 	],
 	{ mode: "oneOf" },
 ).annotate({ "x-dynamoi-oneOf": true });
 
-const ShopMoneyOutputSchema = strictWire(
-	Schema.Struct({
-		amountMinor: ShopPositiveIntSchema,
+const ShopMoneyOutputSchema = strictStruct({
+	amountMinor: ShopPositiveIntSchema,
+	currency: ShopCurrencySchema,
+	formatted: maxWire(minWire(Schema.String, 1), 80),
+});
+
+export const DynamoiShopQuoteDataSchema = strictStruct({
+	campaignDurationDays: nullableWire(ShopPositiveIntSchema),
+	estimatedViews: nullableWire(
+		strictStruct({
+			basis: Schema.Literal("rolling_30_day_cpv"),
+			max: ShopIntSchema.check(Schema.isGreaterThanOrEqualTo(0)),
+			min: ShopIntSchema.check(Schema.isGreaterThanOrEqualTo(0)),
+			notGuaranteed: Schema.Literal(true),
+		}),
+	),
+	kind: Schema.Literal("shop_quote"),
+	reviewRequired: Schema.Boolean,
+	selection: ShopSelectionOutputSchema,
+	storefront: strictStruct({
 		currency: ShopCurrencySchema,
-		formatted: maxWire(minWire(Schema.String, 1), 80),
+		marketLocale: Schema.String,
+		slug: Schema.String,
 	}),
-);
-
-export const DynamoiShopQuoteDataSchema = strictWire(
-	Schema.Struct({
-		campaignDurationDays: nullableWire(ShopPositiveIntSchema),
-		estimatedViews: nullableWire(
-			strictWire(
-				Schema.Struct({
-					basis: Schema.Literal("rolling_30_day_cpv"),
-					max: ShopIntSchema.check(Schema.isGreaterThanOrEqualTo(0)),
-					min: ShopIntSchema.check(Schema.isGreaterThanOrEqualTo(0)),
-					notGuaranteed: Schema.Literal(true),
+	targeting: ShopTargetingOutputSchema,
+	total: ShopMoneyOutputSchema,
+	/** Null while the video is pending; it is added after payment. */
+	video: nullableWire(
+		strictStruct({
+			normalizedUrl: formatWire(Schema.String, WireUrl),
+			videoId: Schema.String.check(
+				Schema.isPattern(/^[A-Za-z0-9_-]{11}$/, {
+					toJsonSchema: () => ({ pattern: /^[A-Za-z0-9_-]{11}$/.source }),
 				}),
 			),
-		),
-		kind: Schema.Literal("shop_quote"),
-		reviewRequired: Schema.Boolean,
-		selection: ShopSelectionOutputSchema,
-		storefront: strictWire(
-			Schema.Struct({
-				currency: ShopCurrencySchema,
-				marketLocale: Schema.String,
-				slug: Schema.String,
-			}),
-		),
-		targeting: ShopTargetingOutputSchema,
-		total: ShopMoneyOutputSchema,
-		/** Null while the video is pending; it is added after payment. */
-		video: nullableWire(
-			strictWire(
-				Schema.Struct({
-					normalizedUrl: formatWire(Schema.String, WireUrl),
-					videoId: Schema.String.check(
-						Schema.isPattern(/^[A-Za-z0-9_-]{11}$/, {
-							toJsonSchema: () => ({ pattern: /^[A-Za-z0-9_-]{11}$/.source }),
-						}),
-					),
-				}),
-			),
-		),
-	}),
-);
+		}),
+	),
+});
 
-export const DynamoiShopCheckoutDataSchema = strictWire(
-	Schema.Struct({
-		checkoutUrl: formatWire(Schema.String, WireUrl),
-		expiresAt: formatWire(Schema.String, WireIsoDateTime({ offset: true })),
-		kind: Schema.Literal("shop_checkout"),
-		orderCreated: Schema.Literal(false),
-		paymentCompleted: Schema.Literal(false),
-		status: Schema.Literal("checkout_required"),
-		total: ShopMoneyOutputSchema,
-	}),
-);
+export const DynamoiShopCheckoutDataSchema = strictStruct({
+	checkoutUrl: formatWire(Schema.String, WireUrl),
+	expiresAt: formatWire(Schema.String, WireIsoDateTime({ offset: true })),
+	kind: Schema.Literal("shop_checkout"),
+	orderCreated: Schema.Literal(false),
+	paymentCompleted: Schema.Literal(false),
+	status: Schema.Literal("checkout_required"),
+	total: ShopMoneyOutputSchema,
+});
 
 export type DynamoiShopGetQuoteInput =
 	(typeof DynamoiShopGetQuoteInputSchema)["Type"];
@@ -217,41 +189,33 @@ export type DynamoiShopQuoteData = (typeof DynamoiShopQuoteDataSchema)["Type"];
 export type DynamoiShopCheckoutData =
 	(typeof DynamoiShopCheckoutDataSchema)["Type"];
 
-export const DynamoiShopListOrdersInputSchema = strictWire(
-	Schema.Struct({
-		artistId: maxWire(minWire(trimWire(Schema.String), 1), 255),
-		limit: defaultWire(maxWire(minWire(ShopIntSchema, 1), 20), 10),
-		orderId: optionalWire(maxWire(minWire(trimWire(Schema.String), 1), 255)),
-	}),
-);
+export const DynamoiShopListOrdersInputSchema = strictStruct({
+	artistId: maxWire(minWire(trimWire(Schema.String), 1), 255),
+	limit: defaultWire(maxWire(minWire(ShopIntSchema, 1), 20), 10),
+	orderId: optionalWire(maxWire(minWire(trimWire(Schema.String), 1), 255)),
+});
 
-export const DynamoiShopOrdersDataSchema = strictWire(
-	Schema.Struct({
-		orders: maxWire(
-			Schema.mutable(
-				Schema.Array(
-					strictWire(
-						Schema.Struct({
-							campaignId: optionalWire(Schema.String),
-							campaignStatus: nullableWire(Schema.String),
-							completedAt: nullableWire(Schema.String),
-							createdAt: Schema.String,
-							deploymentCompletedAt: nullableWire(Schema.String),
-							orderId: Schema.String,
-							remedyOutcome: optionalWire(
-								nullableWire(
-									enumWire(["full_refund", "partial_refund", "no_refund"]),
-								),
-							),
-							status: Schema.String,
-						}),
+export const DynamoiShopOrdersDataSchema = strictStruct({
+	orders: maxWire(
+		mutableArray(
+			strictStruct({
+				campaignId: optionalWire(Schema.String),
+				campaignStatus: nullableWire(Schema.String),
+				completedAt: nullableWire(Schema.String),
+				createdAt: Schema.String,
+				deploymentCompletedAt: nullableWire(Schema.String),
+				orderId: Schema.String,
+				remedyOutcome: optionalWire(
+					nullableWire(
+						enumWire(["full_refund", "partial_refund", "no_refund"]),
 					),
 				),
-			),
-			20,
+				status: Schema.String,
+			}),
 		),
-	}),
-);
+		20,
+	),
+});
 
 export type DynamoiShopOrdersData =
 	(typeof DynamoiShopOrdersDataSchema)["Type"];

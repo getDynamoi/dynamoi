@@ -1,3 +1,4 @@
+import { strictStruct, mutableArray } from "../wire-collections.js";
 import {
 	enumWire,
 	nullableWire,
@@ -6,23 +7,20 @@ import {
 	maxWire,
 	minWire,
 	optionalWire,
-	strictWire,
 	formatWire,
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 
-const DynamoiGetDistributionStatusInputSchema = strictWire(
-	Schema.Struct({
-		artistId: formatWire(Schema.String, WireUuid),
-		section: enumWire([
-			"application",
-			"agreement",
-			"catalog",
-			"releases",
-			"foundation",
-		]),
-	}),
-);
+const DynamoiGetDistributionStatusInputSchema = strictStruct({
+	artistId: formatWire(Schema.String, WireUuid),
+	section: enumWire([
+		"application",
+		"agreement",
+		"catalog",
+		"releases",
+		"foundation",
+	]),
+});
 
 export const readDefinition = {
 	description:
@@ -36,41 +34,31 @@ export const readDefinition = {
 	title: "Read Distribution Status",
 } as const;
 
-export const DynamoiPrepareDistributionReleaseInputSchema = strictWire(
-	Schema.Struct({
-		artistId: formatWire(Schema.String, WireUuid),
-		desiredReleaseDate: Schema.String,
-		hasCollaborators: Schema.Boolean,
-		labelName: nullableWire(Schema.String),
-		notes: nullableWire(Schema.String),
-		releaseTitle: Schema.String,
-		releaseType: Schema.String,
-		splits: Schema.mutable(
-			Schema.Array(
-				strictWire(
-					Schema.Struct({
-						payeeEmail: Schema.String,
-						payeeName: Schema.String,
-						payeeRole: nullableWire(Schema.String),
-						sharePercent: Schema.Finite,
-					}),
-				),
-			),
-		),
-		tracks: Schema.mutable(
-			Schema.Array(
-				strictWire(
-					Schema.Struct({
-						isrc: nullableWire(Schema.String),
-						title: Schema.String,
-						trackNumber: Schema.Finite,
-						versionTitle: nullableWire(Schema.String),
-					}),
-				),
-			),
-		),
-	}),
-);
+export const DynamoiPrepareDistributionReleaseInputSchema = strictStruct({
+	artistId: formatWire(Schema.String, WireUuid),
+	desiredReleaseDate: Schema.String,
+	hasCollaborators: Schema.Boolean,
+	labelName: nullableWire(Schema.String),
+	notes: nullableWire(Schema.String),
+	releaseTitle: Schema.String,
+	releaseType: Schema.String,
+	splits: mutableArray(
+		strictStruct({
+			payeeEmail: Schema.String,
+			payeeName: Schema.String,
+			payeeRole: nullableWire(Schema.String),
+			sharePercent: Schema.Finite,
+		}),
+	),
+	tracks: mutableArray(
+		strictStruct({
+			isrc: nullableWire(Schema.String),
+			title: Schema.String,
+			trackNumber: Schema.Finite,
+			versionTitle: nullableWire(Schema.String),
+		}),
+	),
+});
 
 export const prepareDefinition = {
 	description:
@@ -90,49 +78,39 @@ const RoyaltyMonthSchema = Schema.String.check(
 	}),
 );
 
-export const DynamoiGetEarningsInputSchema = strictWire(
-	Schema.Struct({
-		action: defaultWire(
-			enumWire(["overview", "ranking", "geography", "statement"]),
-			"overview",
-		),
-		artistIds: optionalWire(
-			maxWire(
-				minWire(
-					Schema.mutable(Schema.Array(formatWire(Schema.String, WireUuid))),
-					1,
-				),
-				50,
-			),
-		),
-		axis: defaultWire(enumWire(["statement", "earned"]), "statement"),
-		countryCode: optionalWire(maxWire(Schema.String, 10)),
-		cursor: optionalWire(
-			strictWire(
-				Schema.Struct({
-					countryCode: maxWire(Schema.String, 10),
-					month: RoyaltyMonthSchema,
-					storeKey: maxWire(minWire(Schema.String, 1), 500),
-					trackKey: maxWire(minWire(Schema.String, 1), 500),
-				}),
-			),
-		),
-		dimension: defaultWire(
-			enumWire(["track", "artist", "store", "country"]),
-			"track",
-		),
-		fromMonth: RoyaltyMonthSchema,
-		limit: defaultWire(
-			maxWire(minWire(Schema.Finite.check(Schema.isInt()), 1), 300),
-			300,
-		),
-		storeFamily: optionalWire(maxWire(minWire(Schema.String, 1), 500)),
-		storeKey: optionalWire(maxWire(minWire(Schema.String, 1), 500)),
-		toMonth: RoyaltyMonthSchema,
-		trackKey: optionalWire(maxWire(minWire(Schema.String, 1), 500)),
-		withPrior: defaultWire(Schema.Boolean, true),
-	}),
-);
+export const DynamoiGetEarningsInputSchema = strictStruct({
+	action: defaultWire(
+		enumWire(["overview", "ranking", "geography", "statement"]),
+		"overview",
+	),
+	artistIds: optionalWire(
+		maxWire(minWire(mutableArray(formatWire(Schema.String, WireUuid)), 1), 50),
+	),
+	axis: defaultWire(enumWire(["statement", "earned"]), "statement"),
+	countryCode: optionalWire(maxWire(Schema.String, 10)),
+	cursor: optionalWire(
+		strictStruct({
+			countryCode: maxWire(Schema.String, 10),
+			month: RoyaltyMonthSchema,
+			storeKey: maxWire(minWire(Schema.String, 1), 500),
+			trackKey: maxWire(minWire(Schema.String, 1), 500),
+		}),
+	),
+	dimension: defaultWire(
+		enumWire(["track", "artist", "store", "country"]),
+		"track",
+	),
+	fromMonth: RoyaltyMonthSchema,
+	limit: defaultWire(
+		maxWire(minWire(Schema.Finite.check(Schema.isInt()), 1), 300),
+		300,
+	),
+	storeFamily: optionalWire(maxWire(minWire(Schema.String, 1), 500)),
+	storeKey: optionalWire(maxWire(minWire(Schema.String, 1), 500)),
+	toMonth: RoyaltyMonthSchema,
+	trackKey: optionalWire(maxWire(minWire(Schema.String, 1), 500)),
+	withPrior: defaultWire(Schema.Boolean, true),
+});
 
 export const earningsDefinition = {
 	description:

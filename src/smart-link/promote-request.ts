@@ -1,3 +1,4 @@
+import { strictStruct } from "../wire-collections.js";
 import {
 	enumWire,
 	nullableWire,
@@ -5,7 +6,6 @@ import {
 	maxWire,
 	minWire,
 	optionalWire,
-	strictWire,
 	trimWire,
 	formatWire,
 } from "../wire-schema.js";
@@ -16,49 +16,43 @@ import {
 	SmartLinkTrackingInputFields,
 } from "./smart-link-wire.js";
 
-export const DynamoiSmartLinkControlsInputSchema = strictWire(
-	Schema.Struct({
-		...CatalogPlanFields,
-		action: enumWire([
-			"sync_catalog",
-			"set_availability",
-			"update_tracking",
-			"promote_request",
-		]),
-		artistId: formatWire(Schema.String, WireUuid),
-		clientRequestId: optionalWire(formatWire(Schema.String, WireUuid)),
-		confirm: optionalWire(Schema.Boolean),
-		expectedVersion: optionalWire(maxWire(minWire(Schema.String, 1), 128)),
-		isEnabled: optionalWire(Schema.Boolean),
-		googleAdsConversionLabel:
-			SmartLinkTrackingInputFields.googleAdsConversionLabel,
-		googleAdsPageViewConversionLabel:
-			SmartLinkTrackingInputFields.googleAdsPageViewConversionLabel,
-		googleAdsSendTo: SmartLinkMcpTrackingInputFields.googleAdsSendTo,
-		ga4MeasurementId: SmartLinkTrackingInputFields.ga4MeasurementId,
-		snapPixelId: SmartLinkTrackingInputFields.snapPixelId,
-		xPixelId: SmartLinkMcpTrackingInputFields.xPixelId,
-		xConversionEventId: SmartLinkMcpTrackingInputFields.xConversionEventId,
-		spotifyPixelId: SmartLinkTrackingInputFields.spotifyPixelId,
-		redditPixelId: SmartLinkTrackingInputFields.redditPixelId,
-		googleAdsSaveConversionLabel:
-			SmartLinkMcpTrackingInputFields.googleAdsSaveConversionLabel,
-		xSaveEventId: SmartLinkMcpTrackingInputFields.xSaveEventId,
-		platform: optionalWire(nullableWire(enumWire(["ios", "android"]))),
-		playLinkId: optionalWire(minWire(trimWire(Schema.String), 1)),
-		tracking: optionalWire(
-			strictWire(
-				Schema.Struct({
-					googleAdsConversionId: nullableWire(
-						maxWire(trimWire(Schema.String), 32),
-					),
-					metaPixelId: nullableWire(maxWire(trimWire(Schema.String), 32)),
-					tiktokPixelId: nullableWire(maxWire(trimWire(Schema.String), 32)),
-				}),
-			),
-		),
-	}),
-);
+export const DynamoiSmartLinkControlsInputSchema = strictStruct({
+	...CatalogPlanFields,
+	action: enumWire([
+		"sync_catalog",
+		"set_availability",
+		"update_tracking",
+		"promote_request",
+	]),
+	artistId: formatWire(Schema.String, WireUuid),
+	clientRequestId: optionalWire(formatWire(Schema.String, WireUuid)),
+	confirm: optionalWire(Schema.Boolean),
+	expectedVersion: optionalWire(maxWire(minWire(Schema.String, 1), 128)),
+	isEnabled: optionalWire(Schema.Boolean),
+	googleAdsConversionLabel:
+		SmartLinkTrackingInputFields.googleAdsConversionLabel,
+	googleAdsPageViewConversionLabel:
+		SmartLinkTrackingInputFields.googleAdsPageViewConversionLabel,
+	googleAdsSendTo: SmartLinkMcpTrackingInputFields.googleAdsSendTo,
+	ga4MeasurementId: SmartLinkTrackingInputFields.ga4MeasurementId,
+	snapPixelId: SmartLinkTrackingInputFields.snapPixelId,
+	xPixelId: SmartLinkMcpTrackingInputFields.xPixelId,
+	xConversionEventId: SmartLinkMcpTrackingInputFields.xConversionEventId,
+	spotifyPixelId: SmartLinkTrackingInputFields.spotifyPixelId,
+	redditPixelId: SmartLinkTrackingInputFields.redditPixelId,
+	googleAdsSaveConversionLabel:
+		SmartLinkMcpTrackingInputFields.googleAdsSaveConversionLabel,
+	xSaveEventId: SmartLinkMcpTrackingInputFields.xSaveEventId,
+	platform: optionalWire(nullableWire(enumWire(["ios", "android"]))),
+	playLinkId: optionalWire(minWire(trimWire(Schema.String), 1)),
+	tracking: optionalWire(
+		strictStruct({
+			googleAdsConversionId: nullableWire(maxWire(trimWire(Schema.String), 32)),
+			metaPixelId: nullableWire(maxWire(trimWire(Schema.String), 32)),
+			tiktokPixelId: nullableWire(maxWire(trimWire(Schema.String), 32)),
+		}),
+	),
+});
 
 export const SMART_LINK_PROMOTE_CONTRACT = {
 	mcp: {

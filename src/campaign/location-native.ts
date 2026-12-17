@@ -1,3 +1,4 @@
+import { mutableArray } from "../wire-collections.js";
 import {
 	enumWire,
 	WireIsoDateTime,
@@ -17,19 +18,15 @@ const MobileSmartCampaignCountrySchema = Schema.Struct({
 });
 
 export const MobileSmartCampaignLocationDraftSchema = Schema.Struct({
-	countries: Schema.mutable(Schema.Array(MobileSmartCampaignCountrySchema)),
+	countries: mutableArray(MobileSmartCampaignCountrySchema),
 	mode: enumWire(["WORLDWIDE", "INCLUDE"]),
 });
 
 export const MobileSmartCampaignLocationResponseSchema = Schema.Struct({
 	activeStep: Schema.Literal("location"),
-	availableCountries: Schema.mutable(
-		Schema.Array(MobileSmartCampaignCountrySchema),
-	),
+	availableCountries: mutableArray(MobileSmartCampaignCountrySchema),
 	campaignId: MobileSmartCampaignUuidSchema,
 	location: MobileSmartCampaignLocationDraftSchema,
-	recommendedCountries: Schema.mutable(
-		Schema.Array(MobileSmartCampaignCountrySchema),
-	),
+	recommendedCountries: mutableArray(MobileSmartCampaignCountrySchema),
 	updatedAt: MobileSmartCampaignRevisionSchema,
 });

@@ -1,26 +1,24 @@
+import { strictStruct } from "../wire-collections.js";
 import {
 	enumWire,
 	WireUuid,
 	maxWire,
 	minWire,
 	optionalWire,
-	strictWire,
 	trimWire,
 	formatWire,
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 
 /** @public Published npm API of `@dynamoi/mcp/onboarding/reads`; external consumers may import it. */
-export const PlatformStatusInputSchema = strictWire(
-	Schema.Struct({
-		artistId: formatWire(Schema.String, WireUuid),
-		format: optionalWire(enumWire(["json", "summary"])),
-		onboardingAttemptId: optionalWire(
-			maxWire(minWire(trimWire(Schema.String), 1), 120),
-		),
-		onboardingFlow: optionalWire(enumWire(["meta", "youtube"])),
-	}),
-);
+export const PlatformStatusInputSchema = strictStruct({
+	artistId: formatWire(Schema.String, WireUuid),
+	format: optionalWire(enumWire(["json", "summary"])),
+	onboardingAttemptId: optionalWire(
+		maxWire(minWire(trimWire(Schema.String), 1), 120),
+	),
+	onboardingFlow: optionalWire(enumWire(["meta", "youtube"])),
+});
 
 export const ONBOARDING_PLATFORM_STATUS_CONTRACT = {
 	capabilityId: "onboarding_and_auth",

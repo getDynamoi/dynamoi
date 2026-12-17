@@ -1,26 +1,24 @@
+import { strictStruct } from "../wire-collections.js";
 import {
 	WireUuid,
 	lengthWire,
 	maxWire,
 	minWire,
-	strictWire,
 	trimWire,
 	formatWire,
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 
 /** @public Published npm API of `@dynamoi/mcp/distribution/distribution-application`; external consumers may import it. */
-export const DynamoiApplyForDistributionInputSchema = strictWire(
-	Schema.Struct({
-		adultSignerAttestation: Schema.Literal(true),
-		applicantCountry: lengthWire(trimWire(Schema.String), 2),
-		artistId: formatWire(Schema.String, WireUuid),
-		confirmApplicationSubmission: Schema.Literal(true),
-		payoutCountry: lengthWire(trimWire(Schema.String), 2),
-		taxResidencyCountry: lengthWire(trimWire(Schema.String), 2),
-		userIntentSummary: maxWire(minWire(trimWire(Schema.String), 1), 500),
-	}),
-);
+export const DynamoiApplyForDistributionInputSchema = strictStruct({
+	adultSignerAttestation: Schema.Literal(true),
+	applicantCountry: lengthWire(trimWire(Schema.String), 2),
+	artistId: formatWire(Schema.String, WireUuid),
+	confirmApplicationSubmission: Schema.Literal(true),
+	payoutCountry: lengthWire(trimWire(Schema.String), 2),
+	taxResidencyCountry: lengthWire(trimWire(Schema.String), 2),
+	userIntentSummary: maxWire(minWire(trimWire(Schema.String), 1), 500),
+});
 
 export const DISTRIBUTION_APPLICATION_CONTRACT = {
 	capabilityId: "distribution_application",

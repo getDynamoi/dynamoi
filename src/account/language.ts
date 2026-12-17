@@ -1,10 +1,10 @@
+import { strictStruct } from "../wire-collections.js";
 import {
 	nullableWire,
 	maxWire,
 	minWire,
 	optionalWire,
 	refineWire,
-	strictWire,
 	trimWire,
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
@@ -12,17 +12,15 @@ import * as Schema from "effect/Schema";
 export const ACCOUNT_NAME_MAX_LENGTH = 100;
 
 export const AccountProfileInputSchema = refineWire(
-	strictWire(
-		Schema.Struct({
-			confirm: optionalWire(Schema.Boolean),
-			expectedName: optionalWire(nullableWire(Schema.String)),
-			expectedPreferredLocale: optionalWire(nullableWire(Schema.String)),
-			name: optionalWire(
-				maxWire(minWire(trimWire(Schema.String), 1), ACCOUNT_NAME_MAX_LENGTH),
-			),
-			preferredLocale: optionalWire(minWire(Schema.String, 1)),
-		}),
-	),
+	strictStruct({
+		confirm: optionalWire(Schema.Boolean),
+		expectedName: optionalWire(nullableWire(Schema.String)),
+		expectedPreferredLocale: optionalWire(nullableWire(Schema.String)),
+		name: optionalWire(
+			maxWire(minWire(trimWire(Schema.String), 1), ACCOUNT_NAME_MAX_LENGTH),
+		),
+		preferredLocale: optionalWire(minWire(Schema.String, 1)),
+	}),
 	(input) => input.name !== undefined || input.preferredLocale !== undefined,
 	"Provide name or preferredLocale.",
 );

@@ -1,9 +1,9 @@
+import { strictStruct } from "../wire-collections.js";
 import {
 	enumWire,
 	maxWire,
 	minWire,
 	optionalWire,
-	strictWire,
 	trimWire,
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
@@ -22,22 +22,20 @@ export const AGENT_FEEDBACK_KINDS = [
 export const AGENT_FEEDBACK_SEVERITIES = ["low", "medium", "high"] as const;
 
 /** @public Published npm API of `@dynamoi/mcp/support/agent-feedback`; external consumers may import it. */
-export const DynamoiSendFeedbackInputSchema = strictWire(
-	Schema.Struct({
-		clientContext: optionalWire(maxWire(trimWire(Schema.String), 120)),
-		kind: enumWire(AGENT_FEEDBACK_KINDS),
-		severity: optionalWire(enumWire(AGENT_FEEDBACK_SEVERITIES)),
-		summary: maxWire(minWire(trimWire(Schema.String), 3), 500),
-		toolName: optionalWire(
-			Schema.String.check(
-				Schema.isPattern(/^[a-z][a-z0-9_]{0,63}$/, {
-					toJsonSchema: () => ({ pattern: /^[a-z][a-z0-9_]{0,63}$/.source }),
-				}),
-			),
+export const DynamoiSendFeedbackInputSchema = strictStruct({
+	clientContext: optionalWire(maxWire(trimWire(Schema.String), 120)),
+	kind: enumWire(AGENT_FEEDBACK_KINDS),
+	severity: optionalWire(enumWire(AGENT_FEEDBACK_SEVERITIES)),
+	summary: maxWire(minWire(trimWire(Schema.String), 3), 500),
+	toolName: optionalWire(
+		Schema.String.check(
+			Schema.isPattern(/^[a-z][a-z0-9_]{0,63}$/, {
+				toJsonSchema: () => ({ pattern: /^[a-z][a-z0-9_]{0,63}$/.source }),
+			}),
 		),
-		wish: optionalWire(maxWire(trimWire(Schema.String), 500)),
-	}),
-);
+	),
+	wish: optionalWire(maxWire(trimWire(Schema.String), 500)),
+});
 
 export const AGENT_FEEDBACK_CONTRACT = {
 	capabilityId: "agent_feedback",

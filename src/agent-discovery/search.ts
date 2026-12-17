@@ -1,3 +1,4 @@
+import { strictStruct } from "../wire-collections.js";
 import { addWireIssue } from "../shared-schemas.js";
 import {
 	enumWire,
@@ -5,7 +6,6 @@ import {
 	maxWire,
 	minWire,
 	optionalWire,
-	strictWire,
 	superRefineWire,
 	trimWire,
 	formatWire,
@@ -14,19 +14,17 @@ import * as Schema from "effect/Schema";
 import { ToolFormatSchema } from "../account/mcp.js";
 
 export const DynamoiSearchInputSchema = superRefineWire(
-	strictWire(
-		Schema.Struct({
-			artistId: optionalWire(formatWire(Schema.String, WireUuid)),
-			cursor: optionalWire(Schema.String),
-			format: optionalWire(ToolFormatSchema),
-			includeArchived: optionalWire(Schema.Boolean),
-			limit: optionalWire(
-				maxWire(minWire(Schema.Finite.check(Schema.isInt()), 1), 50),
-			),
-			query: optionalWire(maxWire(trimWire(Schema.String), 120)),
-			type: optionalWire(enumWire(["artist", "campaign", "smartlink"])),
-		}),
-	),
+	strictStruct({
+		artistId: optionalWire(formatWire(Schema.String, WireUuid)),
+		cursor: optionalWire(Schema.String),
+		format: optionalWire(ToolFormatSchema),
+		includeArchived: optionalWire(Schema.Boolean),
+		limit: optionalWire(
+			maxWire(minWire(Schema.Finite.check(Schema.isInt()), 1), 50),
+		),
+		query: optionalWire(maxWire(trimWire(Schema.String), 120)),
+		type: optionalWire(enumWire(["artist", "campaign", "smartlink"])),
+	}),
 	(data, ctx) => {
 		if (!(data.type || data.query)) {
 			addWireIssue(

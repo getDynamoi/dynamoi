@@ -1,4 +1,4 @@
-import { flow } from "effect/Function";
+import { strictStruct, mutableArray } from "../wire-collections.js";
 import {
 	addWireIssue,
 	ClientRequestIdSchema,
@@ -23,8 +23,6 @@ import { SmartLinkSearchQuerySchema } from "./list-native.js";
 import { ToolFormatSchema } from "../account/mcp.js";
 import { SMART_LINK_ANALYTICS_CONTRACT } from "../insights/smart-link-analytics.js";
 import { BulkSmartLinkRequestSchema } from "./intake-native.js";
-
-const strictStruct = flow(Schema.Struct, strictWire);
 
 const RequiredClientRequestIdSchema = formatWire(Schema.String, WireUuid);
 
@@ -255,33 +253,31 @@ export const ArtistHubSettingsShape = {
 	hubDescription: optionalWire(nullableWire(maxWire(Schema.String, 500))),
 	profileLinks: optionalWire(
 		maxWire(
-			Schema.mutable(
-				Schema.Array(
-					strictStruct({
-						isHidden: Schema.Boolean,
-						service: enumWire([
-							"spotify",
-							"applemusic",
-							"youtube",
-							"instagram",
-							"facebook",
-							"tiktok",
-							"soundcloud",
-							"bandcamp",
-							"deezer",
-							"tidal",
-							"boomplay",
-							"audiomack",
-						]),
-						url: nullableWire(maxWire(Schema.String, 1024)),
-					}),
-				),
+			mutableArray(
+				strictStruct({
+					isHidden: Schema.Boolean,
+					service: enumWire([
+						"spotify",
+						"applemusic",
+						"youtube",
+						"instagram",
+						"facebook",
+						"tiktok",
+						"soundcloud",
+						"bandcamp",
+						"deezer",
+						"tidal",
+						"boomplay",
+						"audiomack",
+					]),
+					url: nullableWire(maxWire(Schema.String, 1024)),
+				}),
 			),
 			12,
 		),
 	),
 	servicePriority: optionalWire(
-		maxWire(Schema.mutable(Schema.Array(maxWire(Schema.String, 32))), 4),
+		maxWire(mutableArray(maxWire(Schema.String, 32)), 4),
 	),
 	servicePriorityMode: optionalWire(enumWire(["country", "fixed"])),
 } as const;
@@ -324,14 +320,12 @@ export const DynamoiUpdateSmartLinkReleaseSettingsInputSchema = superRefineWire(
 		playLinkId: formatWire(Schema.String, WireUuid),
 		serviceOverrides: optionalWire(
 			maxWire(
-				Schema.mutable(
-					Schema.Array(
-						strictStruct({
-							hidden: Schema.Boolean,
-							service: maxWire(Schema.String, 32),
-							url: nullableWire(maxWire(Schema.String, 1024)),
-						}),
-					),
+				mutableArray(
+					strictStruct({
+						hidden: Schema.Boolean,
+						service: maxWire(Schema.String, 32),
+						url: nullableWire(maxWire(Schema.String, 1024)),
+					}),
 				),
 				15,
 			),

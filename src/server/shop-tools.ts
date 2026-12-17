@@ -1,10 +1,6 @@
+import { strictStruct } from "../wire-collections.js";
 import * as Schema from "effect/Schema";
-import {
-	minWire,
-	strictWire,
-	superRefineWire,
-	enumWire,
-} from "../wire-schema.js";
+import { minWire, superRefineWire, enumWire } from "../wire-schema.js";
 import {
 	addRecoverySafetyIssues,
 	ResultErrorRecoverySchema,
@@ -39,21 +35,19 @@ export type {
 } from "../shop/shop-agent-wire.js";
 export { SHOP_MAX_TARGET_COUNTRY_CODES as DYNAMOI_SHOP_MAX_TARGET_COUNTRY_CODES } from "../shop-limits.js";
 const ToolErrorEnvelopeSchema = superRefineWire(
-	strictWire(
-		Schema.Struct({
-			kind: enumWire(["validation", "business", "platform", "unknown"]),
-			message: minWire(Schema.String, 1),
-			...ResultErrorRecoverySchema.fields,
-			status: Schema.Literal("error"),
-		}),
-	),
+	strictStruct({
+		kind: enumWire(["validation", "business", "platform", "unknown"]),
+		message: minWire(Schema.String, 1),
+		...ResultErrorRecoverySchema.fields,
+		status: Schema.Literal("error"),
+	}),
 	(value, context) => {
 		addRecoverySafetyIssues(value, context);
 	},
 );
 function shopOutput<S extends Schema.Top>(data: S) {
 	return Schema.Union([
-		strictWire(Schema.Struct({ data, status: Schema.Literal("success") })),
+		strictStruct({ data, status: Schema.Literal("success") }),
 		ToolErrorEnvelopeSchema,
 	]);
 }

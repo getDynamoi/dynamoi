@@ -1,3 +1,4 @@
+import { strictStruct } from "../wire-collections.js";
 import { addWireIssue } from "../shared-schemas.js";
 import {
 	enumWire,
@@ -9,21 +10,18 @@ import {
 	minWire,
 	optionalWire,
 	partialWire,
-	strictWire,
 	superRefineWire,
 	trimWire,
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 
-export const ShopAttachVideoRequestSchema = strictWire(
-	Schema.Struct({
-		shopOrderId: maxWire(minWire(trimWire(Schema.String), 1), 255),
-		youtubeUrl: maxWire(minWire(trimWire(Schema.String), 1), 500),
-		clientRequestId: WireUuid,
-		phase: defaultWire(enumWire(["preview", "confirm"]), "preview"),
-		expectedOrderState: optionalWire(Schema.String),
-	}),
-);
+export const ShopAttachVideoRequestSchema = strictStruct({
+	shopOrderId: maxWire(minWire(trimWire(Schema.String), 1), 255),
+	youtubeUrl: maxWire(minWire(trimWire(Schema.String), 1), 500),
+	clientRequestId: WireUuid,
+	phase: defaultWire(enumWire(["preview", "confirm"]), "preview"),
+	expectedOrderState: optionalWire(Schema.String),
+});
 
 export const ShopReplaceVideoRequestSchema = extendWire(
 	ShopAttachVideoRequestSchema,
@@ -33,33 +31,27 @@ export const ShopReplaceVideoRequestSchema = extendWire(
 );
 
 /** @public Published npm API of `@dynamoi/mcp/shop/order-video`; external consumers may import it. */
-export const ShopVideoDestinationSchema = strictWire(
-	Schema.Struct({
-		artistId: Schema.String,
-		artistSlug: Schema.String,
-		organizationSlug: Schema.String,
-	}),
-);
+export const ShopVideoDestinationSchema = strictStruct({
+	artistId: Schema.String,
+	artistSlug: Schema.String,
+	organizationSlug: Schema.String,
+});
 
 export const ShopVideoResponseSchema = superRefineWire(
-	strictWire(
-		Schema.Struct({
-			phase: enumWire(["preview", "confirmed"]),
-			outcome: optionalWire(
-				enumWire(["attached", "queued", "duplicate", "launch_failed"]),
-			),
-			message: optionalWire(Schema.String),
-			destination: optionalWire(nullableWire(ShopVideoDestinationSchema)),
-			proposed: optionalWire(
-				extendWire(partialWire(ShopAttachVideoRequestSchema), {
-					campaignId: optionalWire(Schema.String),
-				}),
-			),
-			expected: optionalWire(
-				strictWire(Schema.Struct({ expectedOrderState: Schema.String })),
-			),
-		}),
-	),
+	strictStruct({
+		phase: enumWire(["preview", "confirmed"]),
+		outcome: optionalWire(
+			enumWire(["attached", "queued", "duplicate", "launch_failed"]),
+		),
+		message: optionalWire(Schema.String),
+		destination: optionalWire(nullableWire(ShopVideoDestinationSchema)),
+		proposed: optionalWire(
+			extendWire(partialWire(ShopAttachVideoRequestSchema), {
+				campaignId: optionalWire(Schema.String),
+			}),
+		),
+		expected: optionalWire(strictStruct({ expectedOrderState: Schema.String })),
+	}),
 	(value, ctx) => {
 		if (
 			value.phase === "preview"

@@ -1,23 +1,21 @@
+import { strictStruct } from "../wire-collections.js";
 import { PositiveInteger } from "../integer-wire.js";
 import * as Schema from "effect/Schema";
 import {
 	WireUuid,
 	lengthWire,
 	optionalWire,
-	strictWire,
 	formatWire,
 } from "../wire-schema.js";
 
 /** @public Published npm API of `@dynamoi/mcp/billing/funding-checkout`; external consumers may import it. */
-export const DynamoiAddCampaignFundsInputSchema = strictWire(
-	Schema.Struct({
-		amountMinor: PositiveInteger,
-		artistId: formatWire(Schema.String, WireUuid),
-		confirm: optionalWire(Schema.Boolean),
-		currency: optionalWire(lengthWire(Schema.String, 3)),
-		requestId: formatWire(Schema.String, WireUuid),
-	}),
-);
+export const DynamoiAddCampaignFundsInputSchema = strictStruct({
+	amountMinor: PositiveInteger,
+	artistId: formatWire(Schema.String, WireUuid),
+	confirm: optionalWire(Schema.Boolean),
+	currency: optionalWire(lengthWire(Schema.String, 3)),
+	requestId: formatWire(Schema.String, WireUuid),
+});
 
 export const FUNDING_CHECKOUT_CONTRACT = {
 	capabilityId: "campaign_actions",

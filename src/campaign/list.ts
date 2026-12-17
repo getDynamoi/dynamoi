@@ -1,3 +1,4 @@
+import { strictStruct } from "../wire-collections.js";
 import { OptionalCampaignStatusSchema } from "../shared-schemas.js";
 import { NonNegativeInteger } from "../integer-wire.js";
 import {
@@ -6,7 +7,6 @@ import {
 	maxWire,
 	minWire,
 	optionalWire,
-	strictWire,
 	formatWire,
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
@@ -160,32 +160,28 @@ export const CurrencyExponentSchema = maxWire(
 export const MinorAmountSchema = NonNegativeInteger;
 
 /** @public Published npm API of `@dynamoi/mcp/campaign/list`; external consumers may import it. */
-export const DynamoiListCampaignsInputSchema = strictWire(
-	Schema.Struct({
-		artistId: formatWire(Schema.String, WireUuid),
-		campaignType: optionalWire(enumWire(["SMART_CAMPAIGN", "YOUTUBE"])),
-		cursor: optionalWire(Schema.String),
-		format: optionalWire(enumWire(["json", "summary"])),
-		limit: optionalWire(
-			maxWire(minWire(Schema.Finite.check(Schema.isInt()), 1), 50),
-		),
-		status: OptionalCampaignStatusSchema,
-	}),
-);
+export const DynamoiListCampaignsInputSchema = strictStruct({
+	artistId: formatWire(Schema.String, WireUuid),
+	campaignType: optionalWire(enumWire(["SMART_CAMPAIGN", "YOUTUBE"])),
+	cursor: optionalWire(Schema.String),
+	format: optionalWire(enumWire(["json", "summary"])),
+	limit: optionalWire(
+		maxWire(minWire(Schema.Finite.check(Schema.isInt()), 1), 50),
+	),
+	status: OptionalCampaignStatusSchema,
+});
 
 /** @public Published npm API of `@dynamoi/mcp/campaign/list`; external consumers may import it. */
-export const DynamoiGetCampaignInputSchema = strictWire(
-	Schema.Struct({
-		analyticsDateRange: optionalWire(DateRangeSchema),
-		analyticsGranularity: optionalWire(enumWire(["TOTAL", "DAILY"])),
-		campaignId: formatWire(Schema.String, WireUuid),
-		format: optionalWire(enumWire(["json", "summary"])),
-		includeAnalytics: optionalWire(Schema.Boolean),
-		includeChannelResults: optionalWire(Schema.Boolean),
-		includeCountries: optionalWire(Schema.Boolean),
-		includeDeploymentStatus: optionalWire(Schema.Boolean),
-	}),
-);
+export const DynamoiGetCampaignInputSchema = strictStruct({
+	analyticsDateRange: optionalWire(DateRangeSchema),
+	analyticsGranularity: optionalWire(enumWire(["TOTAL", "DAILY"])),
+	campaignId: formatWire(Schema.String, WireUuid),
+	format: optionalWire(enumWire(["json", "summary"])),
+	includeAnalytics: optionalWire(Schema.Boolean),
+	includeChannelResults: optionalWire(Schema.Boolean),
+	includeCountries: optionalWire(Schema.Boolean),
+	includeDeploymentStatus: optionalWire(Schema.Boolean),
+});
 
 export const CAMPAIGN_LIST_CONTRACT = {
 	capabilityId: "campaigns",

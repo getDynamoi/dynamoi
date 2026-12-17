@@ -1,3 +1,4 @@
+import { strictStruct } from "../wire-collections.js";
 import { addWireIssue } from "../shared-schemas.js";
 import {
 	enumWire,
@@ -6,7 +7,6 @@ import {
 	lowercaseWire,
 	maxWire,
 	optionalWire,
-	strictWire,
 	superRefineWire,
 	trimWire,
 	formatWire,
@@ -19,27 +19,25 @@ export const teamEmail = maxWire(
 );
 
 const manage = superRefineWire(
-	strictWire(
-		Schema.Struct({
-			action: enumWire([
-				"update_role",
-				"remove_member",
-				"revoke_invitation",
-				"invite_editor",
-			]),
-			email: optionalWire(teamEmail),
-			phase: optionalWire(enumWire(["preview", "confirm"])),
-			clientRequestId: optionalWire(formatWire(Schema.String, WireUuid)),
-			expectedSnapshot: optionalWire(Schema.String),
-			scope: optionalWire(enumWire(["artist", "organization"])),
-			role: optionalWire(enumWire(["admin", "editor", "viewer"])),
-			expectedRole: optionalWire(enumWire(["admin", "editor", "viewer"])),
-			targetId: formatWire(Schema.String, WireUuid).annotate({
-				description:
-					"Artist ID for invite_editor; artist or organization membership row ID for update_role/remove_member; pending invitation row ID for revoke_invitation. Read row IDs from dynamoi_get_team.",
-			}),
+	strictStruct({
+		action: enumWire([
+			"update_role",
+			"remove_member",
+			"revoke_invitation",
+			"invite_editor",
+		]),
+		email: optionalWire(teamEmail),
+		phase: optionalWire(enumWire(["preview", "confirm"])),
+		clientRequestId: optionalWire(formatWire(Schema.String, WireUuid)),
+		expectedSnapshot: optionalWire(Schema.String),
+		scope: optionalWire(enumWire(["artist", "organization"])),
+		role: optionalWire(enumWire(["admin", "editor", "viewer"])),
+		expectedRole: optionalWire(enumWire(["admin", "editor", "viewer"])),
+		targetId: formatWire(Schema.String, WireUuid).annotate({
+			description:
+				"Artist ID for invite_editor; artist or organization membership row ID for update_role/remove_member; pending invitation row ID for revoke_invitation. Read row IDs from dynamoi_get_team.",
 		}),
-	),
+	}),
 	(input, ctx) => {
 		if (input.action === "invite_editor") {
 			if (!input.email || !input.clientRequestId)
@@ -73,13 +71,11 @@ const manage = superRefineWire(
 	},
 );
 
-const read = strictWire(
-	Schema.Struct({
-		artistId: formatWire(Schema.String, WireUuid),
-		scope: optionalWire(enumWire(["artist", "organization"])),
-		includeHistory: optionalWire(Schema.Boolean),
-	}),
-);
+const read = strictStruct({
+	artistId: formatWire(Schema.String, WireUuid),
+	scope: optionalWire(enumWire(["artist", "organization"])),
+	includeHistory: optionalWire(Schema.Boolean),
+});
 
 const profiles = { directory: "advertised", full: "advertised" } as const;
 

@@ -1,4 +1,5 @@
-import { enumWire, defaultWire, strictWire, WireUuid } from "../wire-schema.js";
+import { strictStruct } from "../wire-collections.js";
+import { enumWire, defaultWire, WireUuid } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 
 const profiles = { directory: "advertised", full: "advertised" } as const;
@@ -25,7 +26,7 @@ export const pageSize = Schema.Int.check(
 	Schema.isLessThanOrEqualTo(100),
 );
 
-export const code = strictWire(Schema.Struct({ code: Schema.String }));
+export const code = strictStruct({ code: Schema.String });
 
 export const REFERRALS_READ_CONTRACT = {
 	capabilityId: "referrals",
@@ -37,14 +38,12 @@ export const REFERRALS_READ_CONTRACT = {
 			title: "Get Referrals",
 			description:
 				"Read the authenticated caller's referral dashboard after artist access, without cookie attribution or commission refresh. USD cents and observed states: PENDING is not yet available; AVAILABLE is eligible, not payout approval; WITHDRAWAL_PENDING is awaiting payout; PAID is paid. Never describe pending or available amounts as approved or paid.",
-			schema: strictWire(
-				Schema.Struct({
-					artistId: WireUuid,
-					filter,
-					page: defaultWire(page, 1),
-					pageSize: defaultWire(pageSize, 25),
-				}),
-			),
+			schema: strictStruct({
+				artistId: WireUuid,
+				filter,
+				page: defaultWire(page, 1),
+				pageSize: defaultWire(pageSize, 25),
+			}),
 			profiles,
 			readOnlyHint: true,
 			destructiveHint: false,

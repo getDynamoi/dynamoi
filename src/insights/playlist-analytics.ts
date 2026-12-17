@@ -1,9 +1,10 @@
-import { WireUuid, strictWire, formatWire } from "../wire-schema.js";
+import { strictStruct } from "../wire-collections.js";
+import { WireUuid, formatWire } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 
-const PlaylistAnalyticsMcpInputSchema = strictWire(
-	Schema.Struct({ artistId: formatWire(Schema.String, WireUuid) }),
-);
+const PlaylistAnalyticsMcpInputSchema = strictStruct({
+	artistId: formatWire(Schema.String, WireUuid),
+});
 
 export const PLAYLIST_ANALYTICS_CONTRACT = {
 	capabilityId: "playlist_analytics",

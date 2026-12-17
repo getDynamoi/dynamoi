@@ -1,22 +1,20 @@
+import { strictStruct } from "../wire-collections.js";
 import {
 	enumWire,
 	WireUuid,
 	maxWire,
 	optionalWire,
-	strictWire,
 	trimWire,
 	formatWire,
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 
-export const input = strictWire(
-	Schema.Struct({
-		artistId: formatWire(Schema.String, WireUuid),
-		format: optionalWire(enumWire(["json", "summary"])),
-		purpose: optionalWire(enumWire(["advertising", "distribution_identity"])),
-		userIntentSummary: optionalWire(maxWire(trimWire(Schema.String), 500)),
-	}),
-);
+export const input = strictStruct({
+	artistId: formatWire(Schema.String, WireUuid),
+	format: optionalWire(enumWire(["json", "summary"])),
+	purpose: optionalWire(enumWire(["advertising", "distribution_identity"])),
+	userIntentSummary: optionalWire(maxWire(trimWire(Schema.String), 500)),
+});
 
 const exposure = {
 	profiles: { full: "advertised", directory: "advertised" },

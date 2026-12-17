@@ -1,4 +1,4 @@
-import { flow } from "effect/Function";
+import { strictStruct, mutableArray } from "../wire-collections.js";
 import { NonNegativeInteger, PositiveInteger } from "../integer-wire.js";
 import {
 	enumWire,
@@ -19,13 +19,10 @@ import {
 	partialWire,
 	pickWire,
 	refineWire,
-	strictWire,
 	trimWire,
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 import { CAMPAIGN_LIMITS } from "../campaign-limits.js";
-
-const strictStruct = flow(Schema.Struct, strictWire);
 
 const CAMPAIGN_CREATIVE_SELECTION_LIMIT =
 	CAMPAIGN_LIMITS.CAMPAIGN_CREATIVE_SELECTION_LIMIT;
@@ -47,20 +44,20 @@ export const CreativeSelectionSchema = strictStruct({
 	expectedUpdatedAt: WireIsoDateTime(),
 	selectedCreativeIds: optionalWire(
 		maxWire(
-			minWire(Schema.mutable(Schema.Array(WireUuid)), 1),
+			minWire(mutableArray(WireUuid), 1),
 			CAMPAIGN_CREATIVE_SELECTION_LIMIT,
 		),
 	),
 	selectedSocialPosts: optionalWire(
 		maxWire(
-			Schema.mutable(Schema.Array(maxWire(minWire(Schema.String, 1), 200))),
+			mutableArray(maxWire(minWire(Schema.String, 1), 200)),
 			CAMPAIGN_CREATIVE_SELECTION_LIMIT,
 		),
 	),
 	source: optionalWire(enumWire(["generate", "posts", "upload"])),
 	uploadedAssets: optionalWire(
 		maxWire(
-			Schema.mutable(Schema.Array(UploadedSelectionSchema)),
+			mutableArray(UploadedSelectionSchema),
 			CAMPAIGN_CREATIVE_SELECTION_LIMIT,
 		),
 	),
@@ -83,7 +80,7 @@ export const SourceAudioUploadSchema = strictStruct({
 	campaignId: WireUuid,
 	expectedUpdatedAt: WireIsoDateTime(),
 	fileSizeBytes: maxWire(PositiveInteger, MAX_SOURCE_AUDIO_BYTES),
-	hookSeconds: maxWire(Schema.mutable(Schema.Array(NonNegativeInteger)), 2),
+	hookSeconds: maxWire(mutableArray(NonNegativeInteger), 2),
 	trackDurationSeconds: Schema.Finite.check(Schema.isGreaterThan(0)),
 });
 
@@ -99,16 +96,14 @@ export const SourceAudioUploadCompleteSchema = extendWire(
 	{
 		parts: maxWire(
 			minWire(
-				Schema.mutable(
-					Schema.Array(
-						strictStruct({
-							etag: maxWire(minWire(Schema.String, 1), 200),
-							partNumber: maxWire(
-								minWire(Schema.Finite.check(Schema.isInt()), 1),
-								10000,
-							),
-						}),
-					),
+				mutableArray(
+					strictStruct({
+						etag: maxWire(minWire(Schema.String, 1), 200),
+						partNumber: maxWire(
+							minWire(Schema.Finite.check(Schema.isInt()), 1),
+							10000,
+						),
+					}),
 				),
 				1,
 			),
@@ -168,12 +163,7 @@ export const SmartCampaignCreativeInputSchema = refineWire(
 					strictStruct({ mode: Schema.Literal("WORLDWIDE") }),
 					strictStruct({
 						countryCodes: maxWire(
-							minWire(
-								Schema.mutable(
-									Schema.Array(lengthWire(trimWire(Schema.String), 2)),
-								),
-								1,
-							),
+							minWire(mutableArray(lengthWire(trimWire(Schema.String), 2)), 1),
 							250,
 						),
 						mode: Schema.Literal("INCLUDE"),
@@ -235,7 +225,7 @@ const CountrySchema = strictStruct({
 
 export const LocationOutputSchema = strictStruct({
 	activeStep: enumWire(["location", "adCopy"]),
-	availableCountries: optionalWire(Schema.mutable(Schema.Array(CountrySchema))),
+	availableCountries: optionalWire(mutableArray(CountrySchema)),
 	campaignId: WireUuid,
 	completedSteps: optionalWire(
 		Schema.mutable(
@@ -247,12 +237,10 @@ export const LocationOutputSchema = strictStruct({
 		),
 	),
 	location: strictStruct({
-		countries: Schema.mutable(Schema.Array(CountrySchema)),
+		countries: mutableArray(CountrySchema),
 		mode: enumWire(["WORLDWIDE", "INCLUDE"]),
 	}),
-	recommendedCountries: optionalWire(
-		Schema.mutable(Schema.Array(CountrySchema)),
-	),
+	recommendedCountries: optionalWire(mutableArray(CountrySchema)),
 	updatedAt: WireIsoDateTime(),
 });
 
@@ -261,19 +249,17 @@ export const MediaUploadResultSchema = Schema.Union([
 		expiresAt: WireIsoDateTime(),
 		key: Schema.String,
 		partSizeBytes: PositiveInteger,
-		presignedPartUrls: Schema.mutable(Schema.Array(WireUrl)),
+		presignedPartUrls: mutableArray(WireUrl),
 		uploadId: Schema.String,
 	}),
 	strictStruct({
 		completed: Schema.Boolean,
-		uploadedParts: Schema.mutable(
-			Schema.Array(
-				strictStruct({
-					etag: Schema.String,
-					partNumber: PositiveInteger,
-					sizeBytes: NonNegativeInteger,
-				}),
-			),
+		uploadedParts: mutableArray(
+			strictStruct({
+				etag: Schema.String,
+				partNumber: PositiveInteger,
+				sizeBytes: NonNegativeInteger,
+			}),
 		),
 	}),
 	strictStruct({
@@ -291,16 +277,14 @@ export const SmartCampaignCreativeOutputSchema = strictStruct({
 	catalog: optionalWire(
 		strictStruct({
 			items: maxWire(
-				Schema.mutable(
-					Schema.Array(
-						strictStruct({
-							createdAt: Schema.String,
-							eligibleForPromotion: nullableWire(Schema.Boolean),
-							id: Schema.String,
-							mediaType: Schema.String,
-							text: maxWire(Schema.String, 2000),
-						}),
-					),
+				mutableArray(
+					strictStruct({
+						createdAt: Schema.String,
+						eligibleForPromotion: nullableWire(Schema.Boolean),
+						id: Schema.String,
+						mediaType: Schema.String,
+						text: maxWire(Schema.String, 2000),
+					}),
 				),
 				25,
 			),
@@ -311,10 +295,7 @@ export const SmartCampaignCreativeOutputSchema = strictStruct({
 	draftState: optionalWire(enumWire(["available", "missing"])),
 	generation: nullableWire(
 		strictStruct({
-			items: maxWire(
-				Schema.mutable(Schema.Array(GeneratedCreativeSchema)),
-				100,
-			),
+			items: maxWire(mutableArray(GeneratedCreativeSchema), 100),
 			jobId: WireUuid,
 			phase: enumWire([
 				"ANALYZING_AUDIO",
@@ -329,17 +310,15 @@ export const SmartCampaignCreativeOutputSchema = strictStruct({
 	generationJobId: optionalWire(WireUuid),
 	locationDraft: optionalWire(LocationOutputSchema),
 	mediaUpload: optionalWire(MediaUploadResultSchema),
-	selectedCreativeIds: maxWire(Schema.mutable(Schema.Array(WireUuid)), 100),
-	selectedSocialPosts: optionalWire(
-		Schema.mutable(Schema.Array(Schema.String)),
-	),
+	selectedCreativeIds: maxWire(mutableArray(WireUuid), 100),
+	selectedSocialPosts: optionalWire(mutableArray(Schema.String)),
 	setupDraft: optionalWire(recordWire(Schema.String, Schema.Unknown)),
 	source: optionalWire(nullableWire(enumWire(["generate", "posts", "upload"]))),
 	sourceAudio: optionalWire(
 		strictStruct({
 			fileName: nullableWire(Schema.String),
 			fileSizeBytes: nullableWire(Schema.Finite),
-			hookSeconds: Schema.mutable(Schema.Array(Schema.Finite)),
+			hookSeconds: mutableArray(Schema.Finite),
 			isUploaded: Schema.Boolean,
 			trackDurationSeconds: nullableWire(Schema.Finite),
 		}),
@@ -350,31 +329,27 @@ export const SmartCampaignCreativeOutputSchema = strictStruct({
 			campaignId: WireUuid,
 			expiresAt: WireIsoDateTime(),
 			partSizeBytes: Schema.Finite,
-			presignedPartUrls: Schema.mutable(Schema.Array(Schema.String)),
+			presignedPartUrls: mutableArray(Schema.String),
 			uploadId: Schema.String,
 			uploadSessionId: WireUuid,
 		}),
 	),
 	uploadedAssets: optionalWire(
-		Schema.mutable(
-			Schema.Array(
-				extendWire(UploadedSelectionSchema, {
-					uploadStatus: enumWire(["success", "error"]),
-				}),
-			),
+		mutableArray(
+			extendWire(UploadedSelectionSchema, {
+				uploadStatus: enumWire(["success", "error"]),
+			}),
 		),
 	),
 	uploadStatus: optionalWire(
 		strictStruct({
 			campaignId: WireUuid,
-			uploadedParts: Schema.mutable(
-				Schema.Array(
-					strictStruct({
-						etag: minWire(Schema.String, 1),
-						partNumber: PositiveInteger,
-						sizeBytes: NonNegativeInteger,
-					}),
-				),
+			uploadedParts: mutableArray(
+				strictStruct({
+					etag: minWire(Schema.String, 1),
+					partNumber: PositiveInteger,
+					sizeBytes: NonNegativeInteger,
+				}),
 			),
 		}),
 	),

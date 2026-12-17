@@ -1,3 +1,4 @@
+import { strictStruct } from "../wire-collections.js";
 import {
 	enumWire,
 	WireIsoDate,
@@ -7,57 +8,54 @@ import {
 	maxWire,
 	minWire,
 	optionalWire,
-	strictWire,
 	trimWire,
 	formatWire,
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 
-export const AudienceExportQuerySchema = strictWire(
-	Schema.Struct({
-		start: optionalWire(WireIsoDate),
-		end: optionalWire(WireIsoDate),
-		range: defaultWire(enumWire(["7d", "30d", "90d"]), "30d"),
-		sortKey: defaultWire(
-			enumWire(["date", "service", "country", "subscriptionType"]),
-			"date",
+export const AudienceExportQuerySchema = strictStruct({
+	start: optionalWire(WireIsoDate),
+	end: optionalWire(WireIsoDate),
+	range: defaultWire(enumWire(["7d", "30d", "90d"]), "30d"),
+	sortKey: defaultWire(
+		enumWire(["date", "service", "country", "subscriptionType"]),
+		"date",
+	),
+	sortDirection: defaultWire(enumWire(["asc", "desc"]), "desc"),
+	service: optionalWire(enumWire(["SPOTIFY", "APPLE"])),
+	tier: optionalWire(enumWire(["FREE", "PAID"])),
+	country: optionalWire(
+		maxWire(minWire(trimWire(Schema.String), 1), 100).check(
+			Schema.isPattern(/^[^\r\n]+$/, {
+				toJsonSchema: () => ({ pattern: /^[^\r\n]+$/.source }),
+			}),
 		),
-		sortDirection: defaultWire(enumWire(["asc", "desc"]), "desc"),
-		service: optionalWire(enumWire(["SPOTIFY", "APPLE"])),
-		tier: optionalWire(enumWire(["FREE", "PAID"])),
-		country: optionalWire(
-			maxWire(minWire(trimWire(Schema.String), 1), 100).check(
-				Schema.isPattern(/^[^\r\n]+$/, {
-					toJsonSchema: () => ({ pattern: /^[^\r\n]+$/.source }),
-				}),
-			),
+	),
+	locale: defaultWire(
+		maxWire(minWire(Schema.String, 2), 100).check(
+			Schema.isPattern(/^[a-zA-Z0-9-]+$/, {
+				toJsonSchema: () => ({ pattern: /^[a-zA-Z0-9-]+$/.source }),
+			}),
 		),
-		locale: defaultWire(
-			maxWire(minWire(Schema.String, 2), 100).check(
-				Schema.isPattern(/^[a-zA-Z0-9-]+$/, {
-					toJsonSchema: () => ({ pattern: /^[a-zA-Z0-9-]+$/.source }),
-				}),
-			),
-			"en",
+		"en",
+	),
+	timeZone: defaultWire(
+		maxWire(minWire(Schema.String, 1), 100).check(
+			Schema.isPattern(/^[a-zA-Z0-9_+:/-]+$/, {
+				toJsonSchema: () => ({ pattern: /^[a-zA-Z0-9_+:/-]+$/.source }),
+			}),
 		),
-		timeZone: defaultWire(
-			maxWire(minWire(Schema.String, 1), 100).check(
-				Schema.isPattern(/^[a-zA-Z0-9_+:/-]+$/, {
-					toJsonSchema: () => ({ pattern: /^[a-zA-Z0-9_+:/-]+$/.source }),
-				}),
-			),
-			"UTC",
+		"UTC",
+	),
+	timestampLocale: defaultWire(
+		maxWire(minWire(Schema.String, 2), 100).check(
+			Schema.isPattern(/^[a-zA-Z0-9-]+$/, {
+				toJsonSchema: () => ({ pattern: /^[a-zA-Z0-9-]+$/.source }),
+			}),
 		),
-		timestampLocale: defaultWire(
-			maxWire(minWire(Schema.String, 2), 100).check(
-				Schema.isPattern(/^[a-zA-Z0-9-]+$/, {
-					toJsonSchema: () => ({ pattern: /^[a-zA-Z0-9-]+$/.source }),
-				}),
-			),
-			"en-US",
-		),
-	}),
-);
+		"en-US",
+	),
+});
 
 export const AudienceExportInputSchema = extendWire(AudienceExportQuerySchema, {
 	artistId: formatWire(Schema.String, WireUuid),

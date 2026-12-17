@@ -1,3 +1,4 @@
+import { strictStruct, mutableArray } from "../wire-collections.js";
 import { NonNegativeInteger } from "../integer-wire.js";
 import {
 	enumWire,
@@ -7,7 +8,6 @@ import {
 	WireUuid,
 	maxWire,
 	optionalWire,
-	strictWire,
 	formatWire,
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
@@ -34,54 +34,47 @@ const MobileAnalyticsReleaseTypeSchema = enumWire([
 	"unknown",
 ]);
 
-export const DynamoiGetArtistAnalyticsInputSchema = strictWire(
-	Schema.Struct({
-		artistId: formatWire(Schema.String, WireUuid),
-		dateRange: optionalWire(DateRangeSchema),
-		format: optionalWire(ToolFormatSchema),
-		granularity: optionalWire(enumWire(["TOTAL", "DAILY"])),
-	}),
-);
+export const DynamoiGetArtistAnalyticsInputSchema = strictStruct({
+	artistId: formatWire(Schema.String, WireUuid),
+	dateRange: optionalWire(DateRangeSchema),
+	format: optionalWire(ToolFormatSchema),
+	granularity: optionalWire(enumWire(["TOTAL", "DAILY"])),
+});
 
 export const MobileSmartLinkAnalyticsSummaryResponseSchema = Schema.Struct({
-	byCountry: Schema.mutable(Schema.Array(MobileAnalyticsCountryPointSchema)),
-	byService: Schema.mutable(Schema.Array(MobileAnalyticsServicePointSchema)),
-	daily: Schema.mutable(Schema.Array(MobileAnalyticsDailyPointSchema)),
+	byCountry: mutableArray(MobileAnalyticsCountryPointSchema),
+	byService: mutableArray(MobileAnalyticsServicePointSchema),
+	daily: mutableArray(MobileAnalyticsDailyPointSchema),
 	dataThroughDate: nullableWire(Schema.String),
 	lastUpdatedAtIso: nullableWire(WireIsoDateTime()),
 	range: MobileAnalyticsRangeSchema,
 	serviceClickDataFromDate: nullableWire(Schema.String),
 	serviceClickDataThroughDate: nullableWire(Schema.String),
 	serviceClickEvidence: MobileServiceClickEvidenceSchema,
-	topLinks: Schema.mutable(
-		Schema.Array(
-			Schema.Struct({
-				coverImageUrl: nullableWire(WireUrl),
-				musicServiceClicks: nullableWire(NonNegativeInteger),
-				playLinkId: Schema.String,
-				releaseName: Schema.String,
-				releaseSlug: Schema.String,
-				releaseType: MobileAnalyticsReleaseTypeSchema,
-				saveEvents: NonNegativeInteger,
-				serviceClickEvidence: MobileServiceClickEvidenceSchema,
-				serviceClickRate: nullableWire(
-					Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0)),
-				),
-				views: NonNegativeInteger,
-				youtubeVideoPlays: NonNegativeInteger,
-				saveUsers: optionalWire(NonNegativeInteger),
-				youtubeVideoPlayUsers: optionalWire(NonNegativeInteger),
-				audienceSaveFallback: optionalWire(MobileAudienceSaveFallbackSchema),
-				serviceClickRateExceedsOne: optionalWire(nullableWire(Schema.Boolean)),
-			}),
-		),
+	topLinks: mutableArray(
+		Schema.Struct({
+			coverImageUrl: nullableWire(WireUrl),
+			musicServiceClicks: nullableWire(NonNegativeInteger),
+			playLinkId: Schema.String,
+			releaseName: Schema.String,
+			releaseSlug: Schema.String,
+			releaseType: MobileAnalyticsReleaseTypeSchema,
+			saveEvents: NonNegativeInteger,
+			serviceClickEvidence: MobileServiceClickEvidenceSchema,
+			serviceClickRate: nullableWire(
+				Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0)),
+			),
+			views: NonNegativeInteger,
+			youtubeVideoPlays: NonNegativeInteger,
+			saveUsers: optionalWire(NonNegativeInteger),
+			youtubeVideoPlayUsers: optionalWire(NonNegativeInteger),
+			audienceSaveFallback: optionalWire(MobileAudienceSaveFallbackSchema),
+			serviceClickRateExceedsOne: optionalWire(nullableWire(Schema.Boolean)),
+		}),
 	),
 	totals: MobileAnalyticsTotalsSchema,
 	trafficSources: optionalWire(
-		maxWire(
-			Schema.mutable(Schema.Array(MobileAnalyticsTrafficPointSchema)),
-			10,
-		),
+		maxWire(mutableArray(MobileAnalyticsTrafficPointSchema), 10),
 	),
 	dateRange: optionalWire(
 		Schema.Struct({ start: Schema.String, end: Schema.String }),

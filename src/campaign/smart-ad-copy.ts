@@ -1,28 +1,24 @@
+import { strictStruct } from "../wire-collections.js";
 import {
 	enumWire,
 	WireIsoDateTime,
 	WireUuid,
 	optionalWire,
-	strictWire,
 	formatWire,
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 
-export const DynamoiSmartCampaignAdCopyInputSchema = strictWire(
-	Schema.Struct({
-		artistId: formatWire(Schema.String, WireUuid),
-		campaignId: formatWire(Schema.String, WireUuid),
-		save: optionalWire(
-			strictWire(
-				Schema.Struct({
-					adCopy: Schema.String,
-					expectedUpdatedAt: formatWire(Schema.String, WireIsoDateTime()),
-					mode: enumWire(["assisted", "preserve"]),
-				}),
-			),
-		),
-	}),
-);
+export const DynamoiSmartCampaignAdCopyInputSchema = strictStruct({
+	artistId: formatWire(Schema.String, WireUuid),
+	campaignId: formatWire(Schema.String, WireUuid),
+	save: optionalWire(
+		strictStruct({
+			adCopy: Schema.String,
+			expectedUpdatedAt: formatWire(Schema.String, WireIsoDateTime()),
+			mode: enumWire(["assisted", "preserve"]),
+		}),
+	),
+});
 
 export const SMART_AD_COPY_MCP = {
 	definition: {

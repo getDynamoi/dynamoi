@@ -1,3 +1,4 @@
+import { mutableArray } from "../wire-collections.js";
 import { NonNegativeInteger } from "../integer-wire.js";
 import {
 	nullableWire,
@@ -72,9 +73,7 @@ export const MobileSmartCampaignCreativeResponseSchema = Schema.Struct({
 				completedCount: NonNegativeInteger,
 				failedCount: NonNegativeInteger,
 				inProgressCount: NonNegativeInteger,
-				items: Schema.mutable(
-					Schema.Array(MobileSmartCampaignCreativeItemSchema),
-				),
+				items: mutableArray(MobileSmartCampaignCreativeItemSchema),
 				jobErrorMessage: nullableWire(Schema.String),
 				jobId: MobileSmartCampaignUuidSchema,
 				phase: enumWire([
@@ -88,27 +87,19 @@ export const MobileSmartCampaignCreativeResponseSchema = Schema.Struct({
 				totalCount: NonNegativeInteger,
 			}),
 		),
-		selectedCreativeIds: Schema.mutable(
-			Schema.Array(MobileSmartCampaignUuidSchema),
-		),
-		selectedSocialPosts: defaultWire(
-			Schema.mutable(Schema.Array(Schema.String)),
-			[],
-		),
+		selectedCreativeIds: mutableArray(MobileSmartCampaignUuidSchema),
+		selectedSocialPosts: defaultWire(mutableArray(Schema.String), []),
 		source: nullableWire(enumWire(["generate", "posts", "upload"])),
 		sourceAudio: Schema.Struct({
 			fileName: nullableWire(Schema.String),
 			fileSizeBytes: nullableWire(NonNegativeInteger),
-			hookSeconds: maxWire(Schema.mutable(Schema.Array(NonNegativeInteger)), 2),
+			hookSeconds: maxWire(mutableArray(NonNegativeInteger), 2),
 			isUploaded: Schema.Boolean,
 			trackDurationSeconds: nullableWire(
 				Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0)),
 			),
 		}),
-		uploadedAssets: defaultWire(
-			Schema.mutable(Schema.Array(UploadedAssetResponseSchema)),
-			[],
-		),
+		uploadedAssets: defaultWire(mutableArray(UploadedAssetResponseSchema), []),
 	}),
 	updatedAt: nullableWire(MobileSmartCampaignRevisionSchema),
 });

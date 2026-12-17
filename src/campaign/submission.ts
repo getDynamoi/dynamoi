@@ -1,3 +1,4 @@
+import { strictStruct, mutableArray } from "../wire-collections.js";
 import {
 	addWireIssue,
 	UserIntentSummarySchema,
@@ -11,7 +12,6 @@ import {
 	maxWire,
 	minWire,
 	optionalWire,
-	strictWire,
 	superRefineWire,
 	trimWire,
 	formatWire,
@@ -47,26 +47,20 @@ export const YouTubeStrategySchema = YouTubeStrategyKeySchema.annotate({
 		"Choose one YouTube goal. CHEAPEST_VIEWS means Maximize Views, ORGANIC_VIEWS means Organic Views (default), and SUBSCRIBERS means Subscribers.",
 });
 
-export const LocationTargetSchema = strictWire(
-	Schema.Struct({
-		code: maxWire(minWire(trimWire(Schema.String), 1), 8),
-		name: maxWire(minWire(trimWire(Schema.String), 1), 120),
-	}),
-);
+export const LocationTargetSchema = strictStruct({
+	code: maxWire(minWire(trimWire(Schema.String), 1), 8),
+	name: maxWire(minWire(trimWire(Schema.String), 1), 120),
+});
 
 export const YouTubeEntriesSchema = maxWire(
 	minWire(
-		Schema.mutable(
-			Schema.Array(
-				strictWire(
-					Schema.Struct({
-						playlistId: optionalWire(
-							maxWire(minWire(trimWire(Schema.String), 1), 128),
-						),
-						videoId: maxWire(minWire(trimWire(Schema.String), 1), 128),
-					}),
+		mutableArray(
+			strictStruct({
+				playlistId: optionalWire(
+					maxWire(minWire(trimWire(Schema.String), 1), 128),
 				),
-			),
+				videoId: maxWire(minWire(trimWire(Schema.String), 1), 128),
+			}),
 		),
 		1,
 	),
@@ -134,71 +128,65 @@ export const totalFundingConsentFields = {
 
 /** @public Published npm API of `@dynamoi/mcp/campaign/submission`; external consumers may import it. */
 export const DynamoiLaunchCampaignInputSchema = superRefineWire(
-	strictWire(
-		Schema.Struct({
-			acceptedConsentCopyHash: optionalWire(
-				Schema.Literal(prospectiveFundingConsentCopyHash),
-			),
-			acceptedConsentVersion: optionalWire(
-				Schema.Literal(prospectiveFundingConsentVersion),
-			),
-			...totalFundingConsentFields,
-			// Creative
-			adCopy: optionalWire(maxWire(trimWire(Schema.String), 500)),
-			appleMusicUrl: optionalWire(
-				maxWire(minWire(trimWire(Schema.String), 1), 500),
-			),
-			artistId: formatWire(Schema.String, WireUuid),
-			authorizeAutomaticDailyFunding: optionalWire(
-				Schema.Literal(true).annotate({
-					description: "Accepted for older clients; ignored.",
-				}),
-			),
-			// Budget
-			budgetAmount: Schema.Finite.check(Schema.isFinite())
-				.check(Schema.isGreaterThan(0))
-				.annotate({
-					description:
-						"Budget in the artist's commercial currency (major units; use only exact minor units).",
-				}),
-			budgetSplits: recordWire(
-				enumWire(["META", "GOOGLE"]),
-				maxWire(minWire(Schema.Finite.check(Schema.isInt()), 0), 100),
-			),
-			budgetType: enumWire(["DAILY", "TOTAL"]),
-			campaignType: enumWire(["SMART_CAMPAIGN", "YOUTUBE"]),
-			// Idempotency (client-generated UUID)
-			clientRequestId: formatWire(Schema.String, WireUuid),
-			// Content
-			contentTitle: maxWire(minWire(trimWire(Schema.String), 1), 160),
-			contentType: enumWire(["TRACK", "ALBUM", "PLAYLIST", "VIDEO"]),
-			endDate: optionalWire(
-				IsoCalendarDateSchema.annotate({ description: "Last day ads run" }),
-			),
-			// Targeting
-			locationTargets: optionalWire(
-				Schema.mutable(Schema.Array(LocationTargetSchema)),
-			),
-			// Smart Campaign creative selection (existing assets only in Phase 3)
-			mediaAssetIds: optionalWire(
-				Schema.mutable(Schema.Array(formatWire(Schema.String, WireUuid))),
-			),
-			spotifyUrl: optionalWire(
-				maxWire(minWire(trimWire(Schema.String), 1), 500),
-			),
-			useAiGeneratedCopy: optionalWire(Schema.Boolean),
-			userIntentSummary: UserIntentSummarySchema,
-			youtubeEntries: optionalWire(YouTubeEntriesSchema),
-			// YouTube content (same choices as the app's YouTube campaign setup)
-			youtubePlaylistId: optionalWire(
-				maxWire(minWire(trimWire(Schema.String), 1), 128),
-			),
-			youtubeStrategy: optionalWire(YouTubeStrategySchema),
-			youtubeVideoId: optionalWire(
-				maxWire(minWire(trimWire(Schema.String), 1), 128),
-			),
-		}),
-	),
+	strictStruct({
+		acceptedConsentCopyHash: optionalWire(
+			Schema.Literal(prospectiveFundingConsentCopyHash),
+		),
+		acceptedConsentVersion: optionalWire(
+			Schema.Literal(prospectiveFundingConsentVersion),
+		),
+		...totalFundingConsentFields,
+		// Creative
+		adCopy: optionalWire(maxWire(trimWire(Schema.String), 500)),
+		appleMusicUrl: optionalWire(
+			maxWire(minWire(trimWire(Schema.String), 1), 500),
+		),
+		artistId: formatWire(Schema.String, WireUuid),
+		authorizeAutomaticDailyFunding: optionalWire(
+			Schema.Literal(true).annotate({
+				description: "Accepted for older clients; ignored.",
+			}),
+		),
+		// Budget
+		budgetAmount: Schema.Finite.check(Schema.isFinite())
+			.check(Schema.isGreaterThan(0))
+			.annotate({
+				description:
+					"Budget in the artist's commercial currency (major units; use only exact minor units).",
+			}),
+		budgetSplits: recordWire(
+			enumWire(["META", "GOOGLE"]),
+			maxWire(minWire(Schema.Finite.check(Schema.isInt()), 0), 100),
+		),
+		budgetType: enumWire(["DAILY", "TOTAL"]),
+		campaignType: enumWire(["SMART_CAMPAIGN", "YOUTUBE"]),
+		// Idempotency (client-generated UUID)
+		clientRequestId: formatWire(Schema.String, WireUuid),
+		// Content
+		contentTitle: maxWire(minWire(trimWire(Schema.String), 1), 160),
+		contentType: enumWire(["TRACK", "ALBUM", "PLAYLIST", "VIDEO"]),
+		endDate: optionalWire(
+			IsoCalendarDateSchema.annotate({ description: "Last day ads run" }),
+		),
+		// Targeting
+		locationTargets: optionalWire(mutableArray(LocationTargetSchema)),
+		// Smart Campaign creative selection (existing assets only in Phase 3)
+		mediaAssetIds: optionalWire(
+			mutableArray(formatWire(Schema.String, WireUuid)),
+		),
+		spotifyUrl: optionalWire(maxWire(minWire(trimWire(Schema.String), 1), 500)),
+		useAiGeneratedCopy: optionalWire(Schema.Boolean),
+		userIntentSummary: UserIntentSummarySchema,
+		youtubeEntries: optionalWire(YouTubeEntriesSchema),
+		// YouTube content (same choices as the app's YouTube campaign setup)
+		youtubePlaylistId: optionalWire(
+			maxWire(minWire(trimWire(Schema.String), 1), 128),
+		),
+		youtubeStrategy: optionalWire(YouTubeStrategySchema),
+		youtubeVideoId: optionalWire(
+			maxWire(minWire(trimWire(Schema.String), 1), 128),
+		),
+	}),
 	(data, ctx) => {
 		const sum = Object.values(data.budgetSplits ?? {}).reduce(
 			(acc, v) => acc + (Number.isFinite(v) ? v : 0),
@@ -303,7 +291,7 @@ export const SmartCampaignRecoverySelectionSchema = Schema.Struct({
 });
 
 export const SmartCampaignRecoverySchema = Schema.Struct({
-	actions: Schema.mutable(Schema.Array(Schema.String)),
+	actions: mutableArray(Schema.String),
 	affectedSelection: nullableWire(SmartCampaignRecoverySelectionSchema),
 	kind: Schema.String,
 	occurredAt: Schema.String,

@@ -1,3 +1,4 @@
+import { strictStruct, mutableArray } from "../wire-collections.js";
 import { NonNegativeInteger } from "../integer-wire.js";
 import {
 	nullableWire,
@@ -6,56 +7,44 @@ import {
 	extendWire,
 	maxWire,
 	minWire,
-	strictWire,
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 
 /** @public Published npm API of `@dynamoi/mcp/shop/purchase-history`; external consumers may import it. */
-export const ShopHistoryCursorSchema = strictWire(
-	Schema.Struct({
-		createdAtISO: WireIsoDateTime(),
-		orderId: maxWire(minWire(Schema.String, 1), 255),
-	}),
-);
+export const ShopHistoryCursorSchema = strictStruct({
+	createdAtISO: WireIsoDateTime(),
+	orderId: maxWire(minWire(Schema.String, 1), 255),
+});
 
-export const ShopHistoryRequestSchema = strictWire(
-	Schema.Struct({
-		locale: maxWire(minWire(Schema.String, 2), 30),
-		selectedOrderId: defaultWire(
-			nullableWire(maxWire(Schema.String, 255)),
-			null,
-		),
-		before: defaultWire(nullableWire(ShopHistoryCursorSchema), null),
-	}),
-);
+export const ShopHistoryRequestSchema = strictStruct({
+	locale: maxWire(minWire(Schema.String, 2), 30),
+	selectedOrderId: defaultWire(nullableWire(maxWire(Schema.String, 255)), null),
+	before: defaultWire(nullableWire(ShopHistoryCursorSchema), null),
+});
 
 /** @public Published npm API of `@dynamoi/mcp/shop/purchase-history`; external consumers may import it. */
-export const ShopPurchaseRowSchema = strictWire(
-	Schema.Struct({
-		id: Schema.String,
-		orderReferenceLabel: Schema.String,
-		campaignId: nullableWire(Schema.String),
-		dateISO: Schema.String,
-		dateLabel: Schema.String,
-		endDateISO: nullableWire(Schema.String),
-		endDateLabel: Schema.String,
-		videoTitle: Schema.String,
-		thumbnailUrl: nullableWire(Schema.String),
-		packageTierLabel: Schema.String,
-		amountCents: NonNegativeInteger,
-		amountLabel: Schema.String,
-		statusLabel: Schema.String,
-		statusTone: Schema.String,
-		isSelected: Schema.Boolean,
-	}),
-);
+export const ShopPurchaseRowSchema = strictStruct({
+	id: Schema.String,
+	orderReferenceLabel: Schema.String,
+	campaignId: nullableWire(Schema.String),
+	dateISO: Schema.String,
+	dateLabel: Schema.String,
+	endDateISO: nullableWire(Schema.String),
+	endDateLabel: Schema.String,
+	videoTitle: Schema.String,
+	thumbnailUrl: nullableWire(Schema.String),
+	packageTierLabel: Schema.String,
+	amountCents: NonNegativeInteger,
+	amountLabel: Schema.String,
+	statusLabel: Schema.String,
+	statusTone: Schema.String,
+	isSelected: Schema.Boolean,
+});
 
-export const ShopHistoryResponseSchema = strictWire(
-	Schema.Struct({
-		nextCursor: nullableWire(ShopHistoryCursorSchema),
-		rows: maxWire(Schema.mutable(Schema.Array(ShopPurchaseRowSchema)), 10),
-	}),
-);
+export const ShopHistoryResponseSchema = strictStruct({
+	nextCursor: nullableWire(ShopHistoryCursorSchema),
+	rows: maxWire(mutableArray(ShopPurchaseRowSchema), 10),
+});
 
 export const SHOP_HISTORY_CONTRACT = {
 	mcp: {

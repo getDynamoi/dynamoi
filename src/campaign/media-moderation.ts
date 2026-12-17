@@ -1,3 +1,4 @@
+import { strictStruct, mutableArray } from "../wire-collections.js";
 import {
 	enumWire,
 	nullableWire,
@@ -12,17 +13,15 @@ import {
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 
-export const DynamoiListMediaAssetsInputSchema = strictWire(
-	Schema.Struct({
-		artistId: formatWire(Schema.String, WireUuid),
-		cursor: optionalWire(Schema.String),
-		format: optionalWire(enumWire(["json", "summary"])),
-		includeUrls: optionalWire(Schema.Boolean),
-		limit: optionalWire(
-			maxWire(minWire(Schema.Finite.check(Schema.isInt()), 1), 50),
-		),
-	}),
-);
+export const DynamoiListMediaAssetsInputSchema = strictStruct({
+	artistId: formatWire(Schema.String, WireUuid),
+	cursor: optionalWire(Schema.String),
+	format: optionalWire(enumWire(["json", "summary"])),
+	includeUrls: optionalWire(Schema.Boolean),
+	limit: optionalWire(
+		maxWire(minWire(Schema.Finite.check(Schema.isInt()), 1), 50),
+	),
+});
 
 export const MediaModerationQuerySchema = omitWire(
 	DynamoiListMediaAssetsInputSchema,
@@ -60,7 +59,7 @@ export const MediaModerationReceiptSchema = Schema.Struct({
 	riskLevel: nullableWire(
 		enumWire(["NONE", "LOW", "MEDIUM", "HIGH", "SEVERE"]),
 	),
-	reasonCodes: Schema.mutable(Schema.Array(Schema.String)),
+	reasonCodes: mutableArray(Schema.String),
 	scannedAt: nullableWire(Schema.String),
 	attemptCount: Schema.Finite,
 	errorCode: nullableWire(Schema.String),
@@ -82,7 +81,7 @@ export const MediaModerationAssetSchema = Schema.Struct({
 });
 
 export const MediaModerationResponseSchema = Schema.Struct({
-	assets: Schema.mutable(Schema.Array(MediaModerationAssetSchema)),
+	assets: mutableArray(MediaModerationAssetSchema),
 	nextCursor: optionalWire(Schema.String),
 });
 

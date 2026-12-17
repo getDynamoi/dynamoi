@@ -1,3 +1,4 @@
+import { strictStruct } from "../wire-collections.js";
 import {
 	addWireIssue,
 	IsoCalendarDateSchema as CalendarDate,
@@ -15,7 +16,6 @@ import {
 	maxWire,
 	minWire,
 	optionalWire,
-	strictWire,
 	superRefineWire,
 	trimWire,
 	formatWire,
@@ -131,12 +131,10 @@ export const MobileAnalyticsBreakdownCoverageSchema = Schema.Struct({
 export const IsoCalendarDateSchema = CalendarDate;
 
 export const DateRangeSchema = superRefineWire(
-	strictWire(
-		Schema.Struct({
-			end: IsoDateSchema,
-			start: IsoDateSchema,
-		}),
-	),
+	strictStruct({
+		end: IsoDateSchema,
+		start: IsoDateSchema,
+	}),
 	(data, ctx) => {
 		const validStart = isValidCalendarDate(data.start);
 		if (!validStart) {
@@ -214,7 +212,7 @@ function validateDynamoiGetSmartLinkInput(
 }
 
 const StrictDynamoiGetSmartLinkInputSchema = superRefineWire(
-	strictWire(Schema.Struct(DynamoiGetSmartLinkInputShape)),
+	strictStruct(DynamoiGetSmartLinkInputShape),
 	validateDynamoiGetSmartLinkInput,
 );
 

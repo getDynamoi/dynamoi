@@ -1,3 +1,4 @@
+import { strictStruct, mutableArray } from "../wire-collections.js";
 import { addWireIssue } from "../shared-schemas.js";
 import { NonNegativeInteger, PositiveInteger } from "../integer-wire.js";
 import {
@@ -11,46 +12,39 @@ import {
 	minWire,
 	omitWire,
 	optionalWire,
-	strictWire,
 	superRefineWire,
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 import { SHOP_CUSTOM_PRICING_VERSION } from "./pricing-version.js";
 import { ShopNativeCheckoutRequestSchema } from "./native-wire.js";
 
-const range = strictWire(
-	Schema.Struct({
-		min: NonNegativeInteger,
-		max: NonNegativeInteger,
-	}),
-);
+const range = strictStruct({
+	min: NonNegativeInteger,
+	max: NonNegativeInteger,
+});
 
-const base = strictWire(
-	Schema.Struct({
-		countryCodes: defaultWire(
-			maxWire(
-				Schema.mutable(
-					Schema.Array(
-						Schema.String.check(
-							Schema.isPattern(/^[A-Z]{2}$/, {
-								toJsonSchema: () => ({ pattern: /^[A-Z]{2}$/.source }),
-							}),
-						),
-					),
+const base = strictStruct({
+	countryCodes: defaultWire(
+		maxWire(
+			mutableArray(
+				Schema.String.check(
+					Schema.isPattern(/^[A-Z]{2}$/, {
+						toJsonSchema: () => ({ pattern: /^[A-Z]{2}$/.source }),
+					}),
 				),
-				50,
 			),
-			[],
+			50,
 		),
-		countryMode: defaultWire(enumWire(["GLOBAL", "INCLUDE"]), "GLOBAL"),
-		currency: Schema.String.check(
-			Schema.isPattern(/^[A-Z]{3}$/, {
-				toJsonSchema: () => ({ pattern: /^[A-Z]{3}$/.source }),
-			}),
-		),
-		marketLocale: maxWire(minWire(Schema.String, 2), 30),
-	}),
-);
+		[],
+	),
+	countryMode: defaultWire(enumWire(["GLOBAL", "INCLUDE"]), "GLOBAL"),
+	currency: Schema.String.check(
+		Schema.isPattern(/^[A-Z]{3}$/, {
+			toJsonSchema: () => ({ pattern: /^[A-Z]{3}$/.source }),
+		}),
+	),
+	marketLocale: maxWire(minWire(Schema.String, 2), 30),
+});
 
 export const ShopRebuyCustomRequestSchema = extendWire(base, {
 	budgetAmountMajor: optionalWire(
@@ -65,15 +59,11 @@ export const ShopRebuyCustomRequestSchema = extendWire(base, {
 export const ShopRebuyPresetsRequestSchema = extendWire(base, {
 	budgets: maxWire(
 		minWire(
-			Schema.mutable(
-				Schema.Array(
-					strictWire(
-						Schema.Struct({
-							key: maxWire(minWire(Schema.String, 1), 64),
-							budgetCents: PositiveInteger,
-						}),
-					),
-				),
+			mutableArray(
+				strictStruct({
+					key: maxWire(minWire(Schema.String, 1), 64),
+					budgetCents: PositiveInteger,
+				}),
 			),
 			1,
 		),
@@ -82,43 +72,34 @@ export const ShopRebuyPresetsRequestSchema = extendWire(base, {
 });
 
 /** @public Published npm API of `@dynamoi/mcp/shop/rebuy-contract`; external consumers may import it. */
-export const ShopRebuyQuoteSchema = strictWire(
-	Schema.Struct({
-		amountCents: PositiveInteger,
-		currency: Schema.String.check(
-			Schema.isPattern(/^[A-Z]{3}$/, {
-				toJsonSchema: () => ({ pattern: /^[A-Z]{3}$/.source }),
-			}),
-		),
-		estimatedViews: range,
-		pricingVersion: Schema.Literal(SHOP_CUSTOM_PRICING_VERSION),
-		reviewRequired: Schema.Boolean,
-		targetViews: PositiveInteger,
-	}),
-);
+export const ShopRebuyQuoteSchema = strictStruct({
+	amountCents: PositiveInteger,
+	currency: Schema.String.check(
+		Schema.isPattern(/^[A-Z]{3}$/, {
+			toJsonSchema: () => ({ pattern: /^[A-Z]{3}$/.source }),
+		}),
+	),
+	estimatedViews: range,
+	pricingVersion: Schema.Literal(SHOP_CUSTOM_PRICING_VERSION),
+	reviewRequired: Schema.Boolean,
+	targetViews: PositiveInteger,
+});
 
-export const ShopRebuyCustomResponseSchema = strictWire(
-	Schema.Struct({ quote: ShopRebuyQuoteSchema }),
-);
+export const ShopRebuyCustomResponseSchema = strictStruct({
+	quote: ShopRebuyQuoteSchema,
+});
 
 /** @public Published npm API of `@dynamoi/mcp/shop/rebuy-contract`; external consumers may import it. */
-export const ShopRebuyEstimateSchema = strictWire(
-	Schema.Struct({
-		key: Schema.String,
-		estimatedViews: range,
-		checkoutAvailable: Schema.Boolean,
-		targetingIssue: nullableWire(Schema.Literal("broaden_targeting_required")),
-	}),
-);
+export const ShopRebuyEstimateSchema = strictStruct({
+	key: Schema.String,
+	estimatedViews: range,
+	checkoutAvailable: Schema.Boolean,
+	targetingIssue: nullableWire(Schema.Literal("broaden_targeting_required")),
+});
 
-export const ShopRebuyPresetsResponseSchema = strictWire(
-	Schema.Struct({
-		estimates: maxWire(
-			Schema.mutable(Schema.Array(ShopRebuyEstimateSchema)),
-			10,
-		),
-	}),
-);
+export const ShopRebuyPresetsResponseSchema = strictStruct({
+	estimates: maxWire(mutableArray(ShopRebuyEstimateSchema), 10),
+});
 
 export const ShopRebuyCheckoutRequestSchema = extendWire(
 	omitWire(ShopNativeCheckoutRequestSchema, {
@@ -147,13 +128,11 @@ export const ShopRebuyProposalSchema = omitWire(
 );
 
 export const ShopRebuyCheckoutResponseSchema = superRefineWire(
-	strictWire(
-		Schema.Struct({
-			phase: enumWire(["preview", "created"]),
-			proposed: optionalWire(ShopRebuyProposalSchema),
-			url: optionalWire(WireUrl),
-		}),
-	),
+	strictStruct({
+		phase: enumWire(["preview", "created"]),
+		proposed: optionalWire(ShopRebuyProposalSchema),
+		url: optionalWire(WireUrl),
+	}),
 	(value, ctx) => {
 		if (value.phase === "preview" ? !value.proposed : !value.url)
 			addWireIssue(ctx, "Incomplete unpaid checkout result.");

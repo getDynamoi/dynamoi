@@ -1,4 +1,4 @@
-import { flow } from "effect/Function";
+import { strictStruct, mutableArray } from "../wire-collections.js";
 import { addWireIssue } from "../shared-schemas.js";
 import {
 	enumWire,
@@ -20,8 +20,6 @@ import {
 	SMART_CAMPAIGN_SUBMISSION_CONTRACT,
 	YouTubeStrategyKeySchema,
 } from "../campaign/submission.js";
-
-const strictStruct = flow(Schema.Struct, strictWire);
 
 export const MOBILE_YOUTUBE_CHANNEL_DATASETS = [
 	"channel_daily",
@@ -69,9 +67,9 @@ export const MobileYouTubeChannelDataCoverageSchema = Schema.Struct({
 	),
 	datasetLatestDay: nullableString,
 	latestCompleteDay: Schema.String,
-	missingDays: Schema.mutable(Schema.Array(Schema.String)),
+	missingDays: mutableArray(Schema.String),
 	observedThroughDay: nullableString,
-	placeholderDays: Schema.mutable(Schema.Array(Schema.String)),
+	placeholderDays: mutableArray(Schema.String),
 	requestedEndDate: Schema.String,
 	requestedStartDate: Schema.String,
 	revenueThroughDay: nullableString,
@@ -86,9 +84,7 @@ export const MobileYouTubeChannelDataCampaignSchema = Schema.Struct({
 	campaignId: Schema.String,
 	createdAt: Schema.String,
 	endDate: nullableString,
-	promotedVideos: Schema.mutable(
-		Schema.Array(MobileYouTubeChannelDataPromotedVideoSchema),
-	),
+	promotedVideos: mutableArray(MobileYouTubeChannelDataPromotedVideoSchema),
 	status: nullableString,
 	strategyKey: YouTubeStrategyKeySchema,
 	title: nullableString,
@@ -149,8 +145,8 @@ export const MobileYouTubeAdsenseCountrySchema = Schema.Struct({
 });
 
 export const MobileYouTubeAdsenseSchema = Schema.Struct({
-	campaigns: Schema.mutable(Schema.Array(MobileYouTubeAdsenseCampaignSchema)),
-	countries: Schema.mutable(Schema.Array(MobileYouTubeAdsenseCountrySchema)),
+	campaigns: mutableArray(MobileYouTubeAdsenseCampaignSchema),
+	countries: mutableArray(MobileYouTubeAdsenseCountrySchema),
 	formats: nullableWire(MobileYouTubeAdsenseFormatsSchema),
 	/** Null without a YouTube campaign. */
 	recovery: nullableWire(MobileYouTubeAdsenseRecoverySchema),
@@ -162,12 +158,8 @@ export const MobileYouTubeAdsenseSchema = Schema.Struct({
 
 const YouTubeAdsenseSchema = strictWire(
 	extendWire(MobileYouTubeAdsenseSchema, {
-		campaigns: Schema.mutable(
-			Schema.Array(strictWire(MobileYouTubeAdsenseCampaignSchema)),
-		),
-		countries: Schema.mutable(
-			Schema.Array(strictWire(MobileYouTubeAdsenseCountrySchema)),
-		),
+		campaigns: mutableArray(strictWire(MobileYouTubeAdsenseCampaignSchema)),
+		countries: mutableArray(strictWire(MobileYouTubeAdsenseCountrySchema)),
 		formats: nullableWire(
 			strictStruct({
 				...MobileYouTubeAdsenseFormatsSchema.fields,
@@ -186,23 +178,21 @@ export const YouTubeChannelDataSchema = strictStruct({
 	adsense: nullableWire(YouTubeAdsenseSchema),
 	adsenseNote: Schema.String,
 	artistId: Schema.String,
-	campaigns: Schema.mutable(
-		Schema.Array(
-			strictStruct({
-				...omitWire(MobileYouTubeChannelDataCampaignSchema, {
-					strategyKey: true,
-					title: true,
-				}).fields,
-				promotedVideos: Schema.mutable(
-					Schema.Array(strictWire(MobileYouTubeChannelDataPromotedVideoSchema)),
-				),
-				strategy: strictStruct({
-					key: SMART_CAMPAIGN_SUBMISSION_CONTRACT.youtubeStrategyKeySchema,
-					label: Schema.String,
-				}),
-				title: MobileYouTubeChannelDataCampaignSchema.fields.title,
+	campaigns: mutableArray(
+		strictStruct({
+			...omitWire(MobileYouTubeChannelDataCampaignSchema, {
+				strategyKey: true,
+				title: true,
+			}).fields,
+			promotedVideos: mutableArray(
+				strictWire(MobileYouTubeChannelDataPromotedVideoSchema),
+			),
+			strategy: strictStruct({
+				key: SMART_CAMPAIGN_SUBMISSION_CONTRACT.youtubeStrategyKeySchema,
+				label: Schema.String,
 			}),
-		),
+			title: MobileYouTubeChannelDataCampaignSchema.fields.title,
+		}),
 	),
 	channelId: Schema.String,
 	channelName: nullableWire(Schema.String),
@@ -227,20 +217,18 @@ export const YouTubeChannelDataSchema = strictStruct({
 	dataLagNote: Schema.String,
 	dataset: MobileYouTubeChannelDatasetSchema,
 	nextCursor: optionalWire(Schema.String),
-	notAvailable: Schema.mutable(Schema.Array(Schema.String)),
+	notAvailable: mutableArray(Schema.String),
 	rowCount: minWire(Schema.Finite.check(Schema.isInt()), 0),
 	rows: optionalWire(
-		Schema.mutable(
-			Schema.Array(
-				recordWire(
+		mutableArray(
+			recordWire(
+				Schema.String,
+				Schema.Union([
 					Schema.String,
-					Schema.Union([
-						Schema.String,
-						Schema.Finite,
-						Schema.Boolean,
-						Schema.Null,
-					]),
-				),
+					Schema.Finite,
+					Schema.Boolean,
+					Schema.Null,
+				]),
 			),
 		),
 	),
@@ -292,7 +280,7 @@ export const DynamoiGetYouTubeChannelDataInputSchema = superRefineWire(
 		startDate: IsoCalendarDateSchema,
 		videoIds: optionalWire(
 			maxWire(
-				minWire(Schema.mutable(Schema.Array(YouTubeVideoIdSchema)), 1),
+				minWire(mutableArray(YouTubeVideoIdSchema), 1),
 				MOBILE_YOUTUBE_CHANNEL_DATA_MAX_VIDEO_IDS,
 			),
 		),

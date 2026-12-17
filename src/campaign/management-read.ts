@@ -1,3 +1,4 @@
+import { mutableArray } from "../wire-collections.js";
 import {
 	nullableWire,
 	WireUuid,
@@ -46,13 +47,13 @@ export const CampaignManagementRowSchema = Schema.Struct({
 	strategy: nullableWire(Schema.String),
 	optimizeForOrganicViews: nullableWire(Schema.Boolean),
 	optimizeForSubscribers: nullableWire(Schema.Boolean),
-	locationTargets: Schema.mutable(
-		Schema.Array(Schema.Struct({ code: Schema.String, name: Schema.String })),
+	locationTargets: mutableArray(
+		Schema.Struct({ code: Schema.String, name: Schema.String }),
 	),
 });
 
 export const CampaignManagementResponseSchema = Schema.Struct({
-	campaigns: Schema.mutable(Schema.Array(CampaignManagementRowSchema)),
+	campaigns: mutableArray(CampaignManagementRowSchema),
 	nextOffset: nullableWire(Schema.Finite.check(Schema.isInt())),
 	totalCount: Schema.Finite.check(Schema.isInt()),
 });

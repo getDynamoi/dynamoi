@@ -1,3 +1,4 @@
+import { strictStruct, mutableArray } from "../wire-collections.js";
 import {
 	enumWire,
 	recordWire,
@@ -6,21 +7,15 @@ import {
 	maxWire,
 	minWire,
 	optionalWire,
-	strictWire,
 	formatWire,
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 
-const input = strictWire(
-	Schema.Struct({
-		artistId: formatWire(Schema.String, WireUuid),
-		cursor: optionalWire(maxWire(minWire(Schema.String, 1), 128)),
-		scope: defaultWire(
-			enumWire(["artist", "organization", "account"]),
-			"artist",
-		),
-	}),
-);
+const input = strictStruct({
+	artistId: formatWire(Schema.String, WireUuid),
+	cursor: optionalWire(maxWire(minWire(Schema.String, 1), 128)),
+	scope: defaultWire(enumWire(["artist", "organization", "account"]), "artist"),
+});
 
 type AuditValue = AuditMessage | AuditMessage[] | number | string;
 
@@ -37,7 +32,7 @@ const message: Schema.Codec<AuditMessage> = Schema.suspend(() =>
 				Schema.String,
 				Schema.Union([
 					message,
-					Schema.mutable(Schema.Array(message)),
+					mutableArray(message),
 					Schema.Finite,
 					Schema.String,
 				]),
@@ -49,18 +44,16 @@ const message: Schema.Codec<AuditMessage> = Schema.suspend(() =>
 export const mcp = {
 	accountResponseSchema: Schema.Struct({
 		status: Schema.Literal("success"),
-		data: Schema.mutable(
-			Schema.Array(
-				Schema.Struct({
-					action: message,
-					actorEmail: Schema.String,
-					description: message,
-					id: Schema.String,
-					itemContext: message,
-					itemName: Schema.Union([Schema.String, message]),
-					timestampIso: Schema.String,
-				}),
-			),
+		data: mutableArray(
+			Schema.Struct({
+				action: message,
+				actorEmail: Schema.String,
+				description: message,
+				id: Schema.String,
+				itemContext: message,
+				itemName: Schema.Union([Schema.String, message]),
+				timestampIso: Schema.String,
+			}),
 		),
 	}),
 	definition: {

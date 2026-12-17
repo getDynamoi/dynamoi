@@ -1,9 +1,9 @@
+import { strictStruct } from "../wire-collections.js";
 import {
 	nullableWire,
 	enumWire,
 	WireIsoDateTime,
 	WireUuid,
-	strictWire,
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 
@@ -28,7 +28,7 @@ export const CAMPAIGN_DRAFTS_CONTRACT = {
 			openWorldHint: false,
 			profiles: { directory: "advertised", full: "advertised" },
 			readOnlyHint: true,
-			schema: strictWire(Schema.Struct({ artistId: WireUuid })),
+			schema: strictStruct({ artistId: WireUuid }),
 			title: "List Campaign Drafts",
 		},
 		directoryReason:

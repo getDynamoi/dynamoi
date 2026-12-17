@@ -1,25 +1,23 @@
+import { strictStruct } from "../wire-collections.js";
 import {
 	enumWire,
 	maxWire,
 	minWire,
 	optionalWire,
-	strictWire,
 	trimWire,
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 
 /** @public Published npm API of `@dynamoi/mcp/campaign/country-catalog`; external consumers may import it. */
-export const DynamoiListAvailableCountriesInputSchema = strictWire(
-	Schema.Struct({
-		campaignType: enumWire(["SMART_CAMPAIGN", "YOUTUBE"]),
-		cursor: optionalWire(Schema.String),
-		format: optionalWire(enumWire(["json", "summary"])),
-		limit: optionalWire(
-			maxWire(minWire(Schema.Finite.check(Schema.isInt()), 1), 100),
-		),
-		query: optionalWire(maxWire(trimWire(Schema.String), 120)),
-	}),
-);
+export const DynamoiListAvailableCountriesInputSchema = strictStruct({
+	campaignType: enumWire(["SMART_CAMPAIGN", "YOUTUBE"]),
+	cursor: optionalWire(Schema.String),
+	format: optionalWire(enumWire(["json", "summary"])),
+	limit: optionalWire(
+		maxWire(minWire(Schema.Finite.check(Schema.isInt()), 1), 100),
+	),
+	query: optionalWire(maxWire(trimWire(Schema.String), 120)),
+});
 
 export const CAMPAIGN_COUNTRIES_CONTRACT = {
 	capabilityId: "campaign_country_catalog",

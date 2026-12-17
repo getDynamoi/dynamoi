@@ -1,3 +1,4 @@
+import { strictStruct } from "../wire-collections.js";
 import {
 	enumWire,
 	WireUuid,
@@ -6,22 +7,19 @@ import {
 	maxWire,
 	minWire,
 	optionalWire,
-	strictWire,
 	trimWire,
 	formatWire,
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 
-export const ArtistIntakeInputSchema = strictWire(
-	Schema.Struct({
-		action: enumWire(["search", "preview", "spotify", "youtube"]),
-		countryCode: optionalWire(lengthWire(Schema.String, 2)),
-		locale: defaultWire(Schema.String, "en"),
-		organizationId: optionalWire(formatWire(Schema.String, WireUuid)),
-		query: optionalWire(maxWire(minWire(trimWire(Schema.String), 3), 80)),
-		url: optionalWire(minWire(trimWire(Schema.String), 1)),
-	}),
-);
+export const ArtistIntakeInputSchema = strictStruct({
+	action: enumWire(["search", "preview", "spotify", "youtube"]),
+	countryCode: optionalWire(lengthWire(Schema.String, 2)),
+	locale: defaultWire(Schema.String, "en"),
+	organizationId: optionalWire(formatWire(Schema.String, WireUuid)),
+	query: optionalWire(maxWire(minWire(trimWire(Schema.String), 3), 80)),
+	url: optionalWire(minWire(trimWire(Schema.String), 1)),
+});
 
 export const ARTIST_INTAKE_TOOL_DEFINITION = {
 	description:

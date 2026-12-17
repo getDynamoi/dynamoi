@@ -1,3 +1,4 @@
+import { mutableArray } from "../wire-collections.js";
 import { PositiveInteger, NonNegativeInteger } from "../integer-wire.js";
 import {
 	WireIsoDateTime,
@@ -12,7 +13,7 @@ export const R2MultipartInitResponseSchema = Schema.Struct({
 	expiresAt: WireIsoDateTime(),
 	key: minWire(Schema.String, 1),
 	partSizeBytes: PositiveInteger,
-	presignedPartUrls: minWire(Schema.mutable(Schema.Array(WireUrl)), 1),
+	presignedPartUrls: minWire(mutableArray(WireUrl), 1),
 	uploadId: minWire(Schema.String, 1),
 });
 
@@ -34,7 +35,7 @@ export const R2MultipartUploadedCompleteResponseSchema = Schema.Struct({
 
 export const MobileMediaUploadStatusResponseSchema = Schema.Struct({
 	completed: Schema.Boolean,
-	uploadedParts: Schema.mutable(Schema.Array(R2MultipartStatusPartSchema)),
+	uploadedParts: mutableArray(R2MultipartStatusPartSchema),
 });
 
 export const MobileMediaUploadAbortResponseSchema = Schema.Struct({

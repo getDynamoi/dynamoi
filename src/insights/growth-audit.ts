@@ -1,4 +1,5 @@
-import { WireUuid, strictWire, formatWire } from "../wire-schema.js";
+import { strictStruct } from "../wire-collections.js";
+import { WireUuid, formatWire } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 
 export const GROWTH_AUDIT_CONTRACT = {
@@ -13,9 +14,7 @@ export const GROWTH_AUDIT_CONTRACT = {
 			openWorldHint: false,
 			profiles: { directory: "advertised", full: "advertised" },
 			readOnlyHint: true,
-			schema: strictWire(
-				Schema.Struct({ artistId: formatWire(Schema.String, WireUuid) }),
-			),
+			schema: strictStruct({ artistId: formatWire(Schema.String, WireUuid) }),
 			title: "Get Spotify Growth Audit",
 		},
 		directoryReason: "Read-only growth audit insights are directory-safe.",

@@ -1,3 +1,4 @@
+import { strictStruct, mutableArray } from "../wire-collections.js";
 import { NonNegativeInteger } from "../integer-wire.js";
 import {
 	enumWire,
@@ -33,45 +34,37 @@ export const CatalogPlanFields = {
 	previewId: optionalWire(formatWire(Schema.String, WireUuid)),
 };
 
-export const BulkSmartLinkRequestSchema = strictWire(
-	Schema.Struct({
-		artistId: optionalWire(formatWire(Schema.String, WireUuid)),
-		clientRequestId: optionalWire(formatWire(Schema.String, WireUuid)),
-		spotifyArtistUrl: maxWire(minWire(trimWire(Schema.String), 1), 500),
-		...CatalogPlanFields,
-	}),
-);
+export const BulkSmartLinkRequestSchema = strictStruct({
+	artistId: optionalWire(formatWire(Schema.String, WireUuid)),
+	clientRequestId: optionalWire(formatWire(Schema.String, WireUuid)),
+	spotifyArtistUrl: maxWire(minWire(trimWire(Schema.String), 1), 500),
+	...CatalogPlanFields,
+});
 
-export const BulkSmartLinkTargetSchema = strictWire(
-	Schema.Struct({
-		existing: Schema.Boolean,
-		releaseName: Schema.String,
-		spotifyUrl: WireUrl,
-		artworkUrl: optionalWire(nullableWire(WireUrl)),
-	}),
-);
+export const BulkSmartLinkTargetSchema = strictStruct({
+	existing: Schema.Boolean,
+	releaseName: Schema.String,
+	spotifyUrl: WireUrl,
+	artworkUrl: optionalWire(nullableWire(WireUrl)),
+});
 
-export const BulkSmartLinkItemSchema = strictWire(
-	Schema.Struct({
-		message: nullableWire(Schema.String),
-		playLinkId: nullableWire(Schema.String),
-		publicUrl: nullableWire(WireUrl),
-		spotifyUrl: WireUrl,
-		status: enumWire(["created", "existing", "failed"]),
-		artworkUrl: optionalWire(nullableWire(WireUrl)),
-	}),
-);
+export const BulkSmartLinkItemSchema = strictStruct({
+	message: nullableWire(Schema.String),
+	playLinkId: nullableWire(Schema.String),
+	publicUrl: nullableWire(WireUrl),
+	spotifyUrl: WireUrl,
+	status: enumWire(["created", "existing", "failed"]),
+	artworkUrl: optionalWire(nullableWire(WireUrl)),
+});
 
 export const BulkSmartLinkWorkspaceSchema = Schema.Union(
 	[
-		strictWire(
-			Schema.Struct({
-				kind: Schema.Literal("existing"),
-				organizationId: Schema.String,
-				organizationName: Schema.String,
-			}),
-		),
-		strictWire(Schema.Struct({ kind: Schema.Literal("new") })),
+		strictStruct({
+			kind: Schema.Literal("existing"),
+			organizationId: Schema.String,
+			organizationName: Schema.String,
+		}),
+		strictStruct({ kind: Schema.Literal("new") }),
 	],
 	{ mode: "oneOf" },
 ).annotate({ "x-dynamoi-oneOf": true });
@@ -86,41 +79,32 @@ export const BulkSmartLinkReceiptSchema = Schema.Struct({
 	spotifyArtistUrl: nullableWire(Schema.String),
 });
 
-export const BulkSmartLinkResponseSchema = strictWire(
-	Schema.Struct({
-		receipt: optionalWire(BulkSmartLinkReceiptSchema),
-		settlement: optionalWire(Schema.Literal("expired_before_execution")),
-		workspace: optionalWire(BulkSmartLinkWorkspaceSchema),
-		artistId: nullableWire(Schema.String),
-		count: maxWire(minWire(Schema.Finite.check(Schema.isInt()), 0), 25),
-		existingCount: maxWire(minWire(Schema.Finite.check(Schema.isInt()), 0), 25),
-		expiresAt: WireIsoDateTime(),
-		items: maxWire(Schema.mutable(Schema.Array(BulkSmartLinkItemSchema)), 25),
-		message: Schema.String,
-		newCount: maxWire(minWire(Schema.Finite.check(Schema.isInt()), 0), 25),
-		nextOffset: nullableWire(NonNegativeInteger),
-		previewId: formatWire(Schema.String, WireUuid),
-		spotifyArtistUrl: WireUrl,
-		status: enumWire(["preview", "completed", "in_progress", "failed"]),
-		targets: maxWire(
-			Schema.mutable(Schema.Array(BulkSmartLinkTargetSchema)),
-			25,
-		),
-	}),
-);
+export const BulkSmartLinkResponseSchema = strictStruct({
+	receipt: optionalWire(BulkSmartLinkReceiptSchema),
+	settlement: optionalWire(Schema.Literal("expired_before_execution")),
+	workspace: optionalWire(BulkSmartLinkWorkspaceSchema),
+	artistId: nullableWire(Schema.String),
+	count: maxWire(minWire(Schema.Finite.check(Schema.isInt()), 0), 25),
+	existingCount: maxWire(minWire(Schema.Finite.check(Schema.isInt()), 0), 25),
+	expiresAt: WireIsoDateTime(),
+	items: maxWire(mutableArray(BulkSmartLinkItemSchema), 25),
+	message: Schema.String,
+	newCount: maxWire(minWire(Schema.Finite.check(Schema.isInt()), 0), 25),
+	nextOffset: nullableWire(NonNegativeInteger),
+	previewId: formatWire(Schema.String, WireUuid),
+	spotifyArtistUrl: WireUrl,
+	status: enumWire(["preview", "completed", "in_progress", "failed"]),
+	targets: maxWire(mutableArray(BulkSmartLinkTargetSchema), 25),
+});
 
 export const BulkSmartLinkMcpResponseSchema = strictWire(
 	extendWire(BulkSmartLinkResponseSchema, {
 		items: maxWire(
-			Schema.mutable(
-				Schema.Array(omitWire(BulkSmartLinkItemSchema, { artworkUrl: true })),
-			),
+			mutableArray(omitWire(BulkSmartLinkItemSchema, { artworkUrl: true })),
 			25,
 		),
 		targets: maxWire(
-			Schema.mutable(
-				Schema.Array(omitWire(BulkSmartLinkTargetSchema, { artworkUrl: true })),
-			),
+			mutableArray(omitWire(BulkSmartLinkTargetSchema, { artworkUrl: true })),
 			25,
 		),
 	}),

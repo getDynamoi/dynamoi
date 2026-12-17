@@ -1,3 +1,4 @@
+import { strictStruct, mutableArray } from "../wire-collections.js";
 import { NonNegativeInteger } from "../integer-wire.js";
 import {
 	WireEmptyObject,
@@ -15,12 +16,10 @@ import {
 	DynamoiGetCurrentUserInputSchema,
 } from "./mcp.js";
 
-export const DynamoiGetArtistInputSchema = strictWire(
-	Schema.Struct({
-		artistId: formatWire(Schema.String, WireUuid),
-		format: optionalWire(ToolFormatSchema),
-	}),
-);
+export const DynamoiGetArtistInputSchema = strictStruct({
+	artistId: formatWire(Schema.String, WireUuid),
+	format: optionalWire(ToolFormatSchema),
+});
 
 export const ACCOUNT_OVERVIEW_CONTRACT = {
 	capabilityId: "artist_context",
@@ -78,16 +77,12 @@ export const DynamoiOpenWorkspaceInputSchema = strictWire(WireEmptyObject);
 export const MobileArtistWorkspaceResponseSchema = Schema.Struct({
 	artistCount: NonNegativeInteger,
 	artists: maxWire(
-		Schema.mutable(
-			Schema.Array(
-				Schema.Struct({
-					id: formatWire(Schema.String, WireUuid),
-					name: maxWire(minWire(Schema.String, 1), 160),
-					organizationName: optionalWire(
-						maxWire(minWire(Schema.String, 1), 160),
-					),
-				}),
-			),
+		mutableArray(
+			Schema.Struct({
+				id: formatWire(Schema.String, WireUuid),
+				name: maxWire(minWire(Schema.String, 1), 160),
+				organizationName: optionalWire(maxWire(minWire(Schema.String, 1), 160)),
+			}),
 		),
 		50,
 	),

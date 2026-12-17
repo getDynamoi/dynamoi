@@ -1,3 +1,4 @@
+import { strictStruct } from "../wire-collections.js";
 import {
 	ClientRequestIdSchema,
 	IsoCalendarDateSchema,
@@ -15,7 +16,6 @@ import {
 	WireUuid,
 	formatWire,
 	optionalWire,
-	strictWire,
 	enumWire,
 } from "../wire-schema.js";
 import { AUDIENCE_ROWS_EXPORT_CONTRACT } from "../insights/audience-export.js";
@@ -136,30 +136,24 @@ export const DynamoiStartMetaConnectionInputSchema =
 	META_CONNECTION_CONTRACT.mcp.definition.schema;
 export const DynamoiListAvailableCountriesInputSchema =
 	CAMPAIGN_COUNTRIES_CONTRACT.mcp.definition.schema;
-export const DynamoiGetOnboardingStatusInputSchema = strictWire(
-	Schema.Struct({
-		artistId: formatWire(Schema.String, WireUuid),
-		format: optionalWire(ToolFormatSchema),
-	}),
-);
+export const DynamoiGetOnboardingStatusInputSchema = strictStruct({
+	artistId: formatWire(Schema.String, WireUuid),
+	format: optionalWire(ToolFormatSchema),
+});
 // Keep this standalone package's public limit in sync with web-shared's
 // MAX_PROMOTED_VIDEOS_PER_CAMPAIGN (10).
 export const DynamoiManageYoutubeDraftInputSchema =
 	YOUTUBE_DRAFT_SETUP_CONTRACT.mcp.definition.schema;
-export const DynamoiGetCampaignDeploymentStatusInputSchema = strictWire(
-	Schema.Struct({
-		campaignId: formatWire(Schema.String, WireUuid),
-		format: optionalWire(ToolFormatSchema),
-	}),
-);
-export const DynamoiPauseCampaignInputSchema = strictWire(
-	Schema.Struct({
-		campaignId: formatWire(Schema.String, WireUuid),
-		clientRequestId: ClientRequestIdSchema,
-		expectedCurrentStatus: OptionalCampaignStatusSchema,
-		userIntentSummary: UserIntentSummarySchema,
-	}),
-);
+export const DynamoiGetCampaignDeploymentStatusInputSchema = strictStruct({
+	campaignId: formatWire(Schema.String, WireUuid),
+	format: optionalWire(ToolFormatSchema),
+});
+export const DynamoiPauseCampaignInputSchema = strictStruct({
+	campaignId: formatWire(Schema.String, WireUuid),
+	clientRequestId: ClientRequestIdSchema,
+	expectedCurrentStatus: OptionalCampaignStatusSchema,
+	userIntentSummary: UserIntentSummarySchema,
+});
 export const DynamoiAddCampaignFundsInputSchema =
 	FUNDING_CHECKOUT_CONTRACT.mcp.definition.schema;
 export const DynamoiGetResumeFundingInputSchema =
@@ -172,59 +166,55 @@ const FundingConsentCopyHashSchema = enumWire([
 	prospectiveFundingConsentCopyHash,
 	totalFundingConsentCopyHash,
 ]);
-export const DynamoiResumeCampaignInputSchema = strictWire(
-	Schema.Struct({
-		acceptedConsentCopyHash: optionalWire(FundingConsentCopyHashSchema),
-		acceptedConsentVersion: optionalWire(FundingConsentVersionSchema),
-		authorizeAutomaticDailyFunding: optionalWire(Schema.Literal(true)),
-		campaignId: formatWire(Schema.String, WireUuid),
-		clientRequestId: ClientRequestIdSchema,
-		expectedCurrentStatus: OptionalCampaignStatusSchema,
-		userIntentSummary: UserIntentSummarySchema,
-	}),
-);
-export const DynamoiUpdateBudgetInputSchema = strictWire(
-	Schema.Struct({
-		acceptedConsentCopyHash: optionalWire(FundingConsentCopyHashSchema),
-		acceptedConsentVersion: optionalWire(FundingConsentVersionSchema),
-		authorizeAutomaticDailyFunding: optionalWire(
-			Schema.Literal(true).annotate({
-				description: "Accepted for older clients; ignored.",
+export const DynamoiResumeCampaignInputSchema = strictStruct({
+	acceptedConsentCopyHash: optionalWire(FundingConsentCopyHashSchema),
+	acceptedConsentVersion: optionalWire(FundingConsentVersionSchema),
+	authorizeAutomaticDailyFunding: optionalWire(Schema.Literal(true)),
+	campaignId: formatWire(Schema.String, WireUuid),
+	clientRequestId: ClientRequestIdSchema,
+	expectedCurrentStatus: OptionalCampaignStatusSchema,
+	userIntentSummary: UserIntentSummarySchema,
+});
+export const DynamoiUpdateBudgetInputSchema = strictStruct({
+	acceptedConsentCopyHash: optionalWire(FundingConsentCopyHashSchema),
+	acceptedConsentVersion: optionalWire(FundingConsentVersionSchema),
+	authorizeAutomaticDailyFunding: optionalWire(
+		Schema.Literal(true).annotate({
+			description: "Accepted for older clients; ignored.",
+		}),
+	),
+	budgetAmount: Schema.Finite.check(Schema.isFinite())
+		.check(Schema.isGreaterThan(0))
+		.annotate({
+			description:
+				"Budget in the artist's commercial currency (major units; use only exact minor units).",
+		}),
+	phase: optionalWire(enumWire(["preview", "confirm"])),
+	expectedFundingHash: optionalWire(
+		Schema.String.check(
+			Schema.isPattern(/^[a-f0-9]{64}$/u, {
+				toJsonSchema: () => ({ pattern: /^[a-f0-9]{64}$/u.source }),
 			}),
 		),
-		budgetAmount: Schema.Finite.check(Schema.isFinite())
+	),
+	campaignId: formatWire(Schema.String, WireUuid),
+	clientRequestId: ClientRequestIdSchema,
+	endDate: optionalWire(
+		IsoCalendarDateSchema.annotate({ description: "Last day ads run" }),
+	),
+	expectedCurrentBudgetAmount: optionalWire(
+		Schema.Finite.check(Schema.isFinite())
 			.check(Schema.isGreaterThan(0))
 			.annotate({
 				description:
-					"Budget in the artist's commercial currency (major units; use only exact minor units).",
+					"Current budget in the artist's commercial currency (major units).",
 			}),
-		phase: optionalWire(enumWire(["preview", "confirm"])),
-		expectedFundingHash: optionalWire(
-			Schema.String.check(
-				Schema.isPattern(/^[a-f0-9]{64}$/u, {
-					toJsonSchema: () => ({ pattern: /^[a-f0-9]{64}$/u.source }),
-				}),
-			),
-		),
-		campaignId: formatWire(Schema.String, WireUuid),
-		clientRequestId: ClientRequestIdSchema,
-		endDate: optionalWire(
-			IsoCalendarDateSchema.annotate({ description: "Last day ads run" }),
-		),
-		expectedCurrentBudgetAmount: optionalWire(
-			Schema.Finite.check(Schema.isFinite())
-				.check(Schema.isGreaterThan(0))
-				.annotate({
-					description:
-						"Current budget in the artist's commercial currency (major units).",
-				}),
-		),
-		expectedCurrentEndDate: optionalWire(
-			IsoCalendarDateSchema.annotate({ description: "Last day ads run" }),
-		),
-		userIntentSummary: UserIntentSummarySchema,
-	}),
-);
+	),
+	expectedCurrentEndDate: optionalWire(
+		IsoCalendarDateSchema.annotate({ description: "Last day ads run" }),
+	),
+	userIntentSummary: UserIntentSummarySchema,
+});
 export { DynamoiListMediaAssetsInputSchema } from "../campaign/media-moderation.js";
 export const DynamoiGetCampaignReadinessInputSchema =
 	CAMPAIGN_READINESS_MCP.definition.schema;

@@ -1,3 +1,4 @@
+import { strictStruct } from "../wire-collections.js";
 import { NonNegativeInteger } from "../integer-wire.js";
 import {
 	enumWire,
@@ -7,7 +8,6 @@ import {
 	minWire,
 	WireUuid,
 	optionalWire,
-	strictWire,
 	formatWire,
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
@@ -73,12 +73,10 @@ export const CAMPAIGN_RESUME_FUNDING_CONTRACT = {
 			readOnlyHint: true,
 			title: "Get Resume Funding",
 			profiles: { directory: "excluded", full: "advertised" },
-			schema: strictWire(
-				Schema.Struct({
-					campaignId: formatWire(Schema.String, WireUuid),
-					format: optionalWire(enumWire(["json", "summary"])),
-				}),
-			),
+			schema: strictStruct({
+				campaignId: formatWire(Schema.String, WireUuid),
+				format: optionalWire(enumWire(["json", "summary"])),
+			}),
 		},
 		directoryReason:
 			"Funding previews remain outside the reviewed directory profile.",

@@ -1,3 +1,4 @@
+import { strictStruct, mutableArray } from "../wire-collections.js";
 import { NonNegativeInteger } from "../integer-wire.js";
 import {
 	nullableWire,
@@ -8,7 +9,6 @@ import {
 	minWire,
 	omitWire,
 	optionalWire,
-	strictWire,
 	trimWire,
 	formatWire,
 } from "../wire-schema.js";
@@ -18,66 +18,50 @@ export const MobileAccountDeleteResponseSchema = Schema.Struct({
 	status: Schema.Literal("deletion_started"),
 });
 
-export const AccountDeletionWebMcpSchema = strictWire(
-	Schema.Struct({
-		clientRequestId: formatWire(Schema.String, WireUuid),
-		confirmation: optionalWire(Schema.Literal("DELETE MY ACCOUNT")),
-		expectedSnapshot: optionalWire(Schema.String),
-		phase: defaultWire(enumWire(["preview", "confirm"]), "preview"),
-	}),
-);
+export const AccountDeletionWebMcpSchema = strictStruct({
+	clientRequestId: formatWire(Schema.String, WireUuid),
+	confirmation: optionalWire(Schema.Literal("DELETE MY ACCOUNT")),
+	expectedSnapshot: optionalWire(Schema.String),
+	phase: defaultWire(enumWire(["preview", "confirm"]), "preview"),
+});
 
 /** @public Published npm API of `@dynamoi/mcp/account/settings`; external consumers may import it. */
-export const DeleteAccountSchema = strictWire(
-	Schema.Struct({
-		authProvider: optionalWire(
-			nullableWire(enumWire(["apple", "google", "email"])),
-		),
-		...AccountDeletionWebMcpSchema.fields,
-		siwaAuthorizationCode: optionalWire(
-			nullableWire(maxWire(minWire(trimWire(Schema.String), 1), 4096)),
-		),
-	}),
-);
+export const DeleteAccountSchema = strictStruct({
+	authProvider: optionalWire(
+		nullableWire(enumWire(["apple", "google", "email"])),
+	),
+	...AccountDeletionWebMcpSchema.fields,
+	siwaAuthorizationCode: optionalWire(
+		nullableWire(maxWire(minWire(trimWire(Schema.String), 1), 4096)),
+	),
+});
 
 export const ACCOUNT_DELETION_CONTRACT = {
 	capabilityId: "account",
 	kind: "command",
 	mcp: {
 		dataSchema: Schema.Union([
-			strictWire(
-				Schema.Struct({
-					clientRequestId: formatWire(Schema.String, WireUuid),
-					preview: strictWire(
-						Schema.Struct({
-							current: strictWire(
-								Schema.Struct({
-									blockers: Schema.mutable(Schema.Array(Schema.String)),
-									membershipCount: NonNegativeInteger,
-									ownedArtistIds: Schema.mutable(Schema.Array(Schema.String)),
-									ownedSmartLinkIds: Schema.mutable(
-										Schema.Array(Schema.String),
-									),
-								}),
-							),
-							proposed: omitWire(AccountDeletionWebMcpSchema, { phase: true }),
-							expected: strictWire(
-								Schema.Struct({
-									expectedSnapshot: Schema.String,
-									confirmation: Schema.Literal("DELETE MY ACCOUNT"),
-								}),
-							),
-							consequence: Schema.String,
-						}),
-					),
-					confirmation: strictWire(
-						Schema.Struct({
-							expectedSnapshot: Schema.String,
-							confirmation: Schema.Literal("DELETE MY ACCOUNT"),
-						}),
-					),
+			strictStruct({
+				clientRequestId: formatWire(Schema.String, WireUuid),
+				preview: strictStruct({
+					current: strictStruct({
+						blockers: mutableArray(Schema.String),
+						membershipCount: NonNegativeInteger,
+						ownedArtistIds: mutableArray(Schema.String),
+						ownedSmartLinkIds: mutableArray(Schema.String),
+					}),
+					proposed: omitWire(AccountDeletionWebMcpSchema, { phase: true }),
+					expected: strictStruct({
+						expectedSnapshot: Schema.String,
+						confirmation: Schema.Literal("DELETE MY ACCOUNT"),
+					}),
+					consequence: Schema.String,
 				}),
-			),
+				confirmation: strictStruct({
+					expectedSnapshot: Schema.String,
+					confirmation: Schema.Literal("DELETE MY ACCOUNT"),
+				}),
+			}),
 			MobileAccountDeleteResponseSchema,
 		]),
 		definition: {

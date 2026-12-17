@@ -1,10 +1,10 @@
+import { strictStruct } from "../wire-collections.js";
 import {
 	enumWire,
 	WireUuid,
 	maxWire,
 	minWire,
 	optionalWire,
-	strictWire,
 	trimWire,
 	formatWire,
 } from "../wire-schema.js";
@@ -21,34 +21,30 @@ export const DYNAMOI_SUPPORT_CATEGORIES = [
 	"other",
 ] as const;
 
-export const DynamoiContactSupportInputSchema = strictWire(
-	Schema.Struct({
-		category: enumWire(DYNAMOI_SUPPORT_CATEGORIES),
-		requestId: optionalWire(formatWire(Schema.String, WireUuid)).annotate({
-			description:
-				"Reuse this ID when retrying the same request; use a new ID for a new request.",
-		}),
-		errorMessage: optionalWire(maxWire(trimWire(Schema.String), 1000)),
-		failedTool: optionalWire(
-			Schema.String.check(
-				Schema.isPattern(/^[a-z][a-z0-9_]{0,63}$/, {
-					toJsonSchema: () => ({ pattern: /^[a-z][a-z0-9_]{0,63}$/.source }),
-				}),
-			),
+export const DynamoiContactSupportInputSchema = strictStruct({
+	category: enumWire(DYNAMOI_SUPPORT_CATEGORIES),
+	requestId: optionalWire(formatWire(Schema.String, WireUuid)).annotate({
+		description:
+			"Reuse this ID when retrying the same request; use a new ID for a new request.",
+	}),
+	errorMessage: optionalWire(maxWire(trimWire(Schema.String), 1000)),
+	failedTool: optionalWire(
+		Schema.String.check(
+			Schema.isPattern(/^[a-z][a-z0-9_]{0,63}$/, {
+				toJsonSchema: () => ({ pattern: /^[a-z][a-z0-9_]{0,63}$/.source }),
+			}),
 		),
-		message: maxWire(minWire(trimWire(Schema.String), 10), 4000),
-		subject: maxWire(minWire(trimWire(Schema.String), 3), 150),
-	}),
-);
+	),
+	message: maxWire(minWire(trimWire(Schema.String), 10), 4000),
+	subject: maxWire(minWire(trimWire(Schema.String), 3), 150),
+});
 
-export const ContactSupportDataSchema = strictWire(
-	Schema.Struct({
-		kind: Schema.Literal("support_request"),
-		reference: minWire(Schema.String, 1),
-		replyChannel: Schema.Literal("account_email"),
-		status: Schema.Literal("received"),
-	}),
-);
+export const ContactSupportDataSchema = strictStruct({
+	kind: Schema.Literal("support_request"),
+	reference: minWire(Schema.String, 1),
+	replyChannel: Schema.Literal("account_email"),
+	status: Schema.Literal("received"),
+});
 
 export const SUPPORT_REQUEST_CONTRACT = {
 	capabilityId: "agent_support",

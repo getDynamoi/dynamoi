@@ -1,10 +1,5 @@
-import {
-	enumWire,
-	WireUuid,
-	defaultWire,
-	strictWire,
-	formatWire,
-} from "../wire-schema.js";
+import { strictStruct } from "../wire-collections.js";
+import { enumWire, WireUuid, defaultWire, formatWire } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 
 export const AUDIENCE_ANALYTICS_CONTRACT = {
@@ -19,12 +14,10 @@ export const AUDIENCE_ANALYTICS_CONTRACT = {
 			openWorldHint: false,
 			profiles: { directory: "advertised", full: "advertised" },
 			readOnlyHint: true,
-			schema: strictWire(
-				Schema.Struct({
-					artistId: formatWire(Schema.String, WireUuid),
-					range: defaultWire(enumWire(["7d", "30d", "90d"]), "30d"),
-				}),
-			),
+			schema: strictStruct({
+				artistId: formatWire(Schema.String, WireUuid),
+				range: defaultWire(enumWire(["7d", "30d", "90d"]), "30d"),
+			}),
 			title: "Get Audience Analytics",
 		},
 		directoryReason:

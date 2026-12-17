@@ -1,3 +1,4 @@
+import { NonNegativeInteger } from "../integer-wire.js";
 import {
 	enumWire,
 	nullableWire,
@@ -45,13 +46,9 @@ export const MobileAnalyticsQuerySchema = Schema.Struct({
 export const MobileAnalyticsTrafficPointSchema = Schema.Struct({
 	campaign: Schema.String,
 	medium: Schema.String,
-	musicServiceClicks: nullableWire(
-		Schema.Finite.check(Schema.isInt()).check(Schema.isGreaterThanOrEqualTo(0)),
-	),
+	musicServiceClicks: nullableWire(NonNegativeInteger),
 	source: Schema.String,
-	views: Schema.Finite.check(Schema.isInt()).check(
-		Schema.isGreaterThanOrEqualTo(0),
-	),
+	views: NonNegativeInteger,
 	attributionKey: optionalWire(Schema.String),
 	attributionStatus: optionalWire(
 		enumWire(["complete", "legacy", "ambiguous", "aggregate"]),
@@ -61,36 +58,24 @@ export const MobileAnalyticsTrafficPointSchema = Schema.Struct({
 	origin: optionalWire(nullableWire(Schema.String)),
 });
 
-const AnalyticsCountSchema = Schema.Finite.check(Schema.isInt()).check(
-	Schema.isGreaterThanOrEqualTo(0),
-);
-
 export const MobileAudienceSaveFallbackSchema = Schema.Struct({
-	records: AnalyticsCountSchema,
-	identifiedUsers: AnalyticsCountSchema,
-	unidentifiedRecords: AnalyticsCountSchema,
+	records: NonNegativeInteger,
+	identifiedUsers: NonNegativeInteger,
+	unidentifiedRecords: NonNegativeInteger,
 });
 
 export const MobileAnalyticsTotalsSchema = Schema.Struct({
-	musicServiceClicks: nullableWire(
-		Schema.Finite.check(Schema.isInt()).check(Schema.isGreaterThanOrEqualTo(0)),
-	),
-	saveEvents: Schema.Finite.check(Schema.isInt()).check(
-		Schema.isGreaterThanOrEqualTo(0),
-	),
+	musicServiceClicks: nullableWire(NonNegativeInteger),
+	saveEvents: NonNegativeInteger,
 	saveRate: nullableWire(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0))),
 	serviceClickEvidence: MobileServiceClickEvidenceSchema,
 	serviceClickRate: nullableWire(
 		Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0)),
 	),
-	views: Schema.Finite.check(Schema.isInt()).check(
-		Schema.isGreaterThanOrEqualTo(0),
-	),
-	youtubeVideoPlays: Schema.Finite.check(Schema.isInt()).check(
-		Schema.isGreaterThanOrEqualTo(0),
-	),
-	saveUsers: optionalWire(AnalyticsCountSchema),
-	youtubeVideoPlayUsers: optionalWire(AnalyticsCountSchema),
+	views: NonNegativeInteger,
+	youtubeVideoPlays: NonNegativeInteger,
+	saveUsers: optionalWire(NonNegativeInteger),
+	youtubeVideoPlayUsers: optionalWire(NonNegativeInteger),
 	audienceSaveFallback: optionalWire(MobileAudienceSaveFallbackSchema),
 	serviceClickRateExceedsOne: optionalWire(nullableWire(Schema.Boolean)),
 	saveRateExceedsOne: optionalWire(nullableWire(Schema.Boolean)),
@@ -102,43 +87,27 @@ export const MobileAnalyticsTotalsSchema = Schema.Struct({
 });
 
 export const MobileAnalyticsDailyPointSchema = Schema.Struct({
-	clicks: nullableWire(
-		Schema.Finite.check(Schema.isInt()).check(Schema.isGreaterThanOrEqualTo(0)),
-	),
+	clicks: nullableWire(NonNegativeInteger),
 	date: Schema.String,
-	musicServiceClicks: nullableWire(
-		Schema.Finite.check(Schema.isInt()).check(Schema.isGreaterThanOrEqualTo(0)),
-	),
-	saveEvents: Schema.Finite.check(Schema.isInt()).check(
-		Schema.isGreaterThanOrEqualTo(0),
-	),
+	musicServiceClicks: nullableWire(NonNegativeInteger),
+	saveEvents: NonNegativeInteger,
 	serviceClickEvidence: MobileServiceClickEvidenceSchema,
-	views: Schema.Finite.check(Schema.isInt()).check(
-		Schema.isGreaterThanOrEqualTo(0),
-	),
-	youtubeVideoPlays: Schema.Finite.check(Schema.isInt()).check(
-		Schema.isGreaterThanOrEqualTo(0),
-	),
-	saveUsers: optionalWire(AnalyticsCountSchema),
-	youtubeVideoPlayUsers: optionalWire(AnalyticsCountSchema),
+	views: NonNegativeInteger,
+	youtubeVideoPlays: NonNegativeInteger,
+	saveUsers: optionalWire(NonNegativeInteger),
+	youtubeVideoPlayUsers: optionalWire(NonNegativeInteger),
 	audienceSaveFallback: optionalWire(MobileAudienceSaveFallbackSchema),
 });
 
 export const MobileAnalyticsServicePointSchema = Schema.Struct({
-	clicks: nullableWire(
-		Schema.Finite.check(Schema.isInt()).check(Schema.isGreaterThanOrEqualTo(0)),
-	),
+	clicks: nullableWire(NonNegativeInteger),
 	service: MobileAnalyticsServiceKeySchema,
 });
 
 export const MobileAnalyticsCountryPointSchema = Schema.Struct({
-	clicks: nullableWire(
-		Schema.Finite.check(Schema.isInt()).check(Schema.isGreaterThanOrEqualTo(0)),
-	),
+	clicks: nullableWire(NonNegativeInteger),
 	countryCode: lengthWire(Schema.String, 2),
-	views: Schema.Finite.check(Schema.isInt()).check(
-		Schema.isGreaterThanOrEqualTo(0),
-	),
+	views: NonNegativeInteger,
 });
 
 export const MobileAnalyticsBreakdownCoverageSchema = Schema.Struct({
@@ -147,11 +116,11 @@ export const MobileAnalyticsBreakdownCoverageSchema = Schema.Struct({
 	countryUsersMayOverlap: Schema.Boolean,
 	trafficUsersMayOverlap: Schema.Boolean,
 	trafficScope: Schema.Literal("user_tagged"),
-	omittedServiceClickUserContributions: nullableWire(AnalyticsCountSchema),
-	omittedCountryViewUserContributions: AnalyticsCountSchema,
-	omittedCountryClickUserContributions: nullableWire(AnalyticsCountSchema),
-	omittedTrafficViewUserContributions: AnalyticsCountSchema,
-	omittedTrafficClickUserContributions: nullableWire(AnalyticsCountSchema),
+	omittedServiceClickUserContributions: nullableWire(NonNegativeInteger),
+	omittedCountryViewUserContributions: NonNegativeInteger,
+	omittedCountryClickUserContributions: nullableWire(NonNegativeInteger),
+	omittedTrafficViewUserContributions: NonNegativeInteger,
+	omittedTrafficClickUserContributions: nullableWire(NonNegativeInteger),
 });
 
 const IsoDateSchema = Schema.String.check(

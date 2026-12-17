@@ -1,3 +1,4 @@
+import { PositiveInteger, NonNegativeInteger } from "../integer-wire.js";
 import {
 	WireIsoDateTime,
 	WireUrl,
@@ -10,24 +11,18 @@ import * as Schema from "effect/Schema";
 export const R2MultipartInitResponseSchema = Schema.Struct({
 	expiresAt: WireIsoDateTime(),
 	key: minWire(Schema.String, 1),
-	partSizeBytes: Schema.Finite.check(Schema.isInt()).check(
-		Schema.isGreaterThan(0),
-	),
+	partSizeBytes: PositiveInteger,
 	presignedPartUrls: minWire(Schema.mutable(Schema.Array(WireUrl)), 1),
 	uploadId: minWire(Schema.String, 1),
 });
 
 export const R2MultipartPartSchema = Schema.Struct({
 	etag: minWire(Schema.String, 1),
-	partNumber: Schema.Finite.check(Schema.isInt()).check(
-		Schema.isGreaterThan(0),
-	),
+	partNumber: PositiveInteger,
 });
 
 export const R2MultipartStatusPartSchema = extendWire(R2MultipartPartSchema, {
-	sizeBytes: Schema.Finite.check(Schema.isInt()).check(
-		Schema.isGreaterThanOrEqualTo(0),
-	),
+	sizeBytes: NonNegativeInteger,
 });
 
 export const R2MultipartUploadedCompleteResponseSchema = Schema.Struct({

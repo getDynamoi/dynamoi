@@ -1,3 +1,4 @@
+import { NonNegativeInteger } from "../integer-wire.js";
 import {
 	enumWire,
 	nullableWire,
@@ -12,18 +13,10 @@ import {
 import * as Schema from "effect/Schema";
 
 export const ResumeFundingDataSchema = Schema.Struct({
-	appliedCreditsCents: Schema.Finite.check(Schema.isInt()).check(
-		Schema.isGreaterThanOrEqualTo(0),
-	),
-	appliedCreditsMinor: optionalWire(
-		Schema.Finite.check(Schema.isInt()).check(Schema.isGreaterThanOrEqualTo(0)),
-	),
-	budgetCents: Schema.Finite.check(Schema.isInt()).check(
-		Schema.isGreaterThanOrEqualTo(0),
-	),
-	budgetMinor: optionalWire(
-		Schema.Finite.check(Schema.isInt()).check(Schema.isGreaterThanOrEqualTo(0)),
-	),
+	appliedCreditsCents: NonNegativeInteger,
+	appliedCreditsMinor: optionalWire(NonNegativeInteger),
+	budgetCents: NonNegativeInteger,
+	budgetMinor: optionalWire(NonNegativeInteger),
 	consent: nullableWire(
 		Schema.Struct({
 			copy: minWire(Schema.String, 1),
@@ -37,12 +30,8 @@ export const ResumeFundingDataSchema = Schema.Struct({
 	currencyExponent: optionalWire(
 		maxWire(minWire(Schema.Finite.check(Schema.isInt()), 0), 3),
 	),
-	deliveryWindowCents: Schema.Finite.check(Schema.isInt()).check(
-		Schema.isGreaterThanOrEqualTo(0),
-	),
-	deliveryWindowMinor: optionalWire(
-		Schema.Finite.check(Schema.isInt()).check(Schema.isGreaterThanOrEqualTo(0)),
-	),
+	deliveryWindowCents: NonNegativeInteger,
+	deliveryWindowMinor: optionalWire(NonNegativeInteger),
 	/** The first window: the rest of today plus all of tomorrow. */
 	firstWindow: Schema.Boolean,
 	formatted: Schema.Struct({
@@ -52,12 +41,8 @@ export const ResumeFundingDataSchema = Schema.Struct({
 		netImmediateCharge: Schema.String,
 	}),
 	isTotal: Schema.Boolean,
-	netImmediateChargeCents: Schema.Finite.check(Schema.isInt()).check(
-		Schema.isGreaterThanOrEqualTo(0),
-	),
-	netImmediateChargeMinor: optionalWire(
-		Schema.Finite.check(Schema.isInt()).check(Schema.isGreaterThanOrEqualTo(0)),
-	),
+	netImmediateChargeCents: NonNegativeInteger,
+	netImmediateChargeMinor: optionalWire(NonNegativeInteger),
 	paymentMethod: nullableWire(
 		Schema.Struct({
 			brand: nullableWire(Schema.String),

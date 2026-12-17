@@ -1,3 +1,4 @@
+import { NonNegativeInteger } from "../integer-wire.js";
 import * as Schema from "effect/Schema";
 import {
 	enumWire,
@@ -10,9 +11,7 @@ import {
 
 /** Historical MCP result excludes native-only refusal metadata. */
 export const McpTotalRaiseResultSchema = Schema.Struct({
-	chargeTodayCents: optionalWire(
-		Schema.Finite.check(Schema.isInt()).check(Schema.isGreaterThanOrEqualTo(0)),
-	),
+	chargeTodayCents: optionalWire(NonNegativeInteger),
 	code: optionalWire(
 		enumWire([
 			"budget_limit",
@@ -28,9 +27,7 @@ export const McpTotalRaiseResultSchema = Schema.Struct({
 	consentCopyHash: optionalWire(Schema.String),
 	consentVersion: optionalWire(Schema.String),
 	message: optionalWire(Schema.String),
-	minimumTopUpCents: optionalWire(
-		Schema.Finite.check(Schema.isInt()).check(Schema.isGreaterThanOrEqualTo(0)),
-	),
+	minimumTopUpCents: optionalWire(NonNegativeInteger),
 	newBudgetCents: optionalWire(Schema.Finite.check(Schema.isInt())),
 	newEndDate: optionalWire(Schema.String),
 	paymentMethodDisplayName: optionalWire(Schema.String),
@@ -52,18 +49,10 @@ export const MobileDailyBudgetReviewSchema = Schema.Struct({
 		Schema.Struct({
 			coveredByCurrentAuthority: Schema.Boolean,
 			firstWindow: Schema.Boolean,
-			requiredMinor: Schema.Finite.check(Schema.isInt()).check(
-				Schema.isGreaterThanOrEqualTo(0),
-			),
-			existingFundsMinor: Schema.Finite.check(Schema.isInt()).check(
-				Schema.isGreaterThanOrEqualTo(0),
-			),
-			collectionMinor: Schema.Finite.check(Schema.isInt()).check(
-				Schema.isGreaterThanOrEqualTo(0),
-			),
-			minimumTopUpMinor: Schema.Finite.check(Schema.isInt()).check(
-				Schema.isGreaterThanOrEqualTo(0),
-			),
+			requiredMinor: NonNegativeInteger,
+			existingFundsMinor: NonNegativeInteger,
+			collectionMinor: NonNegativeInteger,
+			minimumTopUpMinor: NonNegativeInteger,
 			refusal: nullableWire(
 				enumWire([
 					"card_collection_closed",

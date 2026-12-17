@@ -1,3 +1,4 @@
+import { PositiveInteger } from "../integer-wire.js";
 import * as Schema from "effect/Schema";
 import {
 	WireUuid,
@@ -10,9 +11,7 @@ import {
 /** @public Published npm API of `@dynamoi/mcp/billing/funding-checkout`; external consumers may import it. */
 export const DynamoiAddCampaignFundsInputSchema = strictWire(
 	Schema.Struct({
-		amountMinor: Schema.Finite.check(Schema.isInt()).check(
-			Schema.isGreaterThan(0),
-		),
+		amountMinor: PositiveInteger,
 		artistId: formatWire(Schema.String, WireUuid),
 		confirm: optionalWire(Schema.Boolean),
 		currency: optionalWire(lengthWire(Schema.String, 3)),

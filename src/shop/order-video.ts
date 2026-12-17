@@ -72,48 +72,46 @@ export const ShopVideoResponseSchema = superRefineWire(
 	},
 );
 
-export const SHOP_ATTACH_VIDEO_CONTRACT = {
-	mcp: {
-		definition: {
-			name: "dynamoi_attach_shop_order_video",
-			title: "Attach Shop Order Video",
-			description:
-				"Attach the first video to an authorized paid order; existing channel ownership and order-to-artist move rules apply. Requires editor access and full profile. Preview, review with the user, then confirm using the same clientRequestId and expectedOrderState. Reuse the original ID to reconcile an uncertain result. Does not charge or refund.",
-			schema: extendWire(ShopAttachVideoRequestSchema, {
-				artistId: maxWire(minWire(Schema.String, 1), 255),
-			}),
-			profiles: { directory: "excluded", full: "advertised" },
-			readOnlyHint: false,
-			destructiveHint: true,
-			openWorldHint: true,
-			idempotentHint: true,
+function videoContract<
+	const Name extends string,
+	const Title extends string,
+	const Description extends string,
+	S,
+>(name: Name, title: Title, description: Description, schema: S) {
+	return {
+		mcp: {
+			definition: {
+				name,
+				title,
+				description,
+				schema,
+				profiles: { directory: "excluded", full: "advertised" },
+				readOnlyHint: false,
+				destructiveHint: true,
+				openWorldHint: true,
+				idempotentHint: true,
+			},
+			scopes: ["dynamoi:read", "dynamoi:campaign.write", "dynamoi:mcp.full"],
+			directoryReason:
+				"Full-only explicit reviewed Shop order video command; directory unchanged.",
 		},
-		scopes: ["dynamoi:read", "dynamoi:campaign.write", "dynamoi:mcp.full"],
-		directoryReason:
-			"Full-only explicit reviewed Shop order video command; directory unchanged.",
-	},
-	mobile: { responseSchema: ShopVideoResponseSchema },
-} as const;
+		mobile: { responseSchema: ShopVideoResponseSchema },
+	} as const;
+}
 
-export const SHOP_REPLACE_VIDEO_CONTRACT = {
-	mcp: {
-		definition: {
-			name: "dynamoi_replace_shop_promotion_video",
-			title: "Replace Shop Promotion Video",
-			description:
-				"Replace a rejected video only when the existing policy replacement offer is active; preserves the original paid budget and targeting. Requires editor access and full profile. Preview, review with the user, then confirm using the same clientRequestId and expectedOrderState. Reuse the original ID to reconcile an uncertain result. Does not charge or refund.",
-			schema: extendWire(ShopReplaceVideoRequestSchema, {
-				artistId: maxWire(minWire(Schema.String, 1), 255),
-			}),
-			profiles: { directory: "excluded", full: "advertised" },
-			readOnlyHint: false,
-			destructiveHint: true,
-			openWorldHint: true,
-			idempotentHint: true,
-		},
-		scopes: ["dynamoi:read", "dynamoi:campaign.write", "dynamoi:mcp.full"],
-		directoryReason:
-			"Full-only explicit reviewed Shop order video command; directory unchanged.",
-	},
-	mobile: { responseSchema: ShopVideoResponseSchema },
-} as const;
+export const SHOP_ATTACH_VIDEO_CONTRACT = videoContract(
+	"dynamoi_attach_shop_order_video",
+	"Attach Shop Order Video",
+	"Attach the first video to an authorized paid order; existing channel ownership and order-to-artist move rules apply. Requires editor access and full profile. Preview, review with the user, then confirm using the same clientRequestId and expectedOrderState. Reuse the original ID to reconcile an uncertain result. Does not charge or refund.",
+	extendWire(ShopAttachVideoRequestSchema, {
+		artistId: maxWire(minWire(Schema.String, 1), 255),
+	}),
+);
+export const SHOP_REPLACE_VIDEO_CONTRACT = videoContract(
+	"dynamoi_replace_shop_promotion_video",
+	"Replace Shop Promotion Video",
+	"Replace a rejected video only when the existing policy replacement offer is active; preserves the original paid budget and targeting. Requires editor access and full profile. Preview, review with the user, then confirm using the same clientRequestId and expectedOrderState. Reuse the original ID to reconcile an uncertain result. Does not charge or refund.",
+	extendWire(ShopReplaceVideoRequestSchema, {
+		artistId: maxWire(minWire(Schema.String, 1), 255),
+	}),
+);

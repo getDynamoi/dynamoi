@@ -1,3 +1,4 @@
+import { PositiveInteger } from "../integer-wire.js";
 import {
 	enumWire,
 	nullableWire,
@@ -24,8 +25,6 @@ export const MobileSmartCampaignAdCopyResponseSchema = Schema.Struct({
 	activeStep: Schema.Literal("adCopy"),
 	adCopy: nullableWire(MobileSmartCampaignAdCopyDraftSchema),
 	campaignId: MobileSmartCampaignUuidSchema,
-	minimumPreservedAdCopyCharacters: Schema.Finite.check(Schema.isInt()).check(
-		Schema.isGreaterThan(0),
-	),
+	minimumPreservedAdCopyCharacters: PositiveInteger,
 	updatedAt: MobileSmartCampaignRevisionSchema,
 });

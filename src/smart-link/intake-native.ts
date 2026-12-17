@@ -1,3 +1,4 @@
+import { NonNegativeInteger } from "../integer-wire.js";
 import {
 	enumWire,
 	nullableWire,
@@ -97,11 +98,7 @@ export const BulkSmartLinkResponseSchema = strictWire(
 		items: maxWire(Schema.mutable(Schema.Array(BulkSmartLinkItemSchema)), 25),
 		message: Schema.String,
 		newCount: maxWire(minWire(Schema.Finite.check(Schema.isInt()), 0), 25),
-		nextOffset: nullableWire(
-			Schema.Finite.check(Schema.isInt()).check(
-				Schema.isGreaterThanOrEqualTo(0),
-			),
-		),
+		nextOffset: nullableWire(NonNegativeInteger),
 		previewId: formatWire(Schema.String, WireUuid),
 		spotifyArtistUrl: WireUrl,
 		status: enumWire(["preview", "completed", "in_progress", "failed"]),

@@ -1,3 +1,4 @@
+import { NonNegativeInteger } from "../integer-wire.js";
 import {
 	enumWire,
 	nullableWire,
@@ -56,38 +57,20 @@ export const MobileSmartLinkAnalyticsSummaryResponseSchema = Schema.Struct({
 		Schema.Array(
 			Schema.Struct({
 				coverImageUrl: nullableWire(WireUrl),
-				musicServiceClicks: nullableWire(
-					Schema.Finite.check(Schema.isInt()).check(
-						Schema.isGreaterThanOrEqualTo(0),
-					),
-				),
+				musicServiceClicks: nullableWire(NonNegativeInteger),
 				playLinkId: Schema.String,
 				releaseName: Schema.String,
 				releaseSlug: Schema.String,
 				releaseType: MobileAnalyticsReleaseTypeSchema,
-				saveEvents: Schema.Finite.check(Schema.isInt()).check(
-					Schema.isGreaterThanOrEqualTo(0),
-				),
+				saveEvents: NonNegativeInteger,
 				serviceClickEvidence: MobileServiceClickEvidenceSchema,
 				serviceClickRate: nullableWire(
 					Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0)),
 				),
-				views: Schema.Finite.check(Schema.isInt()).check(
-					Schema.isGreaterThanOrEqualTo(0),
-				),
-				youtubeVideoPlays: Schema.Finite.check(Schema.isInt()).check(
-					Schema.isGreaterThanOrEqualTo(0),
-				),
-				saveUsers: optionalWire(
-					Schema.Finite.check(Schema.isInt()).check(
-						Schema.isGreaterThanOrEqualTo(0),
-					),
-				),
-				youtubeVideoPlayUsers: optionalWire(
-					Schema.Finite.check(Schema.isInt()).check(
-						Schema.isGreaterThanOrEqualTo(0),
-					),
-				),
+				views: NonNegativeInteger,
+				youtubeVideoPlays: NonNegativeInteger,
+				saveUsers: optionalWire(NonNegativeInteger),
+				youtubeVideoPlayUsers: optionalWire(NonNegativeInteger),
 				audienceSaveFallback: optionalWire(MobileAudienceSaveFallbackSchema),
 				serviceClickRateExceedsOne: optionalWire(nullableWire(Schema.Boolean)),
 			}),

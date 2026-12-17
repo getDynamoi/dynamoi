@@ -1,3 +1,4 @@
+import { NonNegativeInteger } from "../integer-wire.js";
 import {
 	nullableWire,
 	enumWire,
@@ -52,9 +53,7 @@ export const ACCOUNT_DELETION_CONTRACT = {
 							current: strictWire(
 								Schema.Struct({
 									blockers: Schema.mutable(Schema.Array(Schema.String)),
-									membershipCount: Schema.Finite.check(Schema.isInt()).check(
-										Schema.isGreaterThanOrEqualTo(0),
-									),
+									membershipCount: NonNegativeInteger,
 									ownedArtistIds: Schema.mutable(Schema.Array(Schema.String)),
 									ownedSmartLinkIds: Schema.mutable(
 										Schema.Array(Schema.String),

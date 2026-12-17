@@ -1,3 +1,4 @@
+import { PositiveInteger } from "../integer-wire.js";
 import {
 	nullableWire,
 	WireIsoDate,
@@ -18,9 +19,7 @@ export const MobileCampaignBudgetPresentationSchema = Schema.Struct({
 	maximumBudgetMinor: optionalWire(nullableWire(MinorAmountSchema)),
 	presetAmountsMinor: Schema.mutable(Schema.Array(MinorAmountSchema)),
 	defaultEndDate: optionalWire(WireIsoDate),
-	flightDays: nullableWire(
-		Schema.Finite.check(Schema.isInt()).check(Schema.isGreaterThan(0)),
-	),
+	flightDays: nullableWire(PositiveInteger),
 	effectiveDailyBudgetMinor: nullableWire(MinorAmountSchema),
 	dailyMaximumStatus: optionalWire(CampaignDailyMaximumStatusSchema),
 });

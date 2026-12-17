@@ -1,3 +1,4 @@
+import { NonNegativeInteger } from "../integer-wire.js";
 import {
 	enumWire,
 	nullableWire,
@@ -25,13 +26,7 @@ export const MobileMediaCatalogItemSchema = Schema.Struct({
 	createdAt: optionalWire(nullableWire(Schema.String)),
 	eligibleForPromotion: nullableWire(Schema.Boolean),
 	fileName: optionalWire(nullableWire(Schema.String)),
-	fileSizeBytes: optionalWire(
-		nullableWire(
-			Schema.Finite.check(Schema.isInt()).check(
-				Schema.isGreaterThanOrEqualTo(0),
-			),
-		),
-	),
+	fileSizeBytes: optionalWire(nullableWire(NonNegativeInteger)),
 	id: Schema.String,
 	mediaType: optionalWire(nullableWire(Schema.String)),
 	moderationStatus: optionalWire(nullableWire(Schema.String)),

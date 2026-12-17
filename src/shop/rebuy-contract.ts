@@ -1,3 +1,4 @@
+import { NonNegativeInteger, PositiveInteger } from "../integer-wire.js";
 import {
 	enumWire,
 	nullableWire,
@@ -18,12 +19,8 @@ import { ShopNativeCheckoutRequestSchema } from "./native-wire.js";
 
 const range = strictWire(
 	Schema.Struct({
-		min: Schema.Finite.check(Schema.isInt()).check(
-			Schema.isGreaterThanOrEqualTo(0),
-		),
-		max: Schema.Finite.check(Schema.isInt()).check(
-			Schema.isGreaterThanOrEqualTo(0),
-		),
+		min: NonNegativeInteger,
+		max: NonNegativeInteger,
 	}),
 );
 
@@ -56,12 +53,7 @@ const base = strictWire(
 
 export const ShopRebuyCustomRequestSchema = extendWire(base, {
 	budgetAmountMajor: optionalWire(
-		nullableWire(
-			maxWire(
-				Schema.Finite.check(Schema.isInt()).check(Schema.isGreaterThan(0)),
-				Number.MAX_SAFE_INTEGER,
-			),
-		),
+		nullableWire(maxWire(PositiveInteger, Number.MAX_SAFE_INTEGER)),
 	),
 	targetViews: maxWire(
 		minWire(Schema.Finite.check(Schema.isInt()), 25000),
@@ -77,9 +69,7 @@ export const ShopRebuyPresetsRequestSchema = extendWire(base, {
 					strictWire(
 						Schema.Struct({
 							key: maxWire(minWire(Schema.String, 1), 64),
-							budgetCents: Schema.Finite.check(Schema.isInt()).check(
-								Schema.isGreaterThan(0),
-							),
+							budgetCents: PositiveInteger,
 						}),
 					),
 				),
@@ -93,9 +83,7 @@ export const ShopRebuyPresetsRequestSchema = extendWire(base, {
 /** @public Published npm API of `@dynamoi/mcp/shop/rebuy-contract`; external consumers may import it. */
 export const ShopRebuyQuoteSchema = strictWire(
 	Schema.Struct({
-		amountCents: Schema.Finite.check(Schema.isInt()).check(
-			Schema.isGreaterThan(0),
-		),
+		amountCents: PositiveInteger,
 		currency: Schema.String.check(
 			Schema.isPattern(/^[A-Z]{3}$/, {
 				toJsonSchema: () => ({ pattern: /^[A-Z]{3}$/.source }),
@@ -104,9 +92,7 @@ export const ShopRebuyQuoteSchema = strictWire(
 		estimatedViews: range,
 		pricingVersion: Schema.Literal(SHOP_CUSTOM_PRICING_VERSION),
 		reviewRequired: Schema.Boolean,
-		targetViews: Schema.Finite.check(Schema.isInt()).check(
-			Schema.isGreaterThan(0),
-		),
+		targetViews: PositiveInteger,
 	}),
 );
 

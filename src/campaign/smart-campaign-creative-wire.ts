@@ -1,3 +1,4 @@
+import { NonNegativeInteger } from "../integer-wire.js";
 import {
 	nullableWire,
 	enumWire,
@@ -38,9 +39,7 @@ const MobileSmartCampaignCreativeItemSchema = Schema.Struct({
 export const MobileSmartCampaignUploadedAssetSchema = Schema.Struct({
 	errorMessage: optionalWire(nullableWire(Schema.String)),
 	fileName: minWire(Schema.String, 1),
-	fileSize: Schema.Finite.check(Schema.isInt()).check(
-		Schema.isGreaterThanOrEqualTo(0),
-	),
+	fileSize: NonNegativeInteger,
 	fileType: minWire(Schema.String, 1),
 	id: minWire(Schema.String, 1),
 	mediaAssetId: optionalWire(nullableWire(Schema.String)),
@@ -70,15 +69,9 @@ export const MobileSmartCampaignCreativeResponseSchema = Schema.Struct({
 		completed: Schema.Boolean,
 		generation: nullableWire(
 			Schema.Struct({
-				completedCount: Schema.Finite.check(Schema.isInt()).check(
-					Schema.isGreaterThanOrEqualTo(0),
-				),
-				failedCount: Schema.Finite.check(Schema.isInt()).check(
-					Schema.isGreaterThanOrEqualTo(0),
-				),
-				inProgressCount: Schema.Finite.check(Schema.isInt()).check(
-					Schema.isGreaterThanOrEqualTo(0),
-				),
+				completedCount: NonNegativeInteger,
+				failedCount: NonNegativeInteger,
+				inProgressCount: NonNegativeInteger,
 				items: Schema.mutable(
 					Schema.Array(MobileSmartCampaignCreativeItemSchema),
 				),
@@ -92,9 +85,7 @@ export const MobileSmartCampaignCreativeResponseSchema = Schema.Struct({
 					"FINALIZING",
 					"FAILED",
 				]),
-				totalCount: Schema.Finite.check(Schema.isInt()).check(
-					Schema.isGreaterThanOrEqualTo(0),
-				),
+				totalCount: NonNegativeInteger,
 			}),
 		),
 		selectedCreativeIds: Schema.mutable(
@@ -107,21 +98,8 @@ export const MobileSmartCampaignCreativeResponseSchema = Schema.Struct({
 		source: nullableWire(enumWire(["generate", "posts", "upload"])),
 		sourceAudio: Schema.Struct({
 			fileName: nullableWire(Schema.String),
-			fileSizeBytes: nullableWire(
-				Schema.Finite.check(Schema.isInt()).check(
-					Schema.isGreaterThanOrEqualTo(0),
-				),
-			),
-			hookSeconds: maxWire(
-				Schema.mutable(
-					Schema.Array(
-						Schema.Finite.check(Schema.isInt()).check(
-							Schema.isGreaterThanOrEqualTo(0),
-						),
-					),
-				),
-				2,
-			),
+			fileSizeBytes: nullableWire(NonNegativeInteger),
+			hookSeconds: maxWire(Schema.mutable(Schema.Array(NonNegativeInteger)), 2),
 			isUploaded: Schema.Boolean,
 			trackDurationSeconds: nullableWire(
 				Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0)),

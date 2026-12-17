@@ -1,3 +1,4 @@
+import { NonNegativeInteger } from "../integer-wire.js";
 import {
 	WireEmptyObject,
 	WireUuid,
@@ -75,9 +76,7 @@ export const ARTIST_CONTEXT_CONTRACT = {
 export const DynamoiOpenWorkspaceInputSchema = strictWire(WireEmptyObject);
 
 export const MobileArtistWorkspaceResponseSchema = Schema.Struct({
-	artistCount: Schema.Finite.check(Schema.isInt()).check(
-		Schema.isGreaterThanOrEqualTo(0),
-	),
+	artistCount: NonNegativeInteger,
 	artists: maxWire(
 		Schema.mutable(
 			Schema.Array(

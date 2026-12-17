@@ -84,71 +84,45 @@ export const ShopStatusResponseSchema = superRefineWire(
 	},
 );
 
-export const SHOP_PAUSE_CONTRACT = {
-	mcp: {
-		definition: {
-			name: "dynamoi_pause_shop_promotion",
-			title: "Pause Shop Promotion",
-			description:
-				"Preview a Shop promotion pause. Requires editor access and full profile. Inspect the preview with the user, then confirm with the same clientRequestId and expectedCampaignStatus. Existing paid-order, provider and restart safeguards remain authoritative. Restart requires youtubeUrl and targetingConfirmed=true. Queues the existing job; no payment or refund. Reuse the original request ID when reconciling an uncertain result.",
-			schema: extendWire(ShopStatusRequestSchema, {
-				artistId: maxWire(minWire(Schema.String, 1), 255),
-			}),
-			profiles: { directory: "excluded", full: "advertised" },
-			readOnlyHint: false,
-			destructiveHint: true,
-			openWorldHint: true,
-			idempotentHint: true,
+function statusContract<
+	const A extends "pause" | "resume" | "restart",
+	const T extends string,
+	S,
+>(action: A, title: T, schema: S) {
+	return {
+		mcp: {
+			definition: {
+				name: `dynamoi_${action}_shop_promotion`,
+				title: title,
+				description: `Preview a Shop promotion ${action}. Requires editor access and full profile. Inspect the preview with the user, then confirm with the same clientRequestId and expectedCampaignStatus. Existing paid-order, provider and restart safeguards remain authoritative. Restart requires youtubeUrl and targetingConfirmed=true. Queues the existing job; no payment or refund. Reuse the original request ID when reconciling an uncertain result.`,
+				schema,
+				profiles: { directory: "excluded", full: "advertised" },
+				readOnlyHint: false,
+				destructiveHint: true,
+				openWorldHint: true,
+				idempotentHint: true,
+			},
+			scopes: ["dynamoi:read", "dynamoi:campaign.write", "dynamoi:mcp.full"],
+			directoryReason:
+				"Full-only explicit user-reviewed Shop status control; no directory expansion.",
 		},
-		scopes: ["dynamoi:read", "dynamoi:campaign.write", "dynamoi:mcp.full"],
-		directoryReason:
-			"Full-only explicit user-reviewed Shop status control; no directory expansion.",
-	},
-	mobile: { responseSchema: ShopStatusResponseSchema },
-} as const;
+		mobile: { responseSchema: ShopStatusResponseSchema },
+	} as const;
+}
 
-export const SHOP_RESUME_CONTRACT = {
-	mcp: {
-		definition: {
-			name: "dynamoi_resume_shop_promotion",
-			title: "Resume Shop Promotion",
-			description:
-				"Preview a Shop promotion resume. Requires editor access and full profile. Inspect the preview with the user, then confirm with the same clientRequestId and expectedCampaignStatus. Existing paid-order, provider and restart safeguards remain authoritative. Restart requires youtubeUrl and targetingConfirmed=true. Queues the existing job; no payment or refund. Reuse the original request ID when reconciling an uncertain result.",
-			schema: extendWire(ShopStatusRequestSchema, {
-				artistId: maxWire(minWire(Schema.String, 1), 255),
-			}),
-			profiles: { directory: "excluded", full: "advertised" },
-			readOnlyHint: false,
-			destructiveHint: true,
-			openWorldHint: true,
-			idempotentHint: true,
-		},
-		scopes: ["dynamoi:read", "dynamoi:campaign.write", "dynamoi:mcp.full"],
-		directoryReason:
-			"Full-only explicit user-reviewed Shop status control; no directory expansion.",
-	},
-	mobile: { responseSchema: ShopStatusResponseSchema },
-} as const;
-
-export const SHOP_RESTART_CONTRACT = {
-	mcp: {
-		definition: {
-			name: "dynamoi_restart_shop_promotion",
-			title: "Restart Shop Promotion",
-			description:
-				"Preview a Shop promotion restart. Requires editor access and full profile. Inspect the preview with the user, then confirm with the same clientRequestId and expectedCampaignStatus. Existing paid-order, provider and restart safeguards remain authoritative. Restart requires youtubeUrl and targetingConfirmed=true. Queues the existing job; no payment or refund. Reuse the original request ID when reconciling an uncertain result.",
-			schema: extendWire(ShopRestartRequestSchema, {
-				artistId: maxWire(minWire(Schema.String, 1), 255),
-			}),
-			profiles: { directory: "excluded", full: "advertised" },
-			readOnlyHint: false,
-			destructiveHint: true,
-			openWorldHint: true,
-			idempotentHint: true,
-		},
-		scopes: ["dynamoi:read", "dynamoi:campaign.write", "dynamoi:mcp.full"],
-		directoryReason:
-			"Full-only explicit user-reviewed Shop status control; no directory expansion.",
-	},
-	mobile: { responseSchema: ShopStatusResponseSchema },
-} as const;
+const artist = { artistId: maxWire(minWire(Schema.String, 1), 255) };
+export const SHOP_PAUSE_CONTRACT = statusContract(
+	"pause",
+	"Pause Shop Promotion",
+	extendWire(ShopStatusRequestSchema, artist),
+);
+export const SHOP_RESUME_CONTRACT = statusContract(
+	"resume",
+	"Resume Shop Promotion",
+	extendWire(ShopStatusRequestSchema, artist),
+);
+export const SHOP_RESTART_CONTRACT = statusContract(
+	"restart",
+	"Restart Shop Promotion",
+	extendWire(ShopRestartRequestSchema, artist),
+);

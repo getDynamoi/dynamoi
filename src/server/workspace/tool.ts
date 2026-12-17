@@ -1,3 +1,4 @@
+import { NonNegativeInteger } from "../../integer-wire.js";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import {
@@ -21,9 +22,7 @@ const WorkspaceOutputSchema = superRefineWire(
 			data: optionalWire(
 				strictWire(
 					Schema.Struct({
-						artistCount: Schema.Finite.check(Schema.isInt()).check(
-							Schema.isGreaterThanOrEqualTo(0),
-						),
+						artistCount: NonNegativeInteger,
 						artists: maxWire(
 							Schema.mutable(
 								Schema.Array(

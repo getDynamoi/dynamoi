@@ -1,3 +1,4 @@
+import { NonNegativeInteger, PositiveInteger } from "../integer-wire.js";
 import { ResumeFundingDataSchema } from "../campaign/resume-funding.js";
 import * as Schema from "effect/Schema";
 import {
@@ -237,9 +238,7 @@ const AnyToolDataOutputSchema = passthroughWire(Schema.Struct({}));
 export const MediaAssetModerationOutputSchema = strictWire(
 	Schema.Struct({
 		assetId: Schema.String,
-		attemptCount: Schema.Finite.check(Schema.isInt()).check(
-			Schema.isGreaterThanOrEqualTo(0),
-		),
+		attemptCount: NonNegativeInteger,
 		errorCode: nullableWire(Schema.String),
 		errorMessage: nullableWire(Schema.String),
 		fileType: nullableWire(Schema.String),
@@ -446,37 +445,15 @@ const GetCampaignReadinessDataOutputSchema: Schema.Codec<CampaignReadinessOutput
 							minWire(Schema.Finite.check(Schema.isInt()), 0),
 							3,
 						),
-						effectiveDailyBudgetMinor: nullableWire(
-							Schema.Finite.check(Schema.isInt()).check(
-								Schema.isGreaterThanOrEqualTo(0),
-							),
-						),
-						maximumBudgetMinor: nullableWire(
-							Schema.Finite.check(Schema.isInt()).check(
-								Schema.isGreaterThanOrEqualTo(0),
-							),
-						),
-						maximumDailyBudgetMinor: Schema.Finite.check(Schema.isInt()).check(
-							Schema.isGreaterThanOrEqualTo(0),
-						),
-						maximumTotalBudgetMinor: Schema.Finite.check(Schema.isInt()).check(
-							Schema.isGreaterThanOrEqualTo(0),
-						),
-						minimumBudgetMinor: nullableWire(
-							Schema.Finite.check(Schema.isInt()).check(
-								Schema.isGreaterThanOrEqualTo(0),
-							),
-						),
-						minimumCampaignDays: Schema.Finite.check(Schema.isInt()).check(
-							Schema.isGreaterThan(0),
-						),
-						minimumDailyBudgetMinor: Schema.Finite.check(Schema.isInt()).check(
-							Schema.isGreaterThanOrEqualTo(0),
-						),
+						effectiveDailyBudgetMinor: nullableWire(NonNegativeInteger),
+						maximumBudgetMinor: nullableWire(NonNegativeInteger),
+						maximumDailyBudgetMinor: NonNegativeInteger,
+						maximumTotalBudgetMinor: NonNegativeInteger,
+						minimumBudgetMinor: nullableWire(NonNegativeInteger),
+						minimumCampaignDays: PositiveInteger,
+						minimumDailyBudgetMinor: NonNegativeInteger,
 						minimumEndDate: WireIsoDate,
-						minimumTotalBudgetMinor: Schema.Finite.check(Schema.isInt()).check(
-							Schema.isGreaterThanOrEqualTo(0),
-						),
+						minimumTotalBudgetMinor: NonNegativeInteger,
 					}),
 				),
 			),

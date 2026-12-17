@@ -1,3 +1,4 @@
+import { PositiveInteger, NonNegativeInteger } from "../integer-wire.js";
 import {
 	maxWire,
 	minWire,
@@ -12,12 +13,8 @@ const sampleText = maxWire(minWire(trimWire(Schema.String), 1), 80);
 export const MobileArtistThemePreviewResponseSchema = Schema.Struct({
 	html: Schema.String,
 	releaseTitle: Schema.String,
-	sampleCount: Schema.Finite.check(Schema.isInt()).check(
-		Schema.isGreaterThan(0),
-	),
-	sampleIndex: Schema.Finite.check(Schema.isInt()).check(
-		Schema.isGreaterThanOrEqualTo(0),
-	),
+	sampleCount: PositiveInteger,
+	sampleIndex: NonNegativeInteger,
 });
 
 const smartLinkThemePreviewDescription =

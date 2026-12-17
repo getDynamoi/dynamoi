@@ -1,3 +1,4 @@
+import { NonNegativeInteger, PositiveInteger } from "../integer-wire.js";
 import { YouTubeStrategyKeySchema } from "./submission.js";
 import {
 	enumWire,
@@ -80,18 +81,14 @@ const MobileYouTubeCampaignSetupPrereqSchema = enumWire([
 const MobileYouTubeCampaignChannelSchema = Schema.Struct({
 	id: Schema.String,
 	isMonetized: Schema.Boolean,
-	subscribers: nullableWire(
-		Schema.Finite.check(Schema.isInt()).check(Schema.isGreaterThanOrEqualTo(0)),
-	),
+	subscribers: nullableWire(NonNegativeInteger),
 	thumbnailUrl: nullableWire(WireUrl),
 	title: Schema.String,
 });
 
 const MobileYouTubeCampaignPlaylistSchema = Schema.Struct({
 	id: Schema.String,
-	itemCount: nullableWire(
-		Schema.Finite.check(Schema.isInt()).check(Schema.isGreaterThanOrEqualTo(0)),
-	),
+	itemCount: nullableWire(NonNegativeInteger),
 	thumbnailUrl: nullableWire(WireUrl),
 	title: Schema.String,
 });
@@ -132,29 +129,19 @@ export const MobileYouTubeCampaignSetupResponseSchema = Schema.Struct({
 	budgetPolicy: Schema.Struct({
 		currency: MobileCatalogCurrencySchema,
 		currencyExponent: optionalWire(MobileCurrencyExponentSchema),
-		maximumDailyBudgetCents: Schema.Finite.check(Schema.isInt()).check(
-			Schema.isGreaterThanOrEqualTo(0),
-		),
+		maximumDailyBudgetCents: NonNegativeInteger,
 		maximumDailyBudgetMinor: optionalWire(MobileMinorAmountSchema),
-		minimumCampaignDays: Schema.Finite.check(Schema.isInt()).check(
-			Schema.isGreaterThan(0),
-		),
-		minimumDailyBudgetCents: Schema.Finite.check(Schema.isInt()).check(
-			Schema.isGreaterThan(0),
-		),
+		minimumCampaignDays: PositiveInteger,
+		minimumDailyBudgetCents: PositiveInteger,
 		minimumDailyBudgetMinor: optionalWire(MobileMinorAmountSchema),
 		minimumEndDate: WireIsoDate,
-		minimumTotalBudgetCents: Schema.Finite.check(Schema.isInt()).check(
-			Schema.isGreaterThan(0),
-		),
+		minimumTotalBudgetCents: PositiveInteger,
 		minimumTotalBudgetMinor: optionalWire(MobileMinorAmountSchema),
 		dailyMaximumStatus: optionalWire(CampaignDailyMaximumStatusSchema),
 	}),
 	channel: nullableWire(MobileYouTubeCampaignChannelSchema),
 	draft: nullableWire(MobileYouTubeCampaignDraftSummarySchema),
-	minimumPreservedAdCopyCharacters: Schema.Finite.check(Schema.isInt()).check(
-		Schema.isGreaterThan(0),
-	),
+	minimumPreservedAdCopyCharacters: PositiveInteger,
 	playlistLoadStatus: enumWire(["load_error", "ready"]),
 	playlists: Schema.mutable(Schema.Array(MobileYouTubeCampaignPlaylistSchema)),
 	setupPrereqs: Schema.mutable(
@@ -174,23 +161,15 @@ export const MobileYouTubeCampaignSetupResponseSchema = Schema.Struct({
 });
 
 export const MobileYouTubeCampaignVideoSchema = Schema.Struct({
-	durationSeconds: nullableWire(
-		Schema.Finite.check(Schema.isInt()).check(Schema.isGreaterThanOrEqualTo(0)),
-	),
+	durationSeconds: nullableWire(NonNegativeInteger),
 	isPromoted: Schema.Boolean,
 	publishedAt: nullableWire(WireIsoDateTime()),
 	thumbnailUrl: nullableWire(WireUrl),
 	title: Schema.String,
 	videoId: Schema.String,
-	viewCount: nullableWire(
-		Schema.Finite.check(Schema.isInt()).check(Schema.isGreaterThanOrEqualTo(0)),
-	),
-	views28d: nullableWire(
-		Schema.Finite.check(Schema.isInt()).check(Schema.isGreaterThanOrEqualTo(0)),
-	),
-	watchMinutes28d: nullableWire(
-		Schema.Finite.check(Schema.isInt()).check(Schema.isGreaterThanOrEqualTo(0)),
-	),
+	viewCount: nullableWire(NonNegativeInteger),
+	views28d: nullableWire(NonNegativeInteger),
+	watchMinutes28d: nullableWire(NonNegativeInteger),
 });
 
 const MobileYouTubeScreeningMatchSchema = Schema.Struct({
@@ -219,9 +198,7 @@ export const MobileYouTubeCampaignScreeningResponseObjectSchema = Schema.Struct(
 
 const MobileYouTubeCampaignDraftPlaylistSchema = Schema.Struct({
 	id: Schema.String,
-	itemCount: nullableWire(
-		Schema.Finite.check(Schema.isInt()).check(Schema.isGreaterThanOrEqualTo(0)),
-	),
+	itemCount: nullableWire(NonNegativeInteger),
 	thumbnailUrl: nullableWire(WireUrl),
 	title: Schema.String,
 });
@@ -256,9 +233,7 @@ export const MobileYouTubeCampaignAdCopyDraftSchema = Schema.Struct({
 });
 
 export const MobileYouTubeCampaignBudgetDraftSchema = Schema.Struct({
-	budgetAmountCents: Schema.Finite.check(Schema.isInt()).check(
-		Schema.isGreaterThan(0),
-	),
+	budgetAmountCents: PositiveInteger,
 	budgetAmountMinor: optionalWire(MobileMinorAmountSchema),
 	budgetType: MobileYouTubeCampaignBudgetTypeSchema,
 	currency: optionalWire(MobileCatalogCurrencySchema),

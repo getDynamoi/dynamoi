@@ -1,3 +1,4 @@
+import { PositiveInteger } from "../integer-wire.js";
 import { IsoCalendarDateSchema, YouTubeStrategySchema } from "./submission.js";
 import {
 	enumWire,
@@ -47,14 +48,8 @@ export const DynamoiManageYoutubeDraftInputSchema = superRefineWire(
 			budgetSave: optionalWire(
 				strictWire(
 					Schema.Struct({
-						budgetAmountCents: Schema.Finite.check(Schema.isInt()).check(
-							Schema.isGreaterThan(0),
-						),
-						budgetAmountMinor: optionalWire(
-							Schema.Finite.check(Schema.isInt()).check(
-								Schema.isGreaterThan(0),
-							),
-						),
+						budgetAmountCents: PositiveInteger,
+						budgetAmountMinor: optionalWire(PositiveInteger),
 						budgetType: enumWire(["DAILY", "TOTAL"]),
 						campaignId: WireUuid,
 						currency: optionalWire(lengthWire(Schema.String, 3)),

@@ -1,3 +1,4 @@
+import { NonNegativeInteger, PositiveInteger } from "../integer-wire.js";
 import {
 	enumWire,
 	nullableWire,
@@ -33,12 +34,7 @@ const MAX_SOURCE_AUDIO_MIB = CAMPAIGN_LIMITS.MAX_SOURCE_AUDIO_MIB;
 export const UploadedSelectionSchema = strictWire(
 	Schema.Struct({
 		fileName: defaultWire(Schema.String, ""),
-		fileSize: defaultWire(
-			Schema.Finite.check(Schema.isInt()).check(
-				Schema.isGreaterThanOrEqualTo(0),
-			),
-			0,
-		),
+		fileSize: defaultWire(NonNegativeInteger, 0),
 		fileType: defaultWire(Schema.String, ""),
 		id: defaultWire(Schema.String, ""),
 		mediaAssetId: WireUuid,
@@ -88,20 +84,8 @@ export const SourceAudioUploadSchema = strictWire(
 	Schema.Struct({
 		campaignId: WireUuid,
 		expectedUpdatedAt: WireIsoDateTime(),
-		fileSizeBytes: maxWire(
-			Schema.Finite.check(Schema.isInt()).check(Schema.isGreaterThan(0)),
-			MAX_SOURCE_AUDIO_BYTES,
-		),
-		hookSeconds: maxWire(
-			Schema.mutable(
-				Schema.Array(
-					Schema.Finite.check(Schema.isInt()).check(
-						Schema.isGreaterThanOrEqualTo(0),
-					),
-				),
-			),
-			2,
-		),
+		fileSizeBytes: maxWire(PositiveInteger, MAX_SOURCE_AUDIO_BYTES),
+		hookSeconds: maxWire(Schema.mutable(Schema.Array(NonNegativeInteger)), 2),
 		trackDurationSeconds: Schema.Finite.check(Schema.isGreaterThan(0)),
 	}),
 );
@@ -167,12 +151,8 @@ export const SmartCampaignCreativeInputSchema = refineWire(
 			artistId: WireUuid,
 			budgetSave: optionalWire(
 				extendWire(CreativeGenerationSchema, {
-					budgetAmountCents: Schema.Finite.check(Schema.isInt()).check(
-						Schema.isGreaterThan(0),
-					),
-					budgetAmountMinor: optionalWire(
-						Schema.Finite.check(Schema.isInt()).check(Schema.isGreaterThan(0)),
-					),
+					budgetAmountCents: PositiveInteger,
+					budgetAmountMinor: optionalWire(PositiveInteger),
 					budgetType: enumWire(["DAILY", "TOTAL"]),
 					currency: optionalWire(lengthWire(Schema.String, 3)),
 					endDate: nullableWire(WireIsoDate),
@@ -219,14 +199,7 @@ export const SmartCampaignCreativeInputSchema = refineWire(
 							enumWire(["image/jpeg", "image/png", "video/mp4"]),
 						),
 						fileName: optionalWire(maxWire(minWire(Schema.String, 1), 512)),
-						fileSizeBytes: optionalWire(
-							maxWire(
-								Schema.Finite.check(Schema.isInt()).check(
-									Schema.isGreaterThan(0),
-								),
-								1073741824,
-							),
-						),
+						fileSizeBytes: optionalWire(maxWire(PositiveInteger, 1073741824)),
 						fileType: optionalWire(
 							enumWire(["image/jpeg", "image/png", "video/mp4"]),
 						),
@@ -313,9 +286,7 @@ export const MediaUploadResultSchema = Schema.Union([
 		Schema.Struct({
 			expiresAt: WireIsoDateTime(),
 			key: Schema.String,
-			partSizeBytes: Schema.Finite.check(Schema.isInt()).check(
-				Schema.isGreaterThan(0),
-			),
+			partSizeBytes: PositiveInteger,
 			presignedPartUrls: Schema.mutable(Schema.Array(WireUrl)),
 			uploadId: Schema.String,
 		}),
@@ -328,12 +299,8 @@ export const MediaUploadResultSchema = Schema.Union([
 					strictWire(
 						Schema.Struct({
 							etag: Schema.String,
-							partNumber: Schema.Finite.check(Schema.isInt()).check(
-								Schema.isGreaterThan(0),
-							),
-							sizeBytes: Schema.Finite.check(Schema.isInt()).check(
-								Schema.isGreaterThanOrEqualTo(0),
-							),
+							partNumber: PositiveInteger,
+							sizeBytes: NonNegativeInteger,
 						}),
 					),
 				),
@@ -452,12 +419,8 @@ export const SmartCampaignCreativeOutputSchema = strictWire(
 							strictWire(
 								Schema.Struct({
 									etag: minWire(Schema.String, 1),
-									partNumber: Schema.Finite.check(Schema.isInt()).check(
-										Schema.isGreaterThan(0),
-									),
-									sizeBytes: Schema.Finite.check(Schema.isInt()).check(
-										Schema.isGreaterThanOrEqualTo(0),
-									),
+									partNumber: PositiveInteger,
+									sizeBytes: NonNegativeInteger,
 								}),
 							),
 						),

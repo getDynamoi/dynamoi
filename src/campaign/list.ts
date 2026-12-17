@@ -1,3 +1,4 @@
+import { NonNegativeInteger } from "../integer-wire.js";
 import {
 	enumWire,
 	WireUuid,
@@ -155,9 +156,7 @@ export const CurrencyExponentSchema = maxWire(
 	3,
 );
 
-export const MinorAmountSchema = Schema.Finite.check(Schema.isInt()).check(
-	Schema.isGreaterThanOrEqualTo(0),
-);
+export const MinorAmountSchema = NonNegativeInteger;
 
 /** @public Published npm API of `@dynamoi/mcp/campaign/list`; external consumers may import it. */
 export const DynamoiListCampaignsInputSchema = strictWire(

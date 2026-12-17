@@ -1,3 +1,4 @@
+import { NonNegativeInteger } from "../integer-wire.js";
 import {
 	nullableWire,
 	WireIsoDateTime,
@@ -41,9 +42,7 @@ export const ShopPurchaseRowSchema = strictWire(
 		videoTitle: Schema.String,
 		thumbnailUrl: nullableWire(Schema.String),
 		packageTierLabel: Schema.String,
-		amountCents: Schema.Finite.check(Schema.isInt()).check(
-			Schema.isGreaterThanOrEqualTo(0),
-		),
+		amountCents: NonNegativeInteger,
 		amountLabel: Schema.String,
 		statusLabel: Schema.String,
 		statusTone: Schema.String,

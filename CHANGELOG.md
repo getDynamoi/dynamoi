@@ -9,6 +9,8 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Offer Maximize Views, Organic Views (default) and Subscribers for YouTube campaigns. Maximize Views uses a fixed total budget in any supported currency.
+- Keep tool names and profiles stable while sharing dispatch and reporting recovery steps from typed errors.
 - Author shared wire primitives, campaign and Shop limits, and account schemas in the public package.
 - Run MCP dispatch, workspace reads, and HTTP transport on Effect 4 with stateless request cleanup.
 

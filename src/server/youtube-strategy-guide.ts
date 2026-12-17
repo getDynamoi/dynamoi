@@ -29,31 +29,6 @@ const CONTINUED_VIEWS_MISLEAD =
 const TRAFFIC_SOURCE_MISLEAD =
 	"YouTube traffic sources are not organic proof: PLAYLIST and SUBSCRIBER views during the campaign are mostly ad sessions, and only a small share of ad-driven views is tagged ADVERTISING.";
 const STRATEGY_ENTRIES = {
-	ADSENSE_ROI: {
-		adNetworkOptimizesFor:
-			"Google bids for viewers likely to keep watching your channel. Dynamoi then measures the extra AdSense against your usual earnings. The ad network does not use AdSense revenue while bidding.",
-		bestFor:
-			"Monetized channels that want channel revenue to grow faster than campaign spend.",
-		goal: "Grow the channel's YouTube ad revenue from the views the campaign brings.",
-		judgeBy: [
-			"For each campaign, usual earnings are the weekday averages from the 28 days before that campaign, starting with the channel’s first earning day. At least 14 samples are required; otherwise there is no baseline. Pre-monetization zeros are excluded. Extra AdSense is channel AdSense minus that baseline over the campaign and 28 days after it ends, capped by available channel and billed-through dates. Each counted day belongs to one campaign (the later one), so rows add up. Negative results stay negative: “No lift yet”. Earned back in AdSense = total extra AdSense ÷ total billed budget of measurable campaigns. It appears after 14 counted days and remains provisional while data is arriving. Royalties are not included.",
-			"Revenue per 1,000 monetized playbacks by country and by video.",
-			CAMPAIGN_PERIOD_LIFT_SIGNAL,
-			ORGANIC_LIFT_SIGNAL,
-		],
-		key: "ADSENSE_ROI",
-		label: "Revenue",
-		misleadingSignals: [
-			"Cheap views or clicks from viewers who do not earn are a miss, not a win.",
-			"Revenue for the latest 2-3 days is incomplete; YouTube also revises its revenue estimates.",
-			TRAFFIC_SOURCE_MISLEAD,
-			CONTINUED_VIEWS_MISLEAD,
-		],
-		placements:
-			"In-feed YouTube placements (home feed, watch-next and search) plus the ad network's Discover feed.",
-		requirements:
-			"Monetized channels only: YouTube revenue or monetized playbacks in the last 90 days. A playlist entry point is required.",
-	},
 	CHEAPEST_VIEWS: {
 		adNetworkOptimizesFor:
 			"The most video ad views for the budget, as a fixed-length video campaign.",
@@ -64,7 +39,7 @@ const STRATEGY_ENTRIES = {
 			"Watch time per ad network view, to check viewers actually watched.",
 		],
 		key: "CHEAPEST_VIEWS",
-		label: "Views",
+		label: "Maximize Views",
 		misleadingSignals: [
 			"Weak organic lift or few subscribers are expected: this strategy does not aim for them.",
 			"Many ad network views come from ads shown before or during other videos, so they can carry less watch time than in-feed views.",
@@ -88,34 +63,9 @@ const STRATEGY_ENTRIES = {
 			"Cost per click or per ad network view only as a secondary efficiency check.",
 		],
 		key: "ORGANIC_VIEWS",
-		label: "Watch Time",
+		label: "Organic Views",
 		misleadingSignals: [
 			CHEAP_VIEWS_MISLEAD,
-			TRAFFIC_SOURCE_MISLEAD,
-			CONTINUED_VIEWS_MISLEAD,
-		],
-		placements:
-			"In-feed YouTube placements: home feed, watch-next and search results.",
-		requirements: "A playlist entry point is required.",
-	},
-	ORGANIC_VIEWS_AND_SUBSCRIBERS: {
-		adNetworkOptimizesFor:
-			"Both continued watching after the ad and new subscribers, balanced by the ad network.",
-		bestFor:
-			"Most channels that are not monetized yet; this is Dynamoi's default for them.",
-		goal: "Grow views and subscribers together, and look for lift that lasts beyond the spend.",
-		judgeBy: [
-			CAMPAIGN_PERIOD_LIFT_SIGNAL,
-			ORGANIC_LIFT_SIGNAL,
-			VIEWS_PER_AD_CLICK_SIGNAL,
-			"Net subscribers (gained minus lost) compared with the pre-campaign baseline.",
-			"Watch time and playlist starts.",
-		],
-		key: "ORGANIC_VIEWS_AND_SUBSCRIBERS",
-		label: "Channel Growth",
-		misleadingSignals: [
-			CHEAP_VIEWS_MISLEAD,
-			"Subscribers gained without subscribers lost overstates growth.",
 			TRAFFIC_SOURCE_MISLEAD,
 			CONTINUED_VIEWS_MISLEAD,
 		],
@@ -158,7 +108,7 @@ const VOCABULARY = {
 	otherSourceViews:
 		"Every channel view not tagged ADVERTISING. It is not organic: it includes ad sessions credited to PLAYLIST and SUBSCRIBER.",
 	strategyNames:
-		"Use the strategy label with users (for example 'Revenue'); use the key (for example ADSENSE_ROI) only in tool calls.",
+		"Use the strategy label with users (for example 'Organic Views'); use the key (for example ORGANIC_VIEWS) only in tool calls.",
 	viewsPerAdClick:
 		"Channel views divided by ad clicks from campaign analytics, over the campaign window's days that have both. It is the playlist waterfall signal: how many views each ad click produces once playback continues through the playlist. It is not attributed per viewer.",
 } as const;
@@ -174,7 +124,7 @@ const PLAYLIST_WATERFALL = {
 	measurementLimits:
 		"YouTube data reports totals by day, video and traffic source. It does not follow individual viewers from video to video, so no data source proves how many views the playlist itself caused. Report playlist starts, views per playlist start, views per ad click, campaign-period lift and organic lift; do not claim exact playlist-caused views.",
 	mechanism:
-		"Except the Views strategy, each campaign promotes a video as the entry point into a playlist of the artist's own videos. After a viewer clicks, playback continues through that playlist instead of YouTube autoplay choosing unrelated videos.",
+		"Except for Maximize Views, each campaign promotes a video as the entry point into a playlist of the artist's own videos. After a viewer clicks, playback continues through that playlist instead of YouTube autoplay choosing unrelated videos.",
 	purpose:
 		"Keep ad-driven and background listeners on the artist's channel. It improves listener quality; it is not a hidden view multiplier.",
 } as const;

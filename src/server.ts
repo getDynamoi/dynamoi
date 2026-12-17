@@ -4,6 +4,7 @@ export type {
 } from "./server/create-server.js";
 /** @public Published npm API of `@dynamoi/mcp/server`; external consumers may import it. */
 export {
+	DYNAMOI_ADAPTER_OPERATIONS,
 	asValidatedTextResult,
 	createDynamoiMcpServer,
 	createNativeDynamoiMcpServer,

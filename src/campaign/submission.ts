@@ -34,8 +34,6 @@ export const YouTubeStrategyKeySchema = enumWire([
 	"CHEAPEST_VIEWS",
 	"ORGANIC_VIEWS",
 	"SUBSCRIBERS",
-	"ORGANIC_VIEWS_AND_SUBSCRIBERS",
-	"ADSENSE_ROI",
 ]);
 
 const IsoDateSchema = Schema.String.check(
@@ -64,7 +62,8 @@ const UserIntentSummarySchema = optionalWire(
 );
 
 export const YouTubeStrategySchema = YouTubeStrategyKeySchema.annotate({
-	description: `YouTube campaign strategy. Labels for users: CHEAPEST_VIEWS = Views, ORGANIC_VIEWS = Watch Time, SUBSCRIBERS = Subscribers, ORGANIC_VIEWS_AND_SUBSCRIBERS = Channel Growth (default for non-monetized channels), ADSENSE_ROI = Revenue (monetized channels only).`,
+	description:
+		"Choose one YouTube goal. CHEAPEST_VIEWS means Maximize Views, ORGANIC_VIEWS means Organic Views (default), and SUBSCRIBERS means Subscribers.",
 });
 
 export const LocationTargetSchema = strictWire(

@@ -19,7 +19,7 @@ const DYNAMOI_ABOUT_SMART_LINKS_BULLET =
 	"- **Free Smart Links** — create and manage Smart Links and artist hubs from Spotify artist, album, or track URLs at no cost. Link analytics, custom themes, validated pixel IDs, and team seats are included.";
 
 const DYNAMOI_ABOUT_YOUTUBE_BULLET =
-	"- **YouTube campaigns** — managed campaigns on Google's ad network for YouTube channel growth. Each campaign follows a strategy (Views, Watch Time, Subscribers, Channel Growth, or Revenue for monetized channels) and is judged from the channel's own YouTube data. Every strategy except Views starts viewers in a playlist of the artist's own videos.";
+	"- **YouTube campaigns** — managed campaigns on Google's ad network for YouTube channel growth. Each campaign follows a strategy (Maximize Views, Organic Views, or Subscribers) and is judged from the channel's own YouTube data. Every strategy except Maximize Views starts viewers in a playlist of the artist's own videos.";
 
 const DYNAMOI_ABOUT_DISTRIBUTION_GATE =
 	"Dynamoi scores four requirements before an application can be submitted — including an established audience (at least 1,000 Spotify followers and 10,000 monthly listeners) and one adequate authenticated or documented artist-control proof bound to the exact artist — and approval is not guaranteed. Promotion has no listener bar.";

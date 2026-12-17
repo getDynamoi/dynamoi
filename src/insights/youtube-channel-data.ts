@@ -14,7 +14,10 @@ import {
 	formatWire,
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
-import { SMART_CAMPAIGN_SUBMISSION_CONTRACT } from "../campaign/submission.js";
+import {
+	SMART_CAMPAIGN_SUBMISSION_CONTRACT,
+	YouTubeStrategyKeySchema,
+} from "../campaign/submission.js";
 
 export const MOBILE_YOUTUBE_CHANNEL_DATASETS = [
 	"channel_daily",
@@ -83,13 +86,7 @@ export const MobileYouTubeChannelDataCampaignSchema = Schema.Struct({
 		Schema.Array(MobileYouTubeChannelDataPromotedVideoSchema),
 	),
 	status: nullableString,
-	strategyKey: enumWire([
-		"CHEAPEST_VIEWS",
-		"ORGANIC_VIEWS",
-		"SUBSCRIBERS",
-		"ORGANIC_VIEWS_AND_SUBSCRIBERS",
-		"ADSENSE_ROI",
-	]),
+	strategyKey: YouTubeStrategyKeySchema,
 	title: nullableString,
 });
 

@@ -1,3 +1,5 @@
+import * as Record from "effect/Record";
+import * as Struct from "effect/Struct";
 import {
 	type CacheHint,
 	type CallToolResult,
@@ -689,17 +691,6 @@ type DynamoiToolDispatcher = (
 	toolProfile?: DynamoiMcpToolProfile,
 ) =>
 	Promise<WireEnvelope<unknown>> | Effect.Effect<WireEnvelope<unknown>, Error>;
-type ErrorRecoveryMetadata = Partial<
-	Omit<
-		Extract<
-			ResultEnvelope<never>,
-			{
-				status: "error";
-			}
-		>,
-		"message" | "status"
-	>
->;
 type NormalizedEnvelope = object | string | number | boolean | null | undefined;
 const RECOVERY_METADATA_FIELDS = [
 	"draftId",
@@ -712,198 +703,6 @@ const RECOVERY_METADATA_FIELDS = [
 	"retryable",
 	"retryAfterSeconds",
 ] as const;
-const SMART_LINK_STATE_CONFLICT_TOOLS = new Set([
-	"dynamoi_update_smart_link",
-	"dynamoi_update_smart_link_description",
-	"dynamoi_update_smart_link_artist_settings",
-	"dynamoi_update_smart_link_artist_hub_settings",
-	"dynamoi_update_smart_link_release_settings",
-]);
-const SMART_LINK_STATE_CONFLICT_FIELDS = new Map([
-	[
-		"Smart Link changed since it was last read. Read it again before updating.",
-		"expectedUpdatedAt",
-	],
-	[
-		"Smart Link changed since it was last read. Reload before updating.",
-		"expectedVersion",
-	],
-	[
-		"Theme applied, other changes refused because Smart Link changed. Reload before updating.",
-		"expectedVersion",
-	],
-]);
-const SPOTIFY_SOURCE_ERROR_MESSAGES = new Set([
-	"Paste a valid Spotify artist, album, or track URL.",
-	"Paste a Spotify artist, album, or track URL.",
-	"Open the Spotify artist profile, then copy the Spotify link.",
-	"Spotify URL is missing a valid Spotify ID.",
-	"Paste the public Spotify artist link, not the Spotify for Artists dashboard page.",
-	"Spotify link did not resolve to a Spotify artist, album, or track URL.",
-	"Spotify link redirected too many times.",
-	"Spotify link could not be opened. Paste the full Spotify URL instead.",
-]);
-const SPOTIFY_ARTIST_CATALOG_ERROR_MESSAGES = new Set([
-	"Use a Spotify artist URL for full-catalog Smart Link import. For album or track URLs, use dynamoi_create_smart_link_from_spotify.",
-]);
-const REVIEWER_WRITE_TOOL_NAMES = new Set([
-	"dynamoi_manage_youtube_draft",
-	"dynamoi_manage_smart_campaign_creative",
-	"dynamoi_apply_for_distribution",
-	"dynamoi_create_smart_link_from_spotify",
-	"dynamoi_create_smart_links_from_spotify_artist",
-	"dynamoi_launch_campaign",
-	"dynamoi_start_meta_connection",
-	"dynamoi_start_youtube_channel_link",
-	"dynamoi_update_campaign",
-	"dynamoi_update_smart_link",
-	"dynamoi_update_smart_link_artist_settings",
-	"dynamoi_update_smart_link_description",
-	"dynamoi_update_smart_link_artist_hub_settings",
-	"dynamoi_update_smart_link_release_settings",
-]);
-const SHOP_RATE_LIMIT_RETRY_AFTER_SECONDS = {
-	checkout: 10 * 60,
-	quote: 60,
-} as const;
-const SHOP_RATE_LIMIT_ERROR_PATTERNS = {
-	checkout:
-		/^Too many Shop checkout requests\. Try again in ([1-9]\d*) seconds\.$/,
-	quote: /^Too many Shop quote requests\. Try again in ([1-9]\d*) seconds\.$/,
-} as const;
-function mapShopRateLimitRecovery(
-	toolName: string,
-	message: string,
-): ErrorRecoveryMetadata | undefined {
-	const kind =
-		toolName === "dynamoi_shop_get_quote"
-			? "quote"
-			: toolName === "dynamoi_shop_create_checkout"
-				? "checkout"
-				: undefined;
-	if (!kind) {
-		return undefined;
-	}
-	const match = SHOP_RATE_LIMIT_ERROR_PATTERNS[kind].exec(message);
-	if (!match || match[0] !== message) {
-		return undefined;
-	}
-	const retryAfterSeconds = Number(match[1]);
-	if (
-		!Number.isSafeInteger(retryAfterSeconds) ||
-		retryAfterSeconds < 1 ||
-		retryAfterSeconds > SHOP_RATE_LIMIT_RETRY_AFTER_SECONDS[kind]
-	) {
-		return undefined;
-	}
-	return {
-		code: "RATE_LIMITED",
-		retryAfterSeconds,
-		retryable: true,
-	};
-}
-function mapKnownErrorRecovery(
-	toolName: string,
-	kind: unknown,
-	message: string,
-): ErrorRecoveryMetadata | undefined {
-	if (kind === "unknown" && MUTATING_TOOL_NAMES.has(toolName)) {
-		return {
-			code: "UNKNOWN_EFFECT",
-			nextAction: {
-				kind: "read_status",
-				reason:
-					"Inspect the existing operation or resource identity before retrying.",
-			},
-			prerequisite:
-				"The existing operation or resource identity must be inspected before replaying.",
-			retryable: false,
-		};
-	}
-	if (kind !== "business") {
-		return undefined;
-	}
-	const shopRateLimitRecovery = mapShopRateLimitRecovery(toolName, message);
-	if (shopRateLimitRecovery) {
-		return shopRateLimitRecovery;
-	}
-	if (
-		REVIEWER_WRITE_TOOL_NAMES.has(toolName) &&
-		message === "Reviewer accounts are read-only in MCP."
-	) {
-		return {
-			code: "ACCOUNT_READ_ONLY",
-			nextAction: {
-				kind: "handoff",
-				reason: "Use an authorized non-reviewer account for this write.",
-			},
-			prerequisite: "A non-reviewer account with write access is required.",
-			retryable: false,
-		};
-	}
-	const isSingleReleaseSpotifyTool =
-		toolName === "dynamoi_create_smart_link_from_spotify";
-	const isArtistCatalogSpotifyTool =
-		toolName === "dynamoi_create_smart_links_from_spotify_artist";
-	if (
-		(isSingleReleaseSpotifyTool || isArtistCatalogSpotifyTool) &&
-		(SPOTIFY_SOURCE_ERROR_MESSAGES.has(message) ||
-			(isArtistCatalogSpotifyTool &&
-				SPOTIFY_ARTIST_CATALOG_ERROR_MESSAGES.has(message)))
-	) {
-		const field = isArtistCatalogSpotifyTool
-			? "spotifyArtistUrl"
-			: "spotifyUrl";
-		const expectedInput = isArtistCatalogSpotifyTool
-			? "Provide a public Spotify artist URL."
-			: "Provide a public Spotify artist, album, or track URL.";
-		return {
-			code: "INVALID_SPOTIFY_SOURCE",
-			field,
-			nextAction: {
-				field,
-				kind: "provide_input",
-				reason: expectedInput,
-			},
-			prerequisite: expectedInput,
-			retryable: false,
-		};
-	}
-	const conflictField = SMART_LINK_STATE_CONFLICT_FIELDS.get(message);
-	if (SMART_LINK_STATE_CONFLICT_TOOLS.has(toolName) && conflictField) {
-		return {
-			code: "STATE_CONFLICT",
-			field: conflictField,
-			nextAction: {
-				kind: "read_status",
-				reason:
-					"Read the existing Smart Link again, then resubmit only with its current state.",
-			},
-			prerequisite: "Read the Smart Link before updating it.",
-			retryable: false,
-		};
-	}
-	if (
-		(toolName === "dynamoi_shop_create_checkout" ||
-			toolName === "dynamoi_prepare_shop_rebuy_checkout") &&
-		message ===
-			"The Shop quote changed. Get a new quote before creating checkout."
-	) {
-		return {
-			code: "QUOTE_CHANGED",
-			field: "expectedTotal",
-			nextAction: {
-				field: "expectedTotal",
-				kind: "provide_input",
-				reason: `Get a fresh quote, ask the user to confirm its total, then submit with that total and the same ${toolName === "dynamoi_prepare_shop_rebuy_checkout" ? "clientRequestId" : "requestId"}.`,
-			},
-			prerequisite:
-				"Get a fresh Shop quote and obtain renewed user confirmation for its total before creating checkout.",
-			retryable: false,
-		};
-	}
-	return undefined;
-}
 function normalizeKnownErrorRecovery(
 	envelope: unknown,
 	toolName: string,
@@ -928,138 +727,138 @@ function normalizeKnownErrorRecovery(
 		const { commandAdmission: _commandAdmission, ...publicRecord } = record;
 		record = publicRecord;
 	}
-	const message = record["message"];
 	if (
+		record["kind"] !== "unknown" ||
+		!MUTATING_TOOL_NAMES.has(toolName) ||
 		RECOVERY_METADATA_FIELDS.some((field) => record[field] !== undefined) ||
-		typeof message !== "string"
-	) {
+		typeof record["message"] !== "string"
+	)
 		return record;
-	}
-	const recovery = mapKnownErrorRecovery(toolName, record["kind"], message);
-	return recovery ? { ...record, ...recovery } : record;
+	// The host supplies typed recovery. Unknown writes always require a status check.
+	return {
+		...record,
+		code: "UNKNOWN_EFFECT",
+		nextAction: {
+			kind: "read_status",
+			reason:
+				"Inspect the existing operation or resource identity before retrying.",
+		},
+		prerequisite:
+			"The existing operation or resource identity must be inspected before replaying.",
+		retryable: false,
+	};
 }
+/** One method per authenticated binding. Resource reads use the same guards as tools. */
+export const DYNAMOI_ADAPTER_OPERATIONS = Object.freeze({
+	about: "dynamoi_about",
+	auditYouTubeChannel: "dynamoi_audit_youtube_channel",
+	checkSpotifyPopularity: "dynamoi_check_spotify_popularity",
+	addCampaignFunds: "dynamoi_add_campaign_funds",
+	applyForDistribution: "dynamoi_apply_for_distribution",
+	claimReferralCode: "dynamoi_claim_referral_code",
+	contactSupport: "dynamoi_contact_support",
+	createSmartLinkFromSpotify: "dynamoi_create_smart_link_from_spotify",
+	createSmartLinksFromSpotifyArtist:
+		"dynamoi_create_smart_links_from_spotify_artist",
+	deleteAccount: "dynamoi_delete_account",
+	getActionCenter: "dynamoi_get_action_center",
+	getArtist: "dynamoi_get_artist",
+	getArtistAnalytics: "dynamoi_get_artist_analytics",
+	getArtistBillingCountry: "dynamoi_get_artist_billing_country",
+	exportAudienceRows: "dynamoi_export_audience_rows",
+	getAudienceAnalytics: "dynamoi_get_audience_analytics",
+	getAuditLog: "dynamoi_get_audit_log",
+	getBilling: "dynamoi_get_billing",
+	getCampaign: "dynamoi_get_campaign",
+	getCampaignReadiness: "dynamoi_get_campaign_readiness",
+	getCurrentUser: "dynamoi_get_account_overview",
+	getDistributionStatus: "dynamoi_get_distribution_status",
+	getEarnings: "dynamoi_get_earnings",
+	getDynamoiScore: "dynamoi_get_dynamoi_score",
+	getGrowthAudit: "dynamoi_get_growth_audit",
+	getPlatformStatus: "dynamoi_get_platform_status",
+	getPlaylistAnalytics: "dynamoi_get_playlist_analytics",
+	getReferrals: "dynamoi_get_referrals",
+	getResumeFunding: "dynamoi_get_resume_funding",
+	getSmartLink: "dynamoi_get_smart_link",
+	getSmartLinkArtistSettings: "dynamoi_get_smart_link_artist_settings",
+	getTeam: "dynamoi_get_team",
+	getYouTubeChannelData: "dynamoi_get_youtube_channel_data",
+	launchCampaign: "dynamoi_launch_campaign",
+	listArtists: "dynamoi_list_artists",
+	listAvailableCountries: "dynamoi_list_available_countries",
+	listCampaignDrafts: "dynamoi_list_campaign_drafts",
+	getMetaCampaignGroups: "dynamoi_get_meta_campaign_groups",
+	getCampaignManagement: "dynamoi_get_campaign_management",
+	listCampaigns: "dynamoi_list_campaigns",
+	readMediaModeration: "dynamoi_read_media_moderation",
+	listSmartLinks: "dynamoi_list_smart_links",
+	manageTeam: "dynamoi_manage_team",
+	manageYoutubeDraft: "dynamoi_manage_youtube_draft",
+	onboardArtist: "dynamoi_onboard_artist",
+	openAiFetch: "fetch",
+	openAiSearch: "search",
+	openWorkspace: "dynamoi_open_workspace",
+	prepareDistributionRelease: "dynamoi_prepare_distribution_release",
+	previewSmartLinkThemes: "dynamoi_preview_smart_link_themes",
+	search: "dynamoi_search",
+	sendFeedback: "dynamoi_send_feedback",
+	setArtistBillingCountry: "dynamoi_set_artist_billing_country",
+	shopCreateCheckout: "dynamoi_shop_create_checkout",
+	shopGetQuote: "dynamoi_shop_get_quote",
+	pauseShopPromotion: "dynamoi_pause_shop_promotion",
+	resumeShopPromotion: "dynamoi_resume_shop_promotion",
+	restartShopPromotion: "dynamoi_restart_shop_promotion",
+	shopAttachVideo: "dynamoi_attach_shop_order_video",
+	shopReplaceVideo: "dynamoi_replace_shop_promotion_video",
+	shopRebuyCustom: "dynamoi_quote_shop_rebuy_custom",
+	shopRebuyPresets: "dynamoi_estimate_shop_rebuy_packages",
+	shopRebuyCheckout: "dynamoi_prepare_shop_rebuy_checkout",
+	shopPurchaseHistory: "dynamoi_get_shop_purchase_history",
+	shopListOrders: "dynamoi_shop_list_orders",
+	smartCampaignAdCopy: "dynamoi_smart_campaign_ad_copy",
+	readCampaignDraftMedia: "dynamoi_read_campaign_draft_media",
+	smartCampaignCreative: "dynamoi_manage_smart_campaign_creative",
+	smartLinkControls: "dynamoi_smart_link_controls",
+	startMetaConnection: "dynamoi_start_meta_connection",
+	startYoutubeChannelLink: "dynamoi_start_youtube_channel_link",
+	updateAccountProfile: "dynamoi_update_account_profile",
+	updateCampaign: "dynamoi_update_campaign",
+	updateSmartLink: "dynamoi_update_smart_link",
+	updateSmartLinkArtistHubSettings:
+		"dynamoi_update_smart_link_artist_hub_settings",
+	updateSmartLinkReleaseSettings: "dynamoi_update_smart_link_release_settings",
+} as const satisfies Record<
+	Exclude<
+		keyof Phase3Adapter,
+		"listMediaAssets" | "getDistributionApplication"
+	>,
+	| DynamoiToolName
+	| "dynamoi_get_artist"
+	| "dynamoi_get_smart_link_artist_settings"
+>);
+
+// Resource-only methods have no tools/list entry. Two legacy actions share updateSmartLink.
 const DYNAMOI_TOOL_DISPATCHERS = {
-	dynamoi_get_meta_campaign_groups: (adapter, input) =>
-		adapter.getMetaCampaignGroups(input),
-	dynamoi_get_campaign_management: (adapter, input) =>
-		adapter.getCampaignManagement(input),
+	...Record.mapEntries(
+		Struct.omit(DYNAMOI_ADAPTER_OPERATIONS, [
+			"about",
+			"getArtist",
+			"getSmartLinkArtistSettings",
+		]),
+		(name, method) => [
+			name,
+			((adapter, input) =>
+				adapter[method](input)) satisfies DynamoiToolDispatcher,
+		],
+	),
+	// Compatibility aliases forward their input to one owner without another transformation.
+	dynamoi_list_media_assets: (adapter, input) => adapter.listMediaAssets(input),
+	dynamoi_get_distribution_application: (adapter, input) =>
+		adapter.getDistributionApplication(input),
 	dynamoi_about: (adapter, _input, toolProfile) =>
 		adapter.about?.({ toolProfile }) ??
 		Effect.succeed(getDynamoiAbout({ toolProfile })),
-	dynamoi_check_spotify_popularity: (adapter, input) =>
-		adapter.checkSpotifyPopularity(input),
-	dynamoi_audit_youtube_channel: (adapter, input) =>
-		adapter.auditYouTubeChannel(input),
-	dynamoi_add_campaign_funds: (adapter, input) =>
-		adapter.addCampaignFunds(input),
-	dynamoi_apply_for_distribution: (adapter, input) =>
-		adapter.applyForDistribution(input),
-	dynamoi_claim_referral_code: (adapter, input) =>
-		adapter.claimReferralCode(input),
-	dynamoi_contact_support: (adapter, input) => adapter.contactSupport(input),
-	dynamoi_create_smart_link_from_spotify: (adapter, input) =>
-		adapter.createSmartLinkFromSpotify(input),
-	dynamoi_create_smart_links_from_spotify_artist: (adapter, input) =>
-		adapter.createSmartLinksFromSpotifyArtist(input),
-	dynamoi_delete_account: (adapter, input) => adapter.deleteAccount(input),
-	dynamoi_get_account_overview: (adapter, input) =>
-		adapter.getCurrentUser(input),
-	dynamoi_get_action_center: (adapter, input) => adapter.getActionCenter(input),
-	dynamoi_get_artist_analytics: (adapter, input) =>
-		adapter.getArtistAnalytics(input),
-	dynamoi_get_artist_billing_country: (adapter, input) =>
-		adapter.getArtistBillingCountry(input),
-	dynamoi_export_audience_rows: (adapter, input) =>
-		adapter.exportAudienceRows(input),
-	dynamoi_get_audience_analytics: (adapter, input) =>
-		adapter.getAudienceAnalytics(input),
-	dynamoi_get_audit_log: (adapter, input) => adapter.getAuditLog(input),
-	dynamoi_get_billing: (adapter, input) => adapter.getBilling(input),
-	dynamoi_get_campaign: (adapter, input) => adapter.getCampaign(input),
-	dynamoi_get_campaign_readiness: (adapter, input) =>
-		adapter.getCampaignReadiness(input),
-	dynamoi_get_distribution_application: (adapter, input) =>
-		adapter.getDistributionApplication(input),
-	dynamoi_get_distribution_status: (adapter, input) =>
-		adapter.getDistributionStatus(input),
-	dynamoi_get_earnings: (adapter, input) => adapter.getEarnings(input),
-	dynamoi_get_dynamoi_score: (adapter, input) => adapter.getDynamoiScore(input),
-	dynamoi_get_growth_audit: (adapter, input) => adapter.getGrowthAudit(input),
-	dynamoi_get_platform_status: (adapter, input) =>
-		adapter.getPlatformStatus(input),
-	dynamoi_get_playlist_analytics: (adapter, input) =>
-		adapter.getPlaylistAnalytics(input),
-	dynamoi_get_referrals: (adapter, input) => adapter.getReferrals(input),
-	dynamoi_get_resume_funding: (adapter, input) =>
-		adapter.getResumeFunding(input),
-	dynamoi_get_smart_link: (adapter, input) => adapter.getSmartLink(input),
-	dynamoi_get_team: (adapter, input) => adapter.getTeam(input),
-	dynamoi_get_youtube_channel_data: (adapter, input) =>
-		adapter.getYouTubeChannelData(input),
-	dynamoi_launch_campaign: (adapter, input) => adapter.launchCampaign(input),
-	dynamoi_list_artists: (adapter, input) => adapter.listArtists(input),
-	dynamoi_list_available_countries: (adapter, input) =>
-		adapter.listAvailableCountries(input),
-	dynamoi_list_campaign_drafts: (adapter, input) =>
-		adapter.listCampaignDrafts(input),
-	dynamoi_list_campaigns: (adapter, input) => adapter.listCampaigns(input),
-	dynamoi_read_media_moderation: (adapter, input) =>
-		adapter.readMediaModeration(input),
-	dynamoi_list_media_assets: (adapter, input) => adapter.listMediaAssets(input),
-	dynamoi_list_smart_links: (adapter, input) => adapter.listSmartLinks(input),
-	dynamoi_read_campaign_draft_media: (adapter, input) =>
-		adapter.readCampaignDraftMedia(input),
-	dynamoi_manage_smart_campaign_creative: (adapter, input) =>
-		adapter.smartCampaignCreative(input),
-	dynamoi_manage_team: (adapter, input) => adapter.manageTeam(input),
-	dynamoi_manage_youtube_draft: (adapter, input) =>
-		adapter.manageYoutubeDraft(input),
-	dynamoi_onboard_artist: (adapter, input) => adapter.onboardArtist(input),
-	dynamoi_open_workspace: (adapter, input) => adapter.openWorkspace(input),
-	dynamoi_prepare_distribution_release: (adapter, input) =>
-		adapter.prepareDistributionRelease(input),
-	dynamoi_preview_smart_link_themes: (adapter, input) =>
-		adapter.previewSmartLinkThemes(input),
-	dynamoi_search: (adapter, input) => adapter.search(input),
-	dynamoi_send_feedback: (adapter, input) => adapter.sendFeedback(input),
-	dynamoi_set_artist_billing_country: (adapter, input) =>
-		adapter.setArtistBillingCountry(input),
-	dynamoi_shop_create_checkout: (adapter, input) =>
-		adapter.shopCreateCheckout(input),
-	dynamoi_shop_get_quote: (adapter, input) => adapter.shopGetQuote(input),
-	dynamoi_pause_shop_promotion: (adapter, input) =>
-		adapter.pauseShopPromotion(input),
-	dynamoi_resume_shop_promotion: (adapter, input) =>
-		adapter.resumeShopPromotion(input),
-	dynamoi_restart_shop_promotion: (adapter, input) =>
-		adapter.restartShopPromotion(input),
-	dynamoi_attach_shop_order_video: (adapter, input) =>
-		adapter.shopAttachVideo(input),
-	dynamoi_replace_shop_promotion_video: (adapter, input) =>
-		adapter.shopReplaceVideo(input),
-	dynamoi_quote_shop_rebuy_custom: (adapter, input) =>
-		adapter.shopRebuyCustom(input),
-	dynamoi_estimate_shop_rebuy_packages: (adapter, input) =>
-		adapter.shopRebuyPresets(input),
-	dynamoi_prepare_shop_rebuy_checkout: (adapter, input) =>
-		adapter.shopRebuyCheckout(input),
-	dynamoi_get_shop_purchase_history: (adapter, input) =>
-		adapter.shopPurchaseHistory(input),
-	dynamoi_shop_list_orders: (adapter, input) => adapter.shopListOrders(input),
-	dynamoi_smart_campaign_ad_copy: (adapter, input) =>
-		adapter.smartCampaignAdCopy(input),
-	dynamoi_smart_link_controls: (adapter, input) =>
-		adapter.smartLinkControls(input),
-	dynamoi_start_meta_connection: (adapter, input) =>
-		adapter.startMetaConnection(input),
-	dynamoi_start_youtube_channel_link: (adapter, input) =>
-		adapter.startYoutubeChannelLink(input),
-	dynamoi_update_account_profile: (adapter, input) =>
-		adapter.updateAccountProfile(input),
-	dynamoi_update_campaign: (adapter, input) => adapter.updateCampaign(input),
-	dynamoi_update_smart_link: (adapter, input) => adapter.updateSmartLink(input),
-	dynamoi_update_smart_link_artist_hub_settings: (adapter, input) =>
-		adapter.updateSmartLinkArtistHubSettings(input),
 	dynamoi_update_smart_link_artist_settings: (adapter, input) =>
 		adapter.updateSmartLink({
 			...(input as Record<string, unknown>),
@@ -1070,10 +869,6 @@ const DYNAMOI_TOOL_DISPATCHERS = {
 			...(input as Record<string, unknown>),
 			action: "update_description",
 		}),
-	dynamoi_update_smart_link_release_settings: (adapter, input) =>
-		adapter.updateSmartLinkReleaseSettings(input),
-	fetch: (adapter, input) => adapter.openAiFetch(input),
-	search: (adapter, input) => adapter.openAiSearch(input),
 } satisfies Record<DynamoiToolName, DynamoiToolDispatcher>;
 /** Longest a tool response waits for the host's observer before answering. */
 const DEFAULT_OBSERVER_TIMEOUT_MS = 3000;

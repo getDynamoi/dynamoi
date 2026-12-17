@@ -39,7 +39,7 @@ export const DynamoiSearchInputSchema = superRefineWire(
 
 const definition = {
 	description:
-		"Use this when the user mentions an artist, release, campaign, or smart link but you do not yet know the exact record to inspect. Do not use this for analytics summaries or billing questions once you already know the target record. If the result is empty for a brand-new user (no artists yet), do not respond 'no records found' as a terminal answer — instead suggest creating their first artist hub via dynamoi_create_smart_links_from_spotify_artist.",
+		"Use this when the user mentions an artist, release, campaign, or smart link but you do not yet know the exact record to inspect. Do not use this for analytics summaries or billing questions once you already know the target record. An empty search can mean no match or missing access. Check the artist and account before suggesting a new hub.",
 	destructiveHint: false,
 	name: "dynamoi_search",
 	openWorldHint: false,

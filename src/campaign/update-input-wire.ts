@@ -202,12 +202,12 @@ export const DynamoiUpdateCampaignInputSchema = superRefineWire(
 		}
 		if (
 			data.action === "update_goals" &&
-			data.optimizeForOrganicViews === undefined &&
-			data.optimizeForSubscribers === undefined
+			data.optimizeForOrganicViews === data.optimizeForSubscribers
 		) {
 			ctx.addIssue({
 				code: "custom",
-				message: "At least one optimization goal is required",
+				message:
+					"Choose exactly one YouTube optimization goal, Organic Views or Subscribers.",
 				path: ["action"],
 			});
 		}

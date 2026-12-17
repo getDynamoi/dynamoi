@@ -1,3 +1,4 @@
+import { YouTubeStrategyKeySchema } from "./submission.js";
 import {
 	enumWire,
 	nullableWire,
@@ -29,12 +30,9 @@ const CHECKED_MODERATION_CATEGORIES = [
 	"Death, Harm & Tragedy",
 ] as const;
 
+// Only setup owns a named Swift enum. The native generator keys references by literal array identity.
 export const YouTubeCampaignStrategySchema = enumWire([
-	"CHEAPEST_VIEWS",
-	"ORGANIC_VIEWS",
-	"SUBSCRIBERS",
-	"ORGANIC_VIEWS_AND_SUBSCRIBERS",
-	"ADSENSE_ROI",
+	...YouTubeStrategyKeySchema.literals,
 ]);
 
 export const MobileYouTubeCampaignAdCopyModeSchema = enumWire([

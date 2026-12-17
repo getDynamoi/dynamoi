@@ -1,3 +1,4 @@
+import { IsoCalendarDateSchema, YouTubeStrategySchema } from "./submission.js";
 import {
 	enumWire,
 	nullableWire,
@@ -7,7 +8,6 @@ import {
 	maxWire,
 	minWire,
 	optionalWire,
-	refineWire,
 	strictWire,
 	superRefineWire,
 	trimWire,
@@ -18,32 +18,6 @@ import * as Schema from "effect/Schema";
 const UserIntentSummarySchema = optionalWire(
 	maxWire(trimWire(Schema.String), 500),
 );
-
-const IsoCalendarDateSchema = refineWire(
-	Schema.String.check(
-		Schema.isPattern(/^\d{4}-\d{2}-\d{2}$/, {
-			toJsonSchema: () => ({ pattern: /^\d{4}-\d{2}-\d{2}$/.source }),
-		}),
-	),
-	(value) => {
-		const date = new Date(value + "T00:00:00.000Z");
-		return (
-			Number.isFinite(date.getTime()) &&
-			date.toISOString().slice(0, 10) === value
-		);
-	},
-	{ message: "must be a valid calendar date" },
-);
-
-const YouTubeStrategySchema = enumWire([
-	"CHEAPEST_VIEWS",
-	"ORGANIC_VIEWS",
-	"SUBSCRIBERS",
-	"ORGANIC_VIEWS_AND_SUBSCRIBERS",
-	"ADSENSE_ROI",
-]).annotate({
-	description: `YouTube campaign strategy. Labels for users: CHEAPEST_VIEWS = Views, ORGANIC_VIEWS = Watch Time, SUBSCRIBERS = Subscribers, ORGANIC_VIEWS_AND_SUBSCRIBERS = Channel Growth (default for non-monetized channels), ADSENSE_ROI = Revenue (monetized channels only).`,
-});
 
 /** @public Published npm API of `@dynamoi/mcp/campaign/youtube-draft`; external consumers may import it. */
 export const DynamoiManageYoutubeDraftInputSchema = superRefineWire(

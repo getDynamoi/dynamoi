@@ -19,9 +19,7 @@ import {
 
 export const MobileSmartCampaignBudgetTypeSchema = enumWire(["DAILY", "TOTAL"]);
 
-export const MobileSmartCampaignBudgetDraftSchema: Schema.Struct<
-	Record<string, Schema.Codec<unknown, unknown>>
-> = Schema.Struct({
+const budgetDraft = Schema.Struct({
 	budgetAmountCents: Schema.Int.check(Schema.isGreaterThan(0)),
 	budgetAmountMinor: optionalWire(MobileMinorAmountSchema),
 	budgetType: MobileSmartCampaignBudgetTypeSchema,
@@ -35,11 +33,9 @@ export const MobileSmartCampaignUuidSchema = WireUuid;
 
 export const MobileSmartCampaignRevisionSchema = WireIsoDateTime();
 
-export const MobileSmartCampaignBudgetResponseSchema: Schema.Struct<
-	Record<string, Schema.Codec<unknown, unknown>>
-> = Schema.Struct({
+const budgetResponse = Schema.Struct({
 	activeStep: Schema.Literal("budget"),
-	budget: nullableWire(MobileSmartCampaignBudgetDraftSchema),
+	budget: nullableWire(budgetDraft),
 	budgetPresentation: optionalWire(MobileCampaignBudgetPresentationSchema),
 	campaignId: MobileSmartCampaignUuidSchema,
 	currency: optionalWire(MobileCatalogCurrencySchema),
@@ -58,3 +54,13 @@ export const MobileSmartCampaignBudgetResponseSchema: Schema.Struct<
 	}),
 	updatedAt: MobileSmartCampaignRevisionSchema,
 });
+
+// Keep the public codecs' original declaration surface. Native projections derive from the concrete schema.
+export type SmartBudgetOutput = typeof budgetResponse.Type;
+type PublishedBudgetSchema = Schema.Struct<
+	Record<string, Schema.Codec<unknown, unknown>>
+>;
+export const MobileSmartCampaignBudgetDraftSchema: PublishedBudgetSchema =
+	budgetDraft;
+export const MobileSmartCampaignBudgetResponseSchema: PublishedBudgetSchema =
+	budgetResponse;

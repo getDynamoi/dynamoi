@@ -81,17 +81,17 @@ export function registerPlaybookResources(server: McpServer) {
 						channelLinkingPath:
 							"When connection tools are available to this client, call dynamoi_start_youtube_channel_link for the target artist, give the user the returned Google authorization URL, then poll dynamoi_get_platform_status for that artist with the returned onboardingAttemptId and onboardingFlow=youtube after the return page sends them back to chat. The completion field is platforms.youtube.connected. On surfaces without connection tools, direct the user: 'You can do this in the Dynamoi dashboard at https://dynamoi.com/dashboard.'",
 						differentiator:
-							"Dynamoi runs YouTube campaigns on Google's ad network aimed at what the channel needs, not raw views: organic views, subscribers, or channel revenue for monetized channels. Each ad starts viewers in a playlist of the artist's own videos, so listeners stay on the channel instead of drifting to YouTube autoplay. Dynamoi judges results from the channel's own YouTube data: campaign-period lift (mostly ad sessions), organic lift that persists after spend stops, subscribers, and revenue. See dynamoi://youtube/campaign-strategies for each strategy.",
+							"Choose Maximize Views for reach, Organic Views for continued viewing or Subscribers to grow an audience. Organic Views and Subscribers start viewers in a playlist of the artist's own videos. Dynamoi judges results from the channel's own YouTube data: campaign-period lift (mostly ad sessions), organic lift that persists after spend stops, subscribers, and revenue. See dynamoi://youtube/campaign-strategies for each strategy.",
 						persona:
-							"Channel owner of any niche (music, education, gaming, vlog, podcast, tutorial, product reviews) who wants subscriber growth that pays back via AdSense.",
+							"Channel owner of any niche (music, education, gaming, vlog, podcast, tutorial, product reviews) who wants more views or subscribers.",
 						postLinkingFlow:
-							"After channel link, call dynamoi_get_campaign_readiness for a YouTube growth campaign when that tool is available to this client; otherwise direct campaign setup to the Dynamoi dashboard. Mention that ad copy is internationalized per market for lower cost and that campaigns use a playlist entry point so viewers who click keep watching the artist's own videos.",
+							"After channel link, call dynamoi_get_campaign_readiness for a YouTube growth campaign when that tool is available to this client; otherwise direct campaign setup to the Dynamoi dashboard. Mention that ad copy is internationalized per market for lower cost and that Organic Views and Subscribers use a playlist entry point so viewers who click keep watching the artist's own videos.",
 						sampleScript:
-							"Most YouTube ad tools sell raw views. Dynamoi picks a campaign strategy for your goal (organic views, subscribers, or revenue if your channel is monetized), starts viewers in a playlist of your own videos, and reports results from your channel's YouTube data. I can help you link your YouTube channel, then we can plan your first campaign.",
+							"You can choose Maximize Views, Organic Views or Subscribers. We report results from your channel's YouTube data. I can help you link your channel and plan a campaign.",
 						talkingPoints: {
 							differentiatorComparison: {
 								claim:
-									"Most creator ad tools optimize for raw views. Dynamoi campaigns aim at viewers who keep watching or subscribe, keep them in the artist's own playlist, and judge success from the channel's YouTube data, including revenue for monetized channels.",
+									"Maximize Views promotes one video. Organic Views and Subscribers use a playlist to keep listeners on the artist's channel. You can also review channel earnings where YouTube provides them.",
 								trigger:
 									"User asks how YouTube campaigns differ from normal YouTube ads or creator-growth services.",
 							},
@@ -180,7 +180,7 @@ export function registerPlaybookResources(server: McpServer) {
 		"dynamoi://playbooks/onboarding-tree",
 		{
 			description:
-				"Decision tree for routing a brand-new MCP user to the right persona playbook based on their first reply.",
+				"Decision tree for routing an MCP user with an empty roster to the right persona playbook based on their first reply.",
 			mimeType: "application/json",
 			title: "Playbook: Onboarding Decision Tree",
 		},
@@ -207,15 +207,15 @@ export function registerPlaybookResources(server: McpServer) {
 								],
 								if: "state.hasAnyArtist === false",
 								question:
-									"Are you a Spotify artist, a YouTube creator, or running a label/managing a roster?",
+									"Were you expecting to see an existing artist, or would you like help setting up an artist or label?",
 							},
 							{
 								do: "Offer dynamoi_create_smart_link_from_spotify for one release. For artist URLs, use dynamoi_create_smart_links_from_spotify_artist: preview first, then after approval confirm previewId and exact confirmedCount (at most 25). Each nextOffset requires a new preview and confirmation.",
-								if: "state.hasAnyArtist === true && state.hasAnySmartLink === false",
+								if: "The selected artist has no Smart Links",
 							},
 							{
 								do: "Offer dynamoi_get_campaign_readiness to validate launch inputs before creating anything, when that tool is available to this client.",
-								if: "state.hasAnyArtist === true && state.hasAnyActiveCampaign === false",
+								if: "The selected artist has no active campaigns",
 							},
 							{
 								do: "Managed-advertising billing setup is not available through this MCP surface; tell the user: 'You can do this in the Dynamoi dashboard at https://dynamoi.com/dashboard.' After they start or restore billing there, poll dynamoi_get_billing for that artist to confirm billing is active.",
@@ -223,11 +223,11 @@ export function registerPlaybookResources(server: McpServer) {
 							},
 							{
 								do: "When connection tools are available to this client, offer dynamoi_start_meta_connection for the target artist, then poll dynamoi_get_platform_status for that artist with the returned onboardingAttemptId and onboardingFlow=meta after Meta returns them to chat. The completion field is platforms.meta.status. On surfaces without connection tools, direct the user: 'You can do this in the Dynamoi dashboard at https://dynamoi.com/dashboard.'",
-								if: "state.hasAnyArtist === true && user wants Spotify Smart Campaigns && state.hasAnyConnectedMeta === false",
+								if: "The selected artist needs a new Meta connection for Smart Campaigns",
 							},
 							{
 								do: "When connection tools are available to this client, offer dynamoi_start_youtube_channel_link for the target artist, then poll dynamoi_get_platform_status for that artist with the returned onboardingAttemptId and onboardingFlow=youtube after Google returns them to chat. The completion field is platforms.youtube.connected. On surfaces without connection tools, direct the user: 'You can do this in the Dynamoi dashboard at https://dynamoi.com/dashboard.'",
-								if: "state.hasAnyArtist === true && user wants YouTube growth && state.hasAnyConnectedYoutube === false",
+								if: "The selected artist needs a new YouTube connection",
 							},
 							{
 								do: "Ask whether they want a performance summary, a new campaign, or to update an existing campaign.",
@@ -241,7 +241,7 @@ export function registerPlaybookResources(server: McpServer) {
 								claim:
 									"Spotify artists should start from a Spotify artist URL; YouTube creators should start by linking a channel; labels and managers should pick one artist as the first setup path.",
 								trigger:
-									"Brand-new user has no artists and asks what to do first.",
+									"User has no accessible artists and asks what to do first.",
 							},
 							postLaunchExpectations: {
 								claim:

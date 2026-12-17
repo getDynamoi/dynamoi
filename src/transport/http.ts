@@ -6,6 +6,7 @@ import {
 	WebStandardStreamableHTTPServerTransport,
 } from "@modelcontextprotocol/server";
 
+import { sdkCall } from "../server/sdk.adapter.js";
 import * as Console from "effect/Console";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
@@ -33,14 +34,6 @@ function methodNotAllowed(): Response {
 			status: 405,
 		},
 	);
-}
-
-// Interruptibility belongs to the SDK operation: connection and modern dispatch must settle.
-function sdkCall<A>(run: () => PromiseLike<A>) {
-	return Effect.tryPromise({
-		try: run,
-		catch: (cause) => new McpHostFailure({ cause }),
-	});
 }
 
 function requestLegacyTransport(

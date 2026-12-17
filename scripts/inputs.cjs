@@ -268,8 +268,26 @@ function typeProgram({ allowed, browser, outdir, roots }) {
 		browser,
 		path.dirname(exe),
 	);
+	// These are the only two checked-in configs admitted to the standalone build.
+	// The preset contributes diagnostics only, never paths or source inputs.
 	const baseConfig = path.join(root, "tsconfig.json");
-	if (/"extends"\s*:/.test(fs.readFileSync(baseConfig, "utf8"))) fail();
+	const preset = "./tsconfig.effect-strict-rules.json";
+	const rulesConfig = path.join(root, preset);
+	function readConfig(file) {
+		if (!fs.lstatSync(file).isFile()) fail();
+		// Both configs are JSON with optional full-line comments.
+		return JSON.parse(
+			fs.readFileSync(file, "utf8").replace(/^[ \t]*\/\/.*$/gmu, ""),
+		);
+	}
+	const settings = readConfig(rulesConfig);
+	if (
+		readConfig(baseConfig).extends !== preset ||
+		Object.keys(settings).length !== 1 ||
+		Object.keys(settings.compilerOptions).length !== 1 ||
+		!Array.isArray(settings.compilerOptions.plugins)
+	)
+		fail();
 	const staging = fs.mkdtempSync(path.join(root, ".mcp-build-types-"));
 	const config = path.join(staging, "tsconfig.json");
 	fs.writeFileSync(
@@ -293,7 +311,8 @@ function typeProgram({ allowed, browser, outdir, roots }) {
 	);
 	let rejected = false;
 	const served = new Map();
-	const policed = (file) => file !== config && file !== baseConfig;
+	const policed = (file) =>
+		file !== config && file !== baseConfig && file !== rulesConfig;
 	const api = new API({
 		cwd: root,
 		fs: {

@@ -1,5 +1,5 @@
 {
-	"extends": ["../tsconfig.json", "../tsconfig.effect-strict-rules.json"],
+	"extends": "../tsconfig.json",
 	"compilerOptions": {
 		"rootDir": "..",
 		"noEmit": true

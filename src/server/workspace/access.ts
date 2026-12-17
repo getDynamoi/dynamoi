@@ -6,7 +6,8 @@ import {
 	unavailable,
 	WorkspaceReadError,
 } from "./boundary";
-import { callWorkspaceServerTool, WorkspaceApp } from "./sdk";
+import { callWorkspaceServerTool } from "./sdk.adapter";
+import { WorkspaceApp } from "./sdk";
 
 const READ_TOOLS = [
 	"dynamoi_list_artists",

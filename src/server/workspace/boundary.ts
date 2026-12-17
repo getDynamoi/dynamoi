@@ -3,7 +3,8 @@ import * as Effect from "effect/Effect";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
 import { object } from "./data";
-import { openWorkspaceLink, WorkspaceApp } from "./sdk";
+import { openWorkspaceLink } from "./sdk.adapter";
+import { WorkspaceApp } from "./sdk";
 
 export class WorkspaceReadError extends Schema.TaggedError<
 	WorkspaceReadError,

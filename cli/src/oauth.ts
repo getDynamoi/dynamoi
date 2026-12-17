@@ -1,4 +1,4 @@
-import { Clock, Deferred, Effect, Schema } from "effect";
+import { Clock, Effect, Fiber, Schema } from "effect";
 import { HttpBody, HttpClient, HttpClientRequest } from "effect/http";
 import { createHash, randomBytes } from "node:crypto";
 import { createServer, type Server } from "node:http";
@@ -121,6 +121,47 @@ const closeServer = (server: Server) =>
 		server.closeAllConnections();
 	});
 
+// A redirect may finish while the OS browser is still opening. Start the
+// listener before binding the port and keep the first result until it is joined.
+const waitForRedirect = (server: Server, state: string) =>
+	Effect.callback<URLSearchParams, CliError>((resume) => {
+		const onServerError = (error: Error) =>
+			resume(Effect.fail(fromError(error)));
+		let claimed = false;
+		server.on("request", (request, response) => {
+			const path = request.url ?? "/";
+			const origin = "http://127.0.0.1";
+			if (!URL.canParse(path, origin)) {
+				response.writeHead(404).end();
+				return;
+			}
+			const url = new URL(path, origin);
+			if (url.pathname !== "/callback") {
+				response.writeHead(404).end();
+				return;
+			}
+			const ok = url.searchParams.get("state") === state;
+			response.writeHead(ok ? 200 : 400, {
+				"content-type": "text/html; charset=utf-8",
+			});
+			if (ok && !claimed) {
+				claimed = true;
+				const complete = () => {
+					response.off("close", complete);
+					resume(Effect.succeed(url.searchParams));
+				};
+				response.once("close", complete);
+				response.end(callbackPage(true), complete);
+				return;
+			}
+			response.end(callbackPage(ok));
+		});
+		server.on("error", onServerError);
+		server.once("close", () => {
+			server.off("error", onServerError);
+		});
+	});
+
 const browserSignIn = Effect.fn("cli.browserSignIn")(
 	function* (meta: typeof Metadata.Type, state: string, verifier: string) {
 		const io = yield* Terminal;
@@ -128,53 +169,13 @@ const browserSignIn = Effect.fn("cli.browserSignIn")(
 			try: () => new URL(meta.authorization_endpoint ?? ""),
 			catch: fromError,
 		});
-		const redirect = yield* Deferred.make<URLSearchParams, CliError>();
-		const onServerError = (error: Error) => {
-			Deferred.doneUnsafe(redirect, Effect.fail(fromError(error)));
-		};
 		const server = yield* Effect.acquireRelease(
-			Effect.sync(() => {
-				let claimed = false;
-				const server = createServer((request, response) => {
-					const path = request.url ?? "/";
-					const origin = "http://127.0.0.1";
-					if (!URL.canParse(path, origin)) {
-						response.writeHead(404).end();
-						return;
-					}
-					const url = new URL(path, origin);
-					if (url.pathname !== "/callback") {
-						response.writeHead(404).end();
-						return;
-					}
-					const ok = url.searchParams.get("state") === state;
-					response.writeHead(ok ? 200 : 400, {
-						"content-type": "text/html; charset=utf-8",
-					});
-					if (ok && !claimed) {
-						claimed = true;
-						const complete = () => {
-							response.off("close", complete);
-							Deferred.doneUnsafe(redirect, Effect.succeed(url.searchParams));
-						};
-						response.once("close", complete);
-						response.end(callbackPage(true), complete);
-						return;
-					}
-					response.end(callbackPage(ok));
-				});
-				server.on("error", onServerError);
-				return server;
-			}),
-			(server) =>
-				closeServer(server).pipe(
-					Effect.ensuring(
-						Effect.sync(() => {
-							server.off("error", onServerError);
-						}),
-					),
-				),
+			Effect.sync(() => createServer()),
+			closeServer,
 		);
+		const redirect = yield* Effect.forkScoped(waitForRedirect(server, state), {
+			startImmediately: true,
+		});
 		const port = yield* listen(server);
 		const redirectUri = `http://127.0.0.1:${port}/callback`;
 		authorize.search = new URLSearchParams({
@@ -189,7 +190,7 @@ const browserSignIn = Effect.fn("cli.browserSignIn")(
 		}).toString();
 		yield* io.out(`Open this URL to sign in to Dynamoi:\n${authorize}`);
 		yield* io.open(authorize.toString());
-		const params = yield* Deferred.await(redirect);
+		const params = yield* Fiber.join(redirect);
 		return { params, redirectUri };
 	},
 	Effect.scoped,

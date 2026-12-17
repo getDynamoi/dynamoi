@@ -25,7 +25,8 @@ import {
 } from "./data";
 import { createWorkspaceRenderer, type Page } from "./render";
 
-import { updateWorkspaceModelContext, WorkspaceApp } from "./sdk";
+import { updateWorkspaceModelContext } from "./sdk.adapter";
+import { WorkspaceApp } from "./sdk";
 
 export type WorkspaceAction = Effect.Effect<void, never, WorkspaceApp>;
 export type ContextCommand = { epoch: number; text: string } | null;

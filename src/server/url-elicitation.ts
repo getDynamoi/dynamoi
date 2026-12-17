@@ -1,6 +1,6 @@
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
-import { McpHostFailure } from "./effect-boundary.js";
+import { sdkCall } from "./sdk.adapter.js";
 import {
 	CLIENT_CAPABILITIES_META_KEY,
 	type CallToolResult,
@@ -139,16 +139,6 @@ export function resumeUrlElicitation(
 	);
 }
 
-function mintUrlElicitationState(
-	codec: RequestStateCodec<UrlElicitationState>,
-	state: UrlElicitationState,
-) {
-	return Effect.tryPromise({
-		try: () => codec.mint(state),
-		catch: (cause) => new McpHostFailure({ cause }),
-	});
-}
-
 /**
  * Round 1: when the host supports URL elicitation, trade a handoff result for
  * an input-required response that seals the finalized result. Returns
@@ -174,11 +164,13 @@ export const requestUrlElicitation = Effect.fn("Mcp.requestUrlElicitation")(
 		}
 		const url = extractHandoffUrl(toolName, finalized);
 		if (!url) return undefined;
-		const requestState = yield* mintUrlElicitationState(options.requestState, {
+		const codec = options.requestState;
+		const state = {
 			finalized,
 			principalId: options.principalId ?? null,
 			toolName,
-		});
+		};
+		const requestState = yield* sdkCall(() => codec.mint(state));
 		if (Buffer.byteLength(requestState) > MAX_SEALED_STATE_BYTES)
 			return undefined;
 		return inputRequired({

@@ -7,12 +7,8 @@ import * as Fiber from "effect/Fiber";
 import * as Queue from "effect/Queue";
 import * as Schema from "effect/Schema";
 import * as Scope from "effect/Scope";
-import {
-	closeWorkspaceApp,
-	connectWorkspaceApp,
-	WorkspaceApp,
-	workspaceAppLayer,
-} from "./sdk";
+import { closeWorkspaceApp, connectWorkspaceApp } from "./sdk.adapter";
+import { WorkspaceApp, workspaceAppLayer } from "./sdk";
 import {
 	type ContextCommand,
 	createWorkspaceView,

@@ -2,6 +2,7 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
+import { McpHostFailure, runMcpHostEffect } from "../effect-boundary.js";
 import { failureText } from "../../failure-text.js";
 import { Base64 } from "effect/encoding";
 import { WORKSPACE_STYLE } from "./style";
@@ -68,13 +69,15 @@ export function registerWorkspaceResource(
 			title: "Dynamoi Artist Workspace",
 		},
 		(_uri, ctx) =>
-			Effect.runPromise(
+			runMcpHostEffect(
 				Effect.scoped(
 					Effect.suspend(() =>
 						ctx.mcpReq.signal.aborted ? Effect.interrupt : workspaceHtml(),
 					),
 				).pipe(
-					Effect.catch((error) => Effect.die(error.cause)),
+					Effect.mapError(
+						(error) => new McpHostFailure({ cause: error.cause }),
+					),
 					Effect.map((html) => ({
 						contents: [
 							{
@@ -92,7 +95,7 @@ export function registerWorkspaceResource(
 						],
 					})),
 				),
-				{ signal: ctx.mcpReq.signal },
+				ctx.mcpReq.signal,
 			),
 	);
 }

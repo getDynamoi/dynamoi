@@ -134,12 +134,12 @@ import {
 } from "./instructions";
 import { registerDynamoiPrompts } from "./prompts";
 import {
-	invokeMcpAdapter,
-	McpHostFailure,
+	type McpHostFailure,
 	type McpHostRunner,
 	mcpHostCause,
 	runMcpHostEffect,
 } from "./effect-boundary.js";
+import { invokeMcpAdapter, sdkCall } from "./sdk.adapter.js";
 import { registerDynamoiResources } from "./resources";
 import {
 	requestUrlElicitation,
@@ -1208,16 +1208,6 @@ type McpServerOptions = {
 	websiteUrl?: string;
 };
 
-function observeLegacyToolCall(
-	observe: (input: ToolObservation) => Promise<void> | void,
-	input: ToolObservation,
-) {
-	return Effect.tryPromise({
-		try: () => Promise.resolve(observe(input)),
-		catch: (cause) => new McpHostFailure({ cause }),
-	});
-}
-
 export function createDynamoiMcpServer(
 	options: McpServerOptions & {
 		adapter: Phase3Adapter;
@@ -1229,7 +1219,7 @@ export function createDynamoiMcpServer(
 		...serverOptions,
 		...(observe
 			? {
-					onToolCall: (input) => observeLegacyToolCall(observe, input),
+					onToolCall: (input) => sdkCall(() => Promise.resolve(observe(input))),
 				}
 			: {}),
 	});

@@ -7,7 +7,7 @@ import {
 	strictWire,
 	enumWire,
 } from "../wire-schema.js";
-import { ToolFormatSchema } from "./shared-schemas";
+import { ToolFormatSchema } from "../account/mcp.js";
 import {
 	CREATE_SMART_LINK_FROM_SPOTIFY_DEFINITION,
 	CREATE_SMART_LINKS_FROM_SPOTIFY_ARTIST_DEFINITION,

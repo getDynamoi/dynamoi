@@ -1,3 +1,4 @@
+import { addWireIssue } from "../shared-schemas.js";
 import { NonNegativeInteger, PositiveInteger } from "../integer-wire.js";
 import { ResumeFundingDataSchema } from "../campaign/resume-funding.js";
 import * as Schema from "effect/Schema";
@@ -90,28 +91,28 @@ export function addRecoverySafetyIssues(
 	context: WireRefinementContext,
 ) {
 	if (value.retryAfterSeconds !== undefined && value.retryable !== true) {
-		context.addIssue({
-			code: "custom",
-			message: "Retry timing requires retryable=true.",
-			path: ["retryAfterSeconds"],
-		});
+		addWireIssue(
+			context,
+			"Retry timing requires retryable=true.",
+			"retryAfterSeconds",
+		);
 	}
 	if (value.retryable !== true) {
 		return;
 	}
 	if (value.code !== "RATE_LIMITED") {
-		context.addIssue({
-			code: "custom",
-			message: "Only RATE_LIMITED results may be retryable.",
-			path: ["retryable"],
-		});
+		addWireIssue(
+			context,
+			"Only RATE_LIMITED results may be retryable.",
+			"retryable",
+		);
 	}
 	if (value.retryAfterSeconds === undefined || value.retryAfterSeconds <= 0) {
-		context.addIssue({
-			code: "custom",
-			message: "Retryable results require a positive retryAfterSeconds value.",
-			path: ["retryAfterSeconds"],
-		});
+		addWireIssue(
+			context,
+			"Retryable results require a positive retryAfterSeconds value.",
+			"retryAfterSeconds",
+		);
 	}
 }
 const RESULT_ERROR_RECOVERY_FIELDS = [
@@ -142,18 +143,18 @@ const MoneyDisplayOutputSchema = superRefineWire(
 	(value, context) => {
 		const hasUsdAmount = value.amountUsd !== undefined;
 		if (value.currency.toUpperCase() === "USD" ? !hasUsdAmount : hasUsdAmount) {
-			context.addIssue({
-				code: "custom",
-				message: "amountUsd is required for USD and forbidden otherwise.",
-				path: ["amountUsd"],
-			});
+			addWireIssue(
+				context,
+				"amountUsd is required for USD and forbidden otherwise.",
+				"amountUsd",
+			);
 		}
 		if (hasUsdAmount && value.amountUsd !== value.amount) {
-			context.addIssue({
-				code: "custom",
-				message: "amountUsd must equal amount for USD.",
-				path: ["amountUsd"],
-			});
+			addWireIssue(
+				context,
+				"amountUsd must equal amount for USD.",
+				"amountUsd",
+			);
 		}
 	},
 );
@@ -205,28 +206,20 @@ export function createOutputEnvelopeSchema(
 			: Schema.Struct({ ...firstFields, ...commonFields, ...lastFields });
 	return superRefineWire(strictWire(envelope), (value, context) => {
 		if (value.status === "error" && !value.message) {
-			context.addIssue({
-				code: "custom",
-				message: "Error tool results require a message.",
-				path: ["message"],
-			});
+			addWireIssue(context, "Error tool results require a message.", "message");
 		}
 		if (value.status !== "error" && value.data === undefined) {
-			context.addIssue({
-				code: "custom",
-				message: "Successful tool results require data.",
-				path: ["data"],
-			});
+			addWireIssue(context, "Successful tool results require data.", "data");
 		}
 		const valueRecord = value as Record<string, unknown>;
 		if (value.status !== "error") {
 			for (const field of RESULT_ERROR_RECOVERY_FIELDS) {
 				if (valueRecord[field] !== undefined) {
-					context.addIssue({
-						code: "custom",
-						message: "Recovery metadata is only valid on error results.",
-						path: [field],
-					});
+					addWireIssue(
+						context,
+						"Recovery metadata is only valid on error results.",
+						field,
+					);
 				}
 			}
 			return;

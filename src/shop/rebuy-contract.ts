@@ -1,3 +1,4 @@
+import { addWireIssue } from "../shared-schemas.js";
 import { NonNegativeInteger, PositiveInteger } from "../integer-wire.js";
 import {
 	enumWire,
@@ -155,10 +156,7 @@ export const ShopRebuyCheckoutResponseSchema = superRefineWire(
 	),
 	(value, ctx) => {
 		if (value.phase === "preview" ? !value.proposed : !value.url)
-			ctx.addIssue({
-				code: "custom",
-				message: "Incomplete unpaid checkout result.",
-			});
+			addWireIssue(ctx, "Incomplete unpaid checkout result.");
 	},
 );
 

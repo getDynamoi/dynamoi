@@ -1,3 +1,9 @@
+import {
+	addWireIssue,
+	ClientRequestIdSchema,
+	UserIntentSummarySchema,
+	OptionalCampaignStatusSchema,
+} from "../shared-schemas.js";
 import * as Schema from "effect/Schema";
 import {
 	WireIsoDateTime,
@@ -5,12 +11,10 @@ import {
 	enumWire,
 	formatWire,
 	lengthWire,
-	maxWire,
 	minWire,
 	optionalWire,
 	strictWire,
 	superRefineWire,
-	trimWire,
 } from "../wire-schema.js";
 import {
 	PROSPECTIVE_BUDGET_FUNDING_CONSENT_COPY_HASH,
@@ -30,27 +34,6 @@ const prospectiveFundingConsentVersion =
 
 const totalFundingConsentFields =
 	SMART_CAMPAIGN_SUBMISSION_CONTRACT.totalFundingConsentFields;
-
-const ClientRequestIdSchema = optionalWire(formatWire(Schema.String, WireUuid));
-
-const UserIntentSummarySchema = optionalWire(
-	maxWire(trimWire(Schema.String), 500),
-);
-
-const ExpectedCampaignStatusEnum = enumWire([
-	"AWAITING_SMART_LINK",
-	"ACTIVE",
-	"ARCHIVED",
-	"CONTENT_VALIDATION",
-	"DEPLOYING",
-	"ENDED",
-	"FAILED",
-	"PAUSED",
-	"READY_FOR_REVIEW",
-	"SUBSCRIPTION_PAUSED",
-]);
-
-const ExpectedCampaignStatusSchema = optionalWire(ExpectedCampaignStatusEnum);
 
 export const DynamoiUpdateCampaignInputSchema = superRefineWire(
 	strictWire(
@@ -102,7 +85,7 @@ export const DynamoiUpdateCampaignInputSchema = superRefineWire(
 			expectedCurrentEndDate: optionalWire(
 				IsoCalendarDateSchema.annotate({ description: "Last day ads run" }),
 			),
-			expectedCurrentStatus: ExpectedCampaignStatusSchema,
+			expectedCurrentStatus: OptionalCampaignStatusSchema,
 			expectedUpdatedAt: optionalWire(WireIsoDateTime()),
 			expectedFundingHash: optionalWire(
 				Schema.String.check(
@@ -144,12 +127,11 @@ export const DynamoiUpdateCampaignInputSchema = superRefineWire(
 				data.action,
 			)
 		)
-			ctx.addIssue({
-				code: "custom",
-				message:
-					"Review phase is only supported for pause, resume, archive, unarchive and update_budget",
-				path: ["phase"],
-			});
+			addWireIssue(
+				ctx,
+				"Review phase is only supported for pause, resume, archive, unarchive and update_budget",
+				"phase",
+			);
 		if (
 			[
 				"pause",
@@ -163,53 +145,40 @@ export const DynamoiUpdateCampaignInputSchema = superRefineWire(
 			].includes(data.action) &&
 			!data.clientRequestId
 		) {
-			ctx.addIssue({
-				code: "custom",
-				message: "clientRequestId is required for this action",
-				path: ["clientRequestId"],
-			});
+			addWireIssue(
+				ctx,
+				"clientRequestId is required for this action",
+				"clientRequestId",
+			);
 		}
 		if (data.action === "update_budget" && data.budgetAmount === undefined) {
-			ctx.addIssue({
-				code: "custom",
-				message: "budgetAmount is required when action is update_budget",
-				path: ["budgetAmount"],
-			});
+			addWireIssue(
+				ctx,
+				"budgetAmount is required when action is update_budget",
+				"budgetAmount",
+			);
 		}
 		if (data.action === "update_end_date" && data.endDate === undefined) {
-			ctx.addIssue({
-				code: "custom",
-				message: "endDate is required",
-				path: ["endDate"],
-			});
+			addWireIssue(ctx, "endDate is required", "endDate");
 		}
 		if (data.action === "change_strategy" && data.strategy === undefined) {
-			ctx.addIssue({
-				code: "custom",
-				message: "strategy is required",
-				path: ["strategy"],
-			});
+			addWireIssue(ctx, "strategy is required", "strategy");
 		}
 		if (
 			data.action === "update_location" &&
 			data.locationTargets === undefined
 		) {
-			ctx.addIssue({
-				code: "custom",
-				message: "locationTargets is required",
-				path: ["locationTargets"],
-			});
+			addWireIssue(ctx, "locationTargets is required", "locationTargets");
 		}
 		if (
 			data.action === "update_goals" &&
 			data.optimizeForOrganicViews === data.optimizeForSubscribers
 		) {
-			ctx.addIssue({
-				code: "custom",
-				message:
-					"Choose exactly one YouTube optimization goal, Organic Views or Subscribers.",
-				path: ["action"],
-			});
+			addWireIssue(
+				ctx,
+				"Choose exactly one YouTube optimization goal, Organic Views or Subscribers.",
+				"action",
+			);
 		}
 		if (data.action !== "update_budget" && data.action !== "update_end_date") {
 			for (const field of [
@@ -219,11 +188,11 @@ export const DynamoiUpdateCampaignInputSchema = superRefineWire(
 				"expectedCurrentEndDate",
 			] as const) {
 				if (data[field] !== undefined) {
-					ctx.addIssue({
-						code: "custom",
-						message: `${field} is only valid when action is update_budget`,
-						path: [field],
-					});
+					addWireIssue(
+						ctx,
+						`${field} is only valid when action is update_budget`,
+						field,
+					);
 				}
 			}
 		}
@@ -231,12 +200,11 @@ export const DynamoiUpdateCampaignInputSchema = superRefineWire(
 			data.action === "update_end_date" &&
 			data.expectedCurrentBudgetAmount !== undefined
 		) {
-			ctx.addIssue({
-				code: "custom",
-				message:
-					"expectedCurrentBudgetAmount is not valid for an end-date-only edit",
-				path: ["expectedCurrentBudgetAmount"],
-			});
+			addWireIssue(
+				ctx,
+				"expectedCurrentBudgetAmount is not valid for an end-date-only edit",
+				"expectedCurrentBudgetAmount",
+			);
 		}
 		for (const [field, action] of [
 			["strategy", "change_strategy"],
@@ -245,19 +213,19 @@ export const DynamoiUpdateCampaignInputSchema = superRefineWire(
 			["optimizeForSubscribers", "update_goals"],
 		] as const) {
 			if (data[field] !== undefined && data.action !== action) {
-				ctx.addIssue({
-					code: "custom",
-					message: `${field} is only valid when action is ${action}`,
-					path: [field],
-				});
+				addWireIssue(
+					ctx,
+					`${field} is only valid when action is ${action}`,
+					field,
+				);
 			}
 		}
 		if (data.action === "update_end_date" && data.budgetAmount !== undefined) {
-			ctx.addIssue({
-				code: "custom",
-				message: "budgetAmount is not valid for an end-date-only edit",
-				path: ["budgetAmount"],
-			});
+			addWireIssue(
+				ctx,
+				"budgetAmount is not valid for an end-date-only edit",
+				"budgetAmount",
+			);
 		}
 		if (
 			data.action !== "update_budget" &&
@@ -272,11 +240,11 @@ export const DynamoiUpdateCampaignInputSchema = superRefineWire(
 				"authorizeAutomaticDailyFunding",
 			] as const) {
 				if (data[field] !== undefined) {
-					ctx.addIssue({
-						code: "custom",
-						message: `${field} is only valid when action is update_budget or resume`,
-						path: [field],
-					});
+					addWireIssue(
+						ctx,
+						`${field} is only valid when action is update_budget or resume`,
+						field,
+					);
 				}
 			}
 		}

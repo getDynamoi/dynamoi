@@ -1,3 +1,4 @@
+import { addWireIssue } from "../../shared-schemas.js";
 import { NonNegativeInteger } from "../../integer-wire.js";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
@@ -57,26 +58,19 @@ const WorkspaceOutputSchema = superRefineWire(
 		} else {
 			for (const field of Object.keys(ResultErrorRecoverySchema.fields)) {
 				if ((result as Record<string, unknown>)[field] !== undefined) {
-					ctx.addIssue({
-						code: "custom",
-						message: "Recovery metadata is only valid on error results.",
-						path: [field],
-					});
+					addWireIssue(
+						ctx,
+						"Recovery metadata is only valid on error results.",
+						field,
+					);
 				}
 			}
 		}
 		if (result.status === "success" && !result.data) {
-			ctx.addIssue({
-				code: "custom",
-				message: "Success requires workspace data",
-				path: ["data"],
-			});
+			addWireIssue(ctx, "Success requires workspace data", "data");
 		}
 		if (result.status === "error" && (!result.message || result.data)) {
-			ctx.addIssue({
-				code: "custom",
-				message: "Error requires a message and no account data",
-			});
+			addWireIssue(ctx, "Error requires a message and no account data");
 		}
 	},
 );
@@ -126,9 +120,7 @@ function isWorkspaceArtistCount(artistCount: unknown): artistCount is number {
 export const composeWorkspaceData = Effect.fn("Mcp.composeWorkspaceData")(
 	function* (artistCount: number, roster: unknown) {
 		if (!isWorkspaceArtistCount(artistCount))
-			return yield* Effect.fail(
-				new WorkspaceReadFailure({ message: INCOMPLETE_OVERVIEW }),
-			);
+			return yield* new WorkspaceReadFailure({ message: INCOMPLETE_OVERVIEW });
 		const raw = object(roster);
 		const validArtists = artists(raw["artists"]);
 		if (
@@ -136,12 +128,10 @@ export const composeWorkspaceData = Effect.fn("Mcp.composeWorkspaceData")(
 			raw["artists"].length > 50 ||
 			validArtists.length !== raw["artists"].length
 		) {
-			return yield* Effect.fail(
-				new WorkspaceReadFailure({
-					message:
-						"Your artist roster returned incomplete data. Retry before treating this account as empty.",
-				}),
-			);
+			return yield* new WorkspaceReadFailure({
+				message:
+					"Your artist roster returned incomplete data. Retry before treating this account as empty.",
+			});
 		}
 		const nextCursor = cursor(raw["nextCursor"]);
 		const data: WorkspaceData = {

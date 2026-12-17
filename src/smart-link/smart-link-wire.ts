@@ -1,4 +1,9 @@
 import {
+	addWireIssue,
+	ClientRequestIdSchema,
+	UserIntentSummarySchema,
+} from "../shared-schemas.js";
+import {
 	enumWire,
 	nullableWire,
 	WireIsoDateTime,
@@ -18,13 +23,7 @@ import { ToolFormatSchema } from "../account/mcp.js";
 import { SMART_LINK_ANALYTICS_CONTRACT } from "../insights/smart-link-analytics.js";
 import { BulkSmartLinkRequestSchema } from "./intake-native.js";
 
-const ClientRequestIdSchema = optionalWire(formatWire(Schema.String, WireUuid));
-
 const RequiredClientRequestIdSchema = formatWire(Schema.String, WireUuid);
-
-const UserIntentSummarySchema = optionalWire(
-	maxWire(trimWire(Schema.String), 500),
-);
 
 /** @public Published npm API of `@dynamoi/mcp/smart-link/smart-link-wire`; external consumers may import it. */
 export const SmartLinkStatusFiltersSchema = {
@@ -190,34 +189,29 @@ export const DynamoiUpdateSmartLinkInputSchema = superRefineWire(
 			data.action === "update_description" &&
 			data.customDescription === undefined
 		) {
-			ctx.addIssue({
-				code: "custom",
-				message:
-					"customDescription is required when action is update_description",
-				path: ["customDescription"],
-			});
+			addWireIssue(
+				ctx,
+				"customDescription is required when action is update_description",
+				"customDescription",
+			);
 		}
 		if (data.action !== "update_artist_settings" && !data.playLinkId) {
-			ctx.addIssue({
-				code: "custom",
-				message: "playLinkId is required when action is update_description",
-				path: ["playLinkId"],
-			});
+			addWireIssue(
+				ctx,
+				"playLinkId is required when action is update_description",
+				"playLinkId",
+			);
 		}
 		if (data.action === "update_artist_settings") {
 			if (!data.artistId) {
-				ctx.addIssue({
-					code: "custom",
-					message: "artistId is required when action is update_artist_settings",
-					path: ["artistId"],
-				});
+				addWireIssue(
+					ctx,
+					"artistId is required when action is update_artist_settings",
+					"artistId",
+				);
 			}
 			if (data.theme === undefined && hasNoTrackingField(data)) {
-				ctx.addIssue({
-					code: "custom",
-					message: "Provide at least one setting to update",
-					path: ["theme"],
-				});
+				addWireIssue(ctx, "Provide at least one setting to update", "theme");
 			}
 		}
 		if (data.action !== "update_artist_settings") {
@@ -227,11 +221,11 @@ export const DynamoiUpdateSmartLinkInputSchema = superRefineWire(
 				...SMART_LINK_TRACKING_FIELD_NAMES,
 			] as const) {
 				if (data[field] !== undefined) {
-					ctx.addIssue({
-						code: "custom",
-						message: `${field} is only valid for update_artist_settings`,
-						path: [field],
-					});
+					addWireIssue(
+						ctx,
+						`${field} is only valid for update_artist_settings`,
+						field,
+					);
 				}
 			}
 		}
@@ -251,11 +245,7 @@ export const DynamoiUpdateSmartLinkArtistSettingsInputSchema = superRefineWire(
 	),
 	(data, ctx) => {
 		if (data.theme === undefined && hasNoTrackingField(data)) {
-			ctx.addIssue({
-				code: "custom",
-				message: "Provide at least one setting to update",
-				path: ["theme"],
-			});
+			addWireIssue(ctx, "Provide at least one setting to update", "theme");
 		}
 	},
 );
@@ -332,11 +322,7 @@ const ArtistStudioSettingsHandlerInputSchema = superRefineWire(
 			data.servicePriority === undefined &&
 			data.servicePriorityMode === undefined
 		) {
-			ctx.addIssue({
-				code: "custom",
-				message: "Provide at least one setting to update",
-				path: ["theme"],
-			});
+			addWireIssue(ctx, "Provide at least one setting to update", "theme");
 		}
 	},
 );
@@ -382,11 +368,11 @@ export const DynamoiUpdateSmartLinkReleaseSettingsInputSchema = superRefineWire(
 			data.youtubeUrl === undefined &&
 			data.serviceOverrides === undefined
 		) {
-			ctx.addIssue({
-				code: "custom",
-				message: "Provide at least one release setting to update",
-				path: ["customDescription"],
-			});
+			addWireIssue(
+				ctx,
+				"Provide at least one release setting to update",
+				"customDescription",
+			);
 		}
 	},
 );

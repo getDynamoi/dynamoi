@@ -1,3 +1,4 @@
+import { addWireIssue } from "../shared-schemas.js";
 import {
 	enumWire,
 	nullableWire,
@@ -311,31 +312,27 @@ export const DynamoiGetYouTubeChannelDataInputSchema = superRefineWire(
 	),
 	(data, ctx) => {
 		if (data.startDate > data.endDate) {
-			ctx.addIssue({
-				code: "custom",
-				message: "startDate must be on or before endDate",
-				path: ["startDate"],
-			});
+			addWireIssue(ctx, "startDate must be on or before endDate", "startDate");
 		} else if (
 			inclusiveDaySpan(data.startDate, data.endDate) >
 			MOBILE_YOUTUBE_CHANNEL_DATA_MAX_RANGE_DAYS
 		) {
-			ctx.addIssue({
-				code: "custom",
-				message: `The date range can cover at most ${MOBILE_YOUTUBE_CHANNEL_DATA_MAX_RANGE_DAYS} days`,
-				path: ["endDate"],
-			});
+			addWireIssue(
+				ctx,
+				`The date range can cover at most ${MOBILE_YOUTUBE_CHANNEL_DATA_MAX_RANGE_DAYS} days`,
+				"endDate",
+			);
 		}
 		if (
 			data.videoIds &&
 			data.dataset !== "video_daily" &&
 			data.dataset !== "video_catalog"
 		) {
-			ctx.addIssue({
-				code: "custom",
-				message: "videoIds only applies to video_daily and video_catalog",
-				path: ["videoIds"],
-			});
+			addWireIssue(
+				ctx,
+				"videoIds only applies to video_daily and video_catalog",
+				"videoIds",
+			);
 		}
 	},
 );

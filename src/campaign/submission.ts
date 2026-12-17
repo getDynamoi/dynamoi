@@ -1,4 +1,9 @@
 import {
+	addWireIssue,
+	UserIntentSummarySchema,
+	IsoCalendarDateSchema as CalendarDate,
+} from "../shared-schemas.js";
+import {
 	enumWire,
 	recordWire,
 	nullableWire,
@@ -6,7 +11,6 @@ import {
 	maxWire,
 	minWire,
 	optionalWire,
-	refineWire,
 	strictWire,
 	superRefineWire,
 	trimWire,
@@ -36,30 +40,7 @@ export const YouTubeStrategyKeySchema = enumWire([
 	"SUBSCRIBERS",
 ]);
 
-const IsoDateSchema = Schema.String.check(
-	Schema.isPattern(/^\d{4}-\d{2}-\d{2}$/, {
-		toJsonSchema: () => ({ pattern: /^\d{4}-\d{2}-\d{2}$/.source }),
-	}),
-);
-
-function isValidCalendarDate(value: string): boolean {
-	const date = new Date(`${value}T00:00:00.000Z`);
-	return (
-		Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
-	);
-}
-
-export const IsoCalendarDateSchema = refineWire(
-	IsoDateSchema,
-	isValidCalendarDate,
-	{
-		message: "must be a valid calendar date",
-	},
-);
-
-const UserIntentSummarySchema = optionalWire(
-	maxWire(trimWire(Schema.String), 500),
-);
+export const IsoCalendarDateSchema = CalendarDate;
 
 export const YouTubeStrategySchema = YouTubeStrategyKeySchema.annotate({
 	description:
@@ -108,22 +89,22 @@ export function validateYouTubeEntries(
 	},
 ) {
 	if (data.youtubeEntries && (data.youtubeVideoId || data.youtubePlaylistId)) {
-		ctx.addIssue({
-			code: "custom",
-			message:
-				"Use youtubeEntries or youtubeVideoId/youtubePlaylistId, not both",
-			path: ["youtubeEntries"],
-		});
+		addWireIssue(
+			ctx,
+			"Use youtubeEntries or youtubeVideoId/youtubePlaylistId, not both",
+			"youtubeEntries",
+		);
 	}
 	if (data.youtubeEntries && data.youtubeStrategy !== "CHEAPEST_VIEWS") {
 		data.youtubeEntries.forEach((entry, index) => {
 			if (!entry.playlistId) {
-				ctx.addIssue({
-					code: "custom",
-					message:
-						"playlistId is required unless youtubeStrategy is CHEAPEST_VIEWS",
-					path: ["youtubeEntries", index, "playlistId"],
-				});
+				addWireIssue(
+					ctx,
+					"playlistId is required unless youtubeStrategy is CHEAPEST_VIEWS",
+					"youtubeEntries",
+					index,
+					"playlistId",
+				);
 			}
 		});
 	}
@@ -132,11 +113,11 @@ export function validateYouTubeEntries(
 		data.youtubeStrategy === "CHEAPEST_VIEWS" &&
 		data.youtubeEntries.length > 1
 	) {
-		ctx.addIssue({
-			code: "custom",
-			message: "Views campaigns support one promoted video.",
-			path: ["youtubeEntries"],
-		});
+		addWireIssue(
+			ctx,
+			"Views campaigns support one promoted video.",
+			"youtubeEntries",
+		);
 	}
 }
 
@@ -224,59 +205,57 @@ export const DynamoiLaunchCampaignInputSchema = superRefineWire(
 			0,
 		);
 		if (!(sum > 0)) {
-			ctx.addIssue({
-				code: "custom",
-				message: "budgetSplits must allocate at least one platform",
-				path: ["budgetSplits"],
-			});
+			addWireIssue(
+				ctx,
+				"budgetSplits must allocate at least one platform",
+				"budgetSplits",
+			);
 		}
 		// Require splits to sum to ~100 for predictable intent.
 		if (sum > 0 && Math.abs(sum - 100) > 0.01) {
-			ctx.addIssue({
-				code: "custom",
-				message: "budgetSplits must sum to 100",
-				path: ["budgetSplits"],
-			});
+			addWireIssue(ctx, "budgetSplits must sum to 100", "budgetSplits");
 		}
 		if (data.campaignType === "SMART_CAMPAIGN") {
 			if (!data.mediaAssetIds || data.mediaAssetIds.length === 0) {
-				ctx.addIssue({
-					code: "custom",
-					message: "mediaAssetIds is required for SMART_CAMPAIGN",
-					path: ["mediaAssetIds"],
-				});
+				addWireIssue(
+					ctx,
+					"mediaAssetIds is required for SMART_CAMPAIGN",
+					"mediaAssetIds",
+				);
 			}
 			if (!("META" in data.budgetSplits) || data.budgetSplits.META <= 0) {
-				ctx.addIssue({
-					code: "custom",
-					message: "SMART_CAMPAIGN requires a META budget split > 0",
-					path: ["budgetSplits", "META"],
-				});
+				addWireIssue(
+					ctx,
+					"SMART_CAMPAIGN requires a META budget split > 0",
+					"budgetSplits",
+					"META",
+				);
 			}
 			// Smart Campaigns are Meta-only today. Keep the public contract accurate.
 			if (data.budgetSplits.GOOGLE && data.budgetSplits.GOOGLE > 0) {
-				ctx.addIssue({
-					code: "custom",
-					message: "SMART_CAMPAIGN does not support GOOGLE budget splits",
-					path: ["budgetSplits", "GOOGLE"],
-				});
+				addWireIssue(
+					ctx,
+					"SMART_CAMPAIGN does not support GOOGLE budget splits",
+					"budgetSplits",
+					"GOOGLE",
+				);
 			}
 		}
 		if (data.campaignType === "YOUTUBE") {
 			validateYouTubeEntries(data, ctx);
 			if (!(data.youtubeVideoId || data.youtubeEntries)) {
-				ctx.addIssue({
-					code: "custom",
-					message: "youtubeVideoId is required for YOUTUBE",
-					path: ["youtubeVideoId"],
-				});
+				addWireIssue(
+					ctx,
+					"youtubeVideoId is required for YOUTUBE",
+					"youtubeVideoId",
+				);
 			}
 			if (!data.youtubeStrategy) {
-				ctx.addIssue({
-					code: "custom",
-					message: "youtubeStrategy is required for YOUTUBE",
-					path: ["youtubeStrategy"],
-				});
+				addWireIssue(
+					ctx,
+					"youtubeStrategy is required for YOUTUBE",
+					"youtubeStrategy",
+				);
 			}
 			if (
 				data.youtubeStrategy &&
@@ -284,34 +263,35 @@ export const DynamoiLaunchCampaignInputSchema = superRefineWire(
 				!data.youtubePlaylistId &&
 				!data.youtubeEntries
 			) {
-				ctx.addIssue({
-					code: "custom",
-					message:
-						"youtubePlaylistId is required for YOUTUBE unless youtubeStrategy is CHEAPEST_VIEWS",
-					path: ["youtubePlaylistId"],
-				});
+				addWireIssue(
+					ctx,
+					"youtubePlaylistId is required for YOUTUBE unless youtubeStrategy is CHEAPEST_VIEWS",
+					"youtubePlaylistId",
+				);
 			}
 			if (data.contentType !== "VIDEO") {
-				ctx.addIssue({
-					code: "custom",
-					message: "contentType must be VIDEO for YOUTUBE",
-					path: ["contentType"],
-				});
+				addWireIssue(
+					ctx,
+					"contentType must be VIDEO for YOUTUBE",
+					"contentType",
+				);
 			}
 			if (!("GOOGLE" in data.budgetSplits) || data.budgetSplits.GOOGLE <= 0) {
-				ctx.addIssue({
-					code: "custom",
-					message: "YOUTUBE requires a GOOGLE budget split > 0",
-					path: ["budgetSplits", "GOOGLE"],
-				});
+				addWireIssue(
+					ctx,
+					"YOUTUBE requires a GOOGLE budget split > 0",
+					"budgetSplits",
+					"GOOGLE",
+				);
 			}
 			// YouTube campaigns are Google-only today.
 			if (data.budgetSplits.META && data.budgetSplits.META > 0) {
-				ctx.addIssue({
-					code: "custom",
-					message: "YOUTUBE does not support META budget splits",
-					path: ["budgetSplits", "META"],
-				});
+				addWireIssue(
+					ctx,
+					"YOUTUBE does not support META budget splits",
+					"budgetSplits",
+					"META",
+				);
 			}
 		}
 	},

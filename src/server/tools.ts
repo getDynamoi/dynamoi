@@ -1,3 +1,11 @@
+import {
+	ClientRequestIdSchema,
+	IsoCalendarDateSchema,
+	UserIntentSummarySchema,
+	OptionalCampaignStatusSchema,
+} from "../shared-schemas.js";
+import { ToolFormatSchema as SharedToolFormatSchema } from "../account/mcp.js";
+import { DateRangeSchema as SharedDateRangeSchema } from "../insights/smart-link-analytics.js";
 import * as Schema from "effect/Schema";
 import {
 	DYNAMOI_SCORE_MCP,
@@ -76,13 +84,7 @@ import {
 	UpdateCampaignOutputEnvelopeSchema,
 } from "./output-schemas.js";
 import { PLAYLIST_ANALYTICS_CONTRACT } from "../insights/playlist-analytics.js";
-import {
-	ClientRequestIdSchema,
-	IsoCalendarDateSchema,
-	DateRangeSchema as SharedDateRangeSchema,
-	ToolFormatSchema as SharedToolFormatSchema,
-	UserIntentSummarySchema,
-} from "./shared-schemas";
+
 import { YOUTUBE_CHANNEL_DATA_CONTRACT } from "../insights/youtube-channel-data.js";
 export {
 	DynamoiGetCurrentUserInputSchema,
@@ -92,19 +94,6 @@ export const DynamoiGetArtistInputSchema =
 	ARTIST_CONTEXT_CONTRACT.detailInputSchema;
 export const DateRangeSchema = SharedDateRangeSchema;
 export const ToolFormatSchema = SharedToolFormatSchema;
-const ExpectedCampaignStatusEnum = enumWire([
-	"AWAITING_SMART_LINK",
-	"ACTIVE",
-	"ARCHIVED",
-	"CONTENT_VALIDATION",
-	"DEPLOYING",
-	"ENDED",
-	"FAILED",
-	"PAUSED",
-	"READY_FOR_REVIEW",
-	"SUBSCRIPTION_PAUSED",
-]);
-const ExpectedCampaignStatusSchema = optionalWire(ExpectedCampaignStatusEnum);
 export const DynamoiSearchInputSchema =
 	AGENT_SEARCH_CONTRACT.mcp.definition.schema;
 export const DynamoiListCampaignsInputSchema =
@@ -167,7 +156,7 @@ export const DynamoiPauseCampaignInputSchema = strictWire(
 	Schema.Struct({
 		campaignId: formatWire(Schema.String, WireUuid),
 		clientRequestId: ClientRequestIdSchema,
-		expectedCurrentStatus: ExpectedCampaignStatusSchema,
+		expectedCurrentStatus: OptionalCampaignStatusSchema,
 		userIntentSummary: UserIntentSummarySchema,
 	}),
 );
@@ -190,7 +179,7 @@ export const DynamoiResumeCampaignInputSchema = strictWire(
 		authorizeAutomaticDailyFunding: optionalWire(Schema.Literal(true)),
 		campaignId: formatWire(Schema.String, WireUuid),
 		clientRequestId: ClientRequestIdSchema,
-		expectedCurrentStatus: ExpectedCampaignStatusSchema,
+		expectedCurrentStatus: OptionalCampaignStatusSchema,
 		userIntentSummary: UserIntentSummarySchema,
 	}),
 );

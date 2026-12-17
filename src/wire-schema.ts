@@ -793,17 +793,59 @@ function wireDefault(node: Json): { value: unknown } | undefined {
 	return undefined;
 }
 
+// Only these JSON Schema keywords contain child schemas. Values in examples,
+// defaults and annotations are application data, even if they resemble schemas.
+const schemaMaps = [
+	"properties",
+	"patternProperties",
+	"$defs",
+	"definitions",
+	"dependentSchemas",
+];
+const schemaLists = ["allOf", "anyOf", "oneOf", "prefixItems"];
+const singleSchemas = [
+	"items",
+	"additionalProperties",
+	"unevaluatedProperties",
+	"unevaluatedItems",
+	"contains",
+	"not",
+	"if",
+	"then",
+	"else",
+	"propertyNames",
+];
+
+/** Each caller owns a fresh, shallow copy. Rebuild every visited collection. */
+function mapWireChildren(
+	node: Json,
+	visit: (child: unknown) => unknown,
+	definitions?: ReadonlyMap<string, string>,
+) {
+	for (const key of schemaMaps) {
+		const children = node[key];
+		if (children && typeof children === "object" && !Array.isArray(children))
+			node[key] = Object.fromEntries(
+				Object.entries(children).map(([name, child]) => [
+					key === "$defs" ? (definitions?.get(name) ?? name) : name,
+					visit(child),
+				]),
+			);
+	}
+	for (const key of schemaLists) {
+		const children = node[key];
+		if (Array.isArray(children)) node[key] = children.map(visit);
+	}
+	for (const key of singleSchemas)
+		if (Object.hasOwn(node, key)) node[key] = visit(node[key]);
+	return node;
+}
+
 function wireTransforming(value: unknown): boolean {
 	if (!value || typeof value !== "object") return false;
 	const node = value as Json;
 	if (node["x-dynamoi-transforming"] === true) return true;
-	for (const key of [
-		"properties",
-		"patternProperties",
-		"$defs",
-		"definitions",
-		"dependentSchemas",
-	]) {
+	for (const key of schemaMaps) {
 		const children = node[key];
 		if (
 			children &&
@@ -813,21 +855,10 @@ function wireTransforming(value: unknown): boolean {
 		)
 			return true;
 	}
-	for (const key of ["allOf", "anyOf", "oneOf", "prefixItems"])
+	for (const key of schemaLists)
 		if (Array.isArray(node[key]) && node[key].some(wireTransforming))
 			return true;
-	for (const key of [
-		"items",
-		"additionalProperties",
-		"unevaluatedProperties",
-		"unevaluatedItems",
-		"contains",
-		"not",
-		"if",
-		"then",
-		"else",
-		"propertyNames",
-	])
+	for (const key of singleSchemas)
 		if (Object.hasOwn(node, key) && wireTransforming(node[key])) return true;
 	return false;
 }
@@ -931,41 +962,7 @@ function wireSpelling(value: unknown, io: "input" | "output"): unknown {
 		raw["type"] = "object";
 		raw["properties"] = {};
 	}
-	let node: Json = { ...raw };
-	for (const key of [
-		"properties",
-		"patternProperties",
-		"$defs",
-		"definitions",
-		"dependentSchemas",
-	]) {
-		const children = raw[key];
-		if (children && typeof children === "object" && !Array.isArray(children))
-			node[key] = Object.fromEntries(
-				Object.entries(children).map(([name, child]) => [
-					name,
-					wireSpelling(child, io),
-				]),
-			);
-	}
-	for (const key of ["allOf", "anyOf", "oneOf", "prefixItems"]) {
-		const children = raw[key];
-		if (Array.isArray(children))
-			node[key] = children.map((child) => wireSpelling(child, io));
-	}
-	for (const key of [
-		"items",
-		"additionalProperties",
-		"unevaluatedProperties",
-		"unevaluatedItems",
-		"contains",
-		"not",
-		"if",
-		"then",
-		"else",
-		"propertyNames",
-	])
-		if (Object.hasOwn(raw, key)) node[key] = wireSpelling(raw[key], io);
+	let node = mapWireChildren({ ...raw }, (child) => wireSpelling(child, io));
 	const conjunction = node["allOf"];
 	if (Array.isArray(conjunction)) {
 		const rest = [];
@@ -1061,15 +1058,10 @@ function wireSpelling(value: unknown, io: "input" | "output"): unknown {
 	}
 	if (node["type"] === "object") {
 		if (!recordKey) node["properties"] ??= {};
-		if (io === "input") {
-			if (node["additionalProperties"] === true && !passthrough && !recordKey)
-				delete node["additionalProperties"];
-		} else if (
-			node["additionalProperties"] === true &&
-			!passthrough &&
-			!recordKey
-		)
-			node["additionalProperties"] = false;
+		if (node["additionalProperties"] === true && !passthrough && !recordKey) {
+			if (io === "input") delete node["additionalProperties"];
+			else node["additionalProperties"] = false;
+		}
 		if (Array.isArray(node["required"]) && node["properties"]) {
 			const properties = node["properties"] as Record<string, Json>;
 			const required = Object.keys(properties).filter(
@@ -1159,40 +1151,11 @@ function renameWireReferences(
 		const name = node["$ref"].slice("#/$defs/".length);
 		node["$ref"] = "#/$defs/" + (names.get(name) ?? name);
 	}
-	for (const key of [
-		"properties",
-		"patternProperties",
-		"$defs",
-		"definitions",
-		"dependentSchemas",
-	]) {
-		const children = node[key];
-		if (children && typeof children === "object" && !Array.isArray(children))
-			node[key] = Object.fromEntries(
-				Object.entries(children).map(([name, child]) => [
-					key === "$defs" ? (names.get(name) ?? name) : name,
-					renameWireReferences(child, names),
-				]),
-			);
-	}
-	for (const key of ["allOf", "anyOf", "oneOf", "prefixItems"])
-		if (Array.isArray(node[key]))
-			node[key] = node[key].map((child) => renameWireReferences(child, names));
-	for (const key of [
-		"items",
-		"additionalProperties",
-		"unevaluatedProperties",
-		"unevaluatedItems",
-		"contains",
-		"not",
-		"if",
-		"then",
-		"else",
-		"propertyNames",
-	])
-		if (Object.hasOwn(node, key))
-			node[key] = renameWireReferences(node[key], names);
-	return node;
+	return mapWireChildren(
+		node,
+		(child) => renameWireReferences(child, names),
+		names,
+	);
 }
 
 function wireProjection(schema: unknown) {

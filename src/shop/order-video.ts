@@ -1,3 +1,4 @@
+import { addWireIssue } from "../shared-schemas.js";
 import {
 	enumWire,
 	nullableWire,
@@ -65,10 +66,7 @@ export const ShopVideoResponseSchema = superRefineWire(
 				? !(value.proposed && value.expected)
 				: !value.outcome
 		)
-			ctx.addIssue({
-				code: "custom",
-				message: "Incomplete Shop video result.",
-			});
+			addWireIssue(ctx, "Incomplete Shop video result.");
 	},
 );
 

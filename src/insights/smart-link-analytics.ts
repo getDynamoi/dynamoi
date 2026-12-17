@@ -1,3 +1,9 @@
+import {
+	addWireIssue,
+	IsoCalendarDateSchema as CalendarDate,
+	IsoDateSchema,
+	isValidCalendarDate,
+} from "../shared-schemas.js";
 import { NonNegativeInteger } from "../integer-wire.js";
 import {
 	enumWire,
@@ -9,7 +15,6 @@ import {
 	maxWire,
 	minWire,
 	optionalWire,
-	refineWire,
 	strictWire,
 	superRefineWire,
 	trimWire,
@@ -123,26 +128,7 @@ export const MobileAnalyticsBreakdownCoverageSchema = Schema.Struct({
 	omittedTrafficClickUserContributions: nullableWire(NonNegativeInteger),
 });
 
-const IsoDateSchema = Schema.String.check(
-	Schema.isPattern(/^\d{4}-\d{2}-\d{2}$/, {
-		toJsonSchema: () => ({ pattern: /^\d{4}-\d{2}-\d{2}$/.source }),
-	}),
-);
-
-function isValidCalendarDate(value: string): boolean {
-	const date = new Date(`${value}T00:00:00.000Z`);
-	return (
-		Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
-	);
-}
-
-export const IsoCalendarDateSchema = refineWire(
-	IsoDateSchema,
-	isValidCalendarDate,
-	{
-		message: "must be a valid calendar date",
-	},
-);
+export const IsoCalendarDateSchema = CalendarDate;
 
 export const DateRangeSchema = superRefineWire(
 	strictWire(
@@ -152,30 +138,16 @@ export const DateRangeSchema = superRefineWire(
 		}),
 	),
 	(data, ctx) => {
-		if (!isValidCalendarDate(data.start)) {
-			ctx.addIssue({
-				code: "custom",
-				message: "start must be a valid calendar date",
-				path: ["start"],
-			});
+		const validStart = isValidCalendarDate(data.start);
+		if (!validStart) {
+			addWireIssue(ctx, "start must be a valid calendar date", "start");
 		}
-		if (!isValidCalendarDate(data.end)) {
-			ctx.addIssue({
-				code: "custom",
-				message: "end must be a valid calendar date",
-				path: ["end"],
-			});
+		const validEnd = isValidCalendarDate(data.end);
+		if (!validEnd) {
+			addWireIssue(ctx, "end must be a valid calendar date", "end");
 		}
-		if (
-			isValidCalendarDate(data.start) &&
-			isValidCalendarDate(data.end) &&
-			data.start > data.end
-		) {
-			ctx.addIssue({
-				code: "custom",
-				message: "start must be on or before end",
-				path: ["start"],
-			});
+		if (validStart && validEnd && data.start > data.end) {
+			addWireIssue(ctx, "start must be on or before end", "start");
 		}
 	},
 );
@@ -186,11 +158,11 @@ export const SmartLinkAnalyticsDateRangeSchema = superRefineWire(
 		const days =
 			(Date.parse(range.end) - Date.parse(range.start)) / 86400000 + 1;
 		if (days > MAX_SMART_LINK_ANALYTICS_RANGE_DAYS) {
-			ctx.addIssue({
-				code: "custom",
-				message: `Smart-link analytics date windows cover at most ${MAX_SMART_LINK_ANALYTICS_RANGE_DAYS} days`,
-				path: ["end"],
-			});
+			addWireIssue(
+				ctx,
+				`Smart-link analytics date windows cover at most ${MAX_SMART_LINK_ANALYTICS_RANGE_DAYS} days`,
+				"end",
+			);
 		}
 	},
 );
@@ -223,23 +195,21 @@ function validateDynamoiGetSmartLinkInput(
 		(data.artistId && data.spotifyUrl) ||
 		settingsOnly
 	)) {
-		ctx.addIssue({
-			code: "custom",
-			message:
-				"Provide playLinkId, artistId with spotifyUrl, or artistId with includeArtistSettings=true",
-			path: ["playLinkId"],
-		});
+		addWireIssue(
+			ctx,
+			"Provide playLinkId, artistId with spotifyUrl, or artistId with includeArtistSettings=true",
+			"playLinkId",
+		);
 	}
 	if (
 		(data.dateRange || data.granularity || data.includeBreakdowns) &&
 		data.includeAnalytics !== true
 	) {
-		ctx.addIssue({
-			code: "custom",
-			message:
-				"dateRange, granularity, and includeBreakdowns require includeAnalytics=true",
-			path: ["includeAnalytics"],
-		});
+		addWireIssue(
+			ctx,
+			"dateRange, granularity, and includeBreakdowns require includeAnalytics=true",
+			"includeAnalytics",
+		);
 	}
 }
 

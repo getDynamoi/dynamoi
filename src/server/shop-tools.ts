@@ -51,43 +51,24 @@ const ToolErrorEnvelopeSchema = superRefineWire(
 		addRecoverySafetyIssues(value, context);
 	},
 );
-const DynamoiShopQuoteOutputEnvelopeSchema = Schema.Union([
-	strictWire(
-		Schema.Struct({
-			data: DynamoiShopQuoteDataSchema,
-			status: Schema.Literal("success"),
-		}),
-	),
-	ToolErrorEnvelopeSchema,
-]);
-const DynamoiShopCheckoutOutputEnvelopeSchema = Schema.Union([
-	strictWire(
-		Schema.Struct({
-			data: DynamoiShopCheckoutDataSchema,
-			status: Schema.Literal("success"),
-		}),
-	),
-	ToolErrorEnvelopeSchema,
-]);
+function shopOutput<S extends Schema.Top>(data: S) {
+	return Schema.Union([
+		strictWire(Schema.Struct({ data, status: Schema.Literal("success") })),
+		ToolErrorEnvelopeSchema,
+	]);
+}
+
 export const SHOP_TOOL_DEFINITIONS = [
 	{
 		...SHOP_ORDERS_CONTRACT.mcp.definition,
-		outputSchema: Schema.Union([
-			strictWire(
-				Schema.Struct({
-					data: DynamoiShopOrdersDataSchema,
-					status: Schema.Literal("success"),
-				}),
-			),
-			ToolErrorEnvelopeSchema,
-		]),
+		outputSchema: shopOutput(DynamoiShopOrdersDataSchema),
 	},
 	{
 		...SHOP_QUOTE_CONTRACT.mcp.definition,
-		outputSchema: DynamoiShopQuoteOutputEnvelopeSchema,
+		outputSchema: shopOutput(DynamoiShopQuoteDataSchema),
 	},
 	{
 		...SHOP_CHECKOUT_CONTRACT.mcp.definition,
-		outputSchema: DynamoiShopCheckoutOutputEnvelopeSchema,
+		outputSchema: shopOutput(DynamoiShopCheckoutDataSchema),
 	},
 ] as const;

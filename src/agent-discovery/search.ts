@@ -1,3 +1,4 @@
+import { addWireIssue } from "../shared-schemas.js";
 import {
 	enumWire,
 	WireUuid,
@@ -28,11 +29,11 @@ export const DynamoiSearchInputSchema = superRefineWire(
 	),
 	(data, ctx) => {
 		if (!(data.type || data.query)) {
-			ctx.addIssue({
-				code: "custom",
-				message: "query is required when type is not specified",
-				path: ["query"],
-			});
+			addWireIssue(
+				ctx,
+				"query is required when type is not specified",
+				"query",
+			);
 		}
 	},
 );

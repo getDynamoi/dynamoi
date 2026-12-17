@@ -1,3 +1,4 @@
+import { OptionalCampaignStatusSchema } from "../shared-schemas.js";
 import { NonNegativeInteger } from "../integer-wire.js";
 import {
 	enumWire,
@@ -168,20 +169,7 @@ export const DynamoiListCampaignsInputSchema = strictWire(
 		limit: optionalWire(
 			maxWire(minWire(Schema.Finite.check(Schema.isInt()), 1), 50),
 		),
-		status: optionalWire(
-			enumWire([
-				"AWAITING_SMART_LINK",
-				"ACTIVE",
-				"ARCHIVED",
-				"CONTENT_VALIDATION",
-				"DEPLOYING",
-				"ENDED",
-				"FAILED",
-				"PAUSED",
-				"READY_FOR_REVIEW",
-				"SUBSCRIPTION_PAUSED",
-			]),
-		),
+		status: OptionalCampaignStatusSchema,
 	}),
 );
 

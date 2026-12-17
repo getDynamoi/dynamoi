@@ -930,50 +930,19 @@ function snapshotForObserver(value: unknown) {
 	};
 }
 function asTextResult(envelope: unknown) {
-	const isToolError =
-		Boolean(envelope) &&
-		typeof envelope === "object" &&
-		(
-			envelope as {
-				status?: unknown;
-			}
-		).status === "error";
-	const plainText = (() => {
-		if (!envelope || typeof envelope !== "object") {
-			return JSON.stringify(envelope);
-		}
-		const status = (
-			envelope as {
-				status?: unknown;
-			}
-		).status;
-		if (status === "error") {
-			const message = (
-				envelope as {
-					message?: unknown;
-				}
-			).message;
-			return typeof message === "string" && message.trim().length > 0
-				? message
-				: JSON.stringify(envelope);
-		}
-		const data = (
-			envelope as {
-				data?: unknown;
-			}
-		).data;
-		if (data && typeof data === "object") {
-			const summary = (
-				data as {
-					summary?: unknown;
-				}
-			).summary;
-			if (typeof summary === "string" && summary.trim().length > 0) {
-				return summary;
-			}
-		}
-		return JSON.stringify(envelope);
-	})();
+	const body =
+		envelope !== null && typeof envelope === "object"
+			? (envelope as Record<string, unknown>)
+			: undefined;
+	const isToolError = body?.["status"] === "error";
+	const data = isToolError ? undefined : body?.["data"];
+	const text = isToolError
+		? body?.["message"]
+		: data && typeof data === "object"
+			? (data as Record<string, unknown>)["summary"]
+			: undefined;
+	const plainText =
+		typeof text === "string" && text.trim() ? text : JSON.stringify(envelope);
 	type McpToolCallResult = {
 		content: Array<{
 			text: string;

@@ -1,3 +1,4 @@
+import { addWireIssue, UserIntentSummarySchema } from "../shared-schemas.js";
 import { PositiveInteger } from "../integer-wire.js";
 import { IsoCalendarDateSchema, YouTubeStrategySchema } from "./submission.js";
 import {
@@ -15,10 +16,6 @@ import {
 	formatWire,
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
-
-const UserIntentSummarySchema = optionalWire(
-	maxWire(trimWire(Schema.String), 500),
-);
 
 /** @public Published npm API of `@dynamoi/mcp/campaign/youtube-draft`; external consumers may import it. */
 export const DynamoiManageYoutubeDraftInputSchema = superRefineWire(
@@ -118,33 +115,29 @@ export const DynamoiManageYoutubeDraftInputSchema = superRefineWire(
 			["save_budget", "budgetSave"],
 		] as const) {
 			if (data.action === action && !data[field]) {
-				ctx.addIssue({
-					code: "custom",
-					message: `${field} is required for ${action}`,
-					path: [field],
-				});
+				addWireIssue(ctx, `${field} is required for ${action}`, field);
 			}
 		}
 		if (data.action === "discard" && !data.campaignId) {
-			ctx.addIssue({
-				code: "custom",
-				message: "campaignId is required to discard a draft",
-				path: ["campaignId"],
-			});
+			addWireIssue(
+				ctx,
+				"campaignId is required to discard a draft",
+				"campaignId",
+			);
 		}
 		if (data.action === "discard" && !data.expectedUpdatedAt) {
-			ctx.addIssue({
-				code: "custom",
-				message: "expectedUpdatedAt is required to discard a draft",
-				path: ["expectedUpdatedAt"],
-			});
+			addWireIssue(
+				ctx,
+				"expectedUpdatedAt is required to discard a draft",
+				"expectedUpdatedAt",
+			);
 		}
 		if (data.action === "discard" && !data.userIntentSummary) {
-			ctx.addIssue({
-				code: "custom",
-				message: "userIntentSummary is required to discard a draft",
-				path: ["userIntentSummary"],
-			});
+			addWireIssue(
+				ctx,
+				"userIntentSummary is required to discard a draft",
+				"userIntentSummary",
+			);
 		}
 	},
 );

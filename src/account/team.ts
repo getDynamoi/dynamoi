@@ -1,3 +1,4 @@
+import { addWireIssue } from "../shared-schemas.js";
 import {
 	enumWire,
 	WireEmail,
@@ -42,42 +43,32 @@ const manage = superRefineWire(
 	(input, ctx) => {
 		if (input.action === "invite_editor") {
 			if (!input.email || !input.clientRequestId)
-				ctx.addIssue({
-					code: "custom",
-					message: "email and clientRequestId are required for invite_editor",
-				});
+				addWireIssue(
+					ctx,
+					"email and clientRequestId are required for invite_editor",
+				);
 			if (input.scope !== undefined && input.scope !== "artist")
-				ctx.addIssue({
-					code: "custom",
-					message: "Invitations grant artist access only",
-				});
+				addWireIssue(ctx, "Invitations grant artist access only");
 		} else if (
 			input.email !== undefined ||
 			input.phase !== undefined ||
 			input.clientRequestId !== undefined ||
 			input.expectedSnapshot !== undefined
 		) {
-			ctx.addIssue({
-				code: "custom",
-				message: "Invitation fields are only valid for invite_editor",
-			});
+			addWireIssue(ctx, "Invitation fields are only valid for invite_editor");
 		}
 		if (
 			(input.action === "update_role") !==
 			(input.expectedRole !== undefined)
 		) {
-			ctx.addIssue({
-				code: "custom",
-				message: "expectedRole is required only for update_role",
-				path: ["expectedRole"],
-			});
+			addWireIssue(
+				ctx,
+				"expectedRole is required only for update_role",
+				"expectedRole",
+			);
 		}
 		if ((input.action === "update_role") !== (input.role !== undefined)) {
-			ctx.addIssue({
-				code: "custom",
-				message: "role is required only for update_role",
-				path: ["role"],
-			});
+			addWireIssue(ctx, "role is required only for update_role", "role");
 		}
 	},
 );

@@ -1,3 +1,4 @@
+import { addWireIssue } from "../shared-schemas.js";
 import {
 	enumWire,
 	nullableWire,
@@ -32,10 +33,7 @@ export const ShopStatusIntentSchema = superRefineWire(
 			value.action === "restart" &&
 			(!value.youtubeUrl || value.targetingConfirmed !== true)
 		)
-			ctx.addIssue({
-				code: "custom",
-				message: "Confirm the video and viewer locations to restart.",
-			});
+			addWireIssue(ctx, "Confirm the video and viewer locations to restart.");
 	},
 );
 
@@ -77,10 +75,7 @@ export const ShopStatusResponseSchema = superRefineWire(
 				? !(value.proposed && value.expected)
 				: !(value.action && value.outcome)
 		)
-			ctx.addIssue({
-				code: "custom",
-				message: "Incomplete Shop command result.",
-			});
+			addWireIssue(ctx, "Incomplete Shop command result.");
 	},
 );
 

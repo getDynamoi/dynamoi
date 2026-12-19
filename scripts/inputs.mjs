@@ -20,20 +20,30 @@ const isBuiltin = (name) =>
 	core.has(name) || (name.startsWith("node:") && core.has(name.slice(5)));
 const root = fs.realpathSync(path.resolve(import.meta.dirname, ".."));
 const src = path.join(root, "src");
-const metadata = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+const metadata = JSON.parse(
+	fs.readFileSync(path.join(root, "package.json"), "utf8"),
+);
 const inside = (base, file) => file.startsWith(`${base}${path.sep}`);
 const fail = () => {
 	throw new Error("Unapproved SDK input or package inventory");
 };
-const digest = (text) =>
-	createHash("sha256").update(text).digest("hex");
+const digest = (text) => createHash("sha256").update(text).digest("hex");
 // TS7's API client needs Node: only the type program below loads it.
-const from = (name) => resolveModule(resolveModule.resolve(name, { paths: [root] }));
+const from = (name) =>
+	resolveModule(resolveModule.resolve(name, { paths: [root] }));
+const isResolveFallbackError = (cause) =>
+	typeof cause === "object" &&
+	cause !== null &&
+	"code" in cause &&
+	(cause.code === "MODULE_NOT_FOUND" ||
+		cause.code === "ERR_MODULE_NOT_FOUND" ||
+		cause.code === "ERR_PACKAGE_PATH_NOT_EXPORTED");
 function packageRoot(name, from) {
 	let file;
 	try {
 		file = resolveModule.resolve(`${name}/package.json`, { paths: [from] });
-	} catch {
+	} catch (cause) {
+		if (!isResolveFallbackError(cause)) throw cause;
 		file = Bun.resolveSync(name, from);
 	}
 	for (
@@ -74,7 +84,8 @@ function dependencies(names) {
 		for (const dependency of Object.keys(pkg.optionalDependencies || {})) {
 			try {
 				packageRoot(dependency, dir);
-			} catch {
+			} catch (cause) {
+				if (!isResolveFallbackError(cause)) throw cause;
 				continue;
 			}
 			add(dependency, dir);
@@ -411,13 +422,16 @@ function typeProgram({ allowed, browser, outdir, roots }) {
 		// (diagnostics alone can be suppressed), except builtins @types/node declares.
 		const listed = [];
 		let resolving;
-		for (const line of execFileSync(exe, ["-p", config, "--listFiles", "--traceResolution"], {
+		for (const line of execFileSync(
+			exe,
+			["-p", config, "--listFiles", "--traceResolution"],
+			{
 				cwd: root,
 				encoding: "utf8",
 				maxBuffer: 1 << 28,
 				stdio: ["ignore", "pipe", "inherit"],
-			})
-			.split("\n")) {
+			},
+		).split("\n")) {
 			const start =
 				/^======== Resolving module '(.+)' from '(.+)'\. ========$/.exec(line);
 			if (start) resolving = { name: start[1], from: start[2] };
@@ -541,9 +555,7 @@ const checkWorkspace = () => typecheck([workspaceEntry], true);
 // One TS7 pass for the package: audited sources for the bundles, retained declarations.
 const checkSdk = (outdir) => typecheck(publicRoots, false, outdir);
 function packageInventory(outdir, expected) {
-	const temporary = fs.mkdtempSync(
-		path.join(tmpdir(), "sdk-pack-"),
-	);
+	const temporary = fs.mkdtempSync(path.join(tmpdir(), "sdk-pack-"));
 	try {
 		const copy = path.join(temporary, "package");
 		fs.cpSync(root, copy, {

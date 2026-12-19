@@ -4,6 +4,7 @@ import {
 	maxWire,
 	minWire,
 	nullableWire,
+	optionalWire,
 	WireIsoDateTime,
 } from "../wire-schema.js";
 import {
@@ -42,3 +43,19 @@ export const CampaignFundingPreviewWireSchema = Schema.Struct({
 		),
 	),
 });
+
+/** Optional on the wire so saved requests can replay. A new card draw requires both. */
+export const launchFundingReviewFields = {
+	reviewedCardMinor: optionalWire(
+		MinorAmountSchema.annotate({
+			description:
+				"Card amount shown at launch, in minor units. Use the known funding preview's fullFlightCardMinor for TOTAL or firstWindowCardMinor for DAILY. Refresh unavailable prices before launch.",
+		}),
+	),
+	reviewedCurrency: optionalWire(
+		WireCatalogCurrencySchema.annotate({
+			description:
+				"Currency from the same funding preview as reviewedCardMinor.",
+		}),
+	),
+};

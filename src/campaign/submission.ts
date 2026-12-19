@@ -1,3 +1,4 @@
+import { launchFundingReviewFields } from "./funding-preview.js";
 import { strictStruct, mutableArray } from "../wire-collections.js";
 import {
 	addWireIssue,
@@ -129,6 +130,7 @@ export const totalFundingConsentFields = {
 /** @public Published npm API of `@dynamoi/mcp/campaign/submission`; external consumers may import it. */
 export const DynamoiLaunchCampaignInputSchema = superRefineWire(
 	strictStruct({
+		...launchFundingReviewFields,
 		acceptedConsentCopyHash: optionalWire(
 			Schema.Literal(prospectiveFundingConsentCopyHash),
 		),

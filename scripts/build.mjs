@@ -1,20 +1,14 @@
-const {
+import {
 	existsSync,
 	mkdtempSync,
 	realpathSync,
 	renameSync,
 	rmSync,
-	watch: watchFiles,
+	watch as watchFiles,
 	writeFileSync,
-} = require("node:fs");
-const path = require("node:path");
-
-const packageRoot = realpathSync(path.resolve(__dirname, ".."));
-const sourceRoot = path.join(packageRoot, "src");
-const outputRoot = path.join(packageRoot, "dist");
-const worktreeRoot = path.resolve(packageRoot, "../..");
-const watch = process.argv.includes("--watch");
-const {
+} from "node:fs";
+import path from "node:path";
+import {
 	metadata,
 	publicRoots,
 	policy,
@@ -23,8 +17,14 @@ const {
 	packageInventory,
 	sourceFingerprint,
 	fail,
-} = require("./inputs.cjs");
-const { buildWorkspace } = require("./build-workspace.cjs");
+} from "./inputs.mjs";
+import { buildWorkspace } from "./build-workspace.mjs";
+
+const packageRoot = realpathSync(path.resolve(import.meta.dirname, ".."));
+const sourceRoot = path.join(packageRoot, "src");
+const outputRoot = path.join(packageRoot, "dist");
+const worktreeRoot = path.resolve(packageRoot, "../..");
+const watch = process.argv.includes("--watch");
 
 function replaceOutput(stagingRoot, nextOutputRoot) {
 	const previousOutputRoot = path.join(stagingRoot, "previous");
@@ -195,9 +195,7 @@ async function build() {
 			writeFileSync(path.join(nextOutputRoot, ".source-stamp"), `${stamp}\n`);
 		}
 		replaceOutput(stagingRoot, nextOutputRoot);
-		console.log(
-			`Built ${builtOutputs.length + catalog.outputs.length} JavaScript artifacts and declarations.`,
-		);
+		process.stdout.write(`Built ${builtOutputs.length + catalog.outputs.length} JavaScript artifacts and declarations.\n`);
 		return true;
 	} finally {
 		rmSync(stagingRoot, { force: true, recursive: true });
@@ -243,7 +241,7 @@ async function main() {
 			void rebuild();
 		}, 50);
 	});
-	console.log("Watching packages/mcp/src for changes...");
+	process.stdout.write("Watching packages/mcp/src for changes...\n");
 }
 
 main().catch((error) => {

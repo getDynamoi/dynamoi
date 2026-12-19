@@ -1,10 +1,15 @@
 // Public SDK input policy. Approved SDK source and installed dependencies are trusted;
 // filenames/content heuristics are not a substitute for reviewing that public source.
-const fs = require("node:fs");
-const path = require("node:path");
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import fs from "node:fs";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import path from "node:path";
+const resolveModule = createRequire(import.meta.url);
 const core = new Set(
 	JSON.parse(
-		require("node:child_process").execFileSync(
+		execFileSync(
 			"node",
 			["-p", "JSON.stringify(require('node:module').builtinModules)"],
 			{ stdio: ["ignore", "pipe", "pipe"] },
@@ -13,21 +18,21 @@ const core = new Set(
 );
 const isBuiltin = (name) =>
 	core.has(name) || (name.startsWith("node:") && core.has(name.slice(5)));
-const root = fs.realpathSync(path.resolve(__dirname, ".."));
+const root = fs.realpathSync(path.resolve(import.meta.dirname, ".."));
 const src = path.join(root, "src");
-const metadata = require(path.join(root, "package.json"));
+const metadata = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
 const inside = (base, file) => file.startsWith(`${base}${path.sep}`);
 const fail = () => {
 	throw new Error("Unapproved SDK input or package inventory");
 };
 const digest = (text) =>
-	require("node:crypto").createHash("sha256").update(text).digest("hex");
+	createHash("sha256").update(text).digest("hex");
 // TS7's API client needs Node: only the type program below loads it.
-const from = (name) => require(require.resolve(name, { paths: [root] }));
+const from = (name) => resolveModule(resolveModule.resolve(name, { paths: [root] }));
 function packageRoot(name, from) {
 	let file;
 	try {
-		file = require.resolve(`${name}/package.json`, { paths: [from] });
+		file = resolveModule.resolve(`${name}/package.json`, { paths: [from] });
 	} catch {
 		file = Bun.resolveSync(name, from);
 	}
@@ -238,7 +243,7 @@ const workspaceEntry = path.join(src, "server/workspace/browser.ts");
 // TS7's CLI then emits declarations only if it reads exactly that program.
 function typecheck(roots, browser = false, outdir) {
 	return JSON.parse(
-		require("node:child_process").execFileSync("node", [__filename], {
+		execFileSync("node", [import.meta.filename], {
 			cwd: root,
 			input: JSON.stringify({
 				allowed: [...allowedInputs(browser, true)],
@@ -255,10 +260,10 @@ function typeProgram({ allowed, browser, outdir, roots }) {
 	const { API } = from("typescript/unstable/sync");
 	const { SyntaxKind, getLeadingCommentRanges, getTrailingCommentRanges } =
 		from("typescript/unstable/ast");
-	const exe = require(
+	const exe = resolveModule(
 		path.join(
 			path.dirname(
-				require.resolve("typescript/package.json", { paths: [root] }),
+				resolveModule.resolve("typescript/package.json", { paths: [root] }),
 			),
 			"lib/getExePath.js",
 		),
@@ -406,8 +411,7 @@ function typeProgram({ allowed, browser, outdir, roots }) {
 		// (diagnostics alone can be suppressed), except builtins @types/node declares.
 		const listed = [];
 		let resolving;
-		for (const line of require("node:child_process")
-			.execFileSync(exe, ["-p", config, "--listFiles", "--traceResolution"], {
+		for (const line of execFileSync(exe, ["-p", config, "--listFiles", "--traceResolution"], {
 				cwd: root,
 				encoding: "utf8",
 				maxBuffer: 1 << 28,
@@ -538,7 +542,7 @@ const checkWorkspace = () => typecheck([workspaceEntry], true);
 const checkSdk = (outdir) => typecheck(publicRoots, false, outdir);
 function packageInventory(outdir, expected) {
 	const temporary = fs.mkdtempSync(
-		path.join(require("node:os").tmpdir(), "sdk-pack-"),
+		path.join(tmpdir(), "sdk-pack-"),
 	);
 	try {
 		const copy = path.join(temporary, "package");
@@ -633,15 +637,15 @@ function sourceFingerprint(worktreeRoot) {
 		inputs.push(
 			"bun.lock",
 			"packages/mcp/package.json",
-			"packages/mcp/scripts/build.cjs",
-			"packages/mcp/scripts/build-workspace.cjs",
-			"packages/mcp/scripts/inputs.cjs",
+			"packages/mcp/scripts/build.mjs",
+			"packages/mcp/scripts/build-workspace.mjs",
+			"packages/mcp/scripts/inputs.mjs",
 			"packages/mcp/tsconfig.json",
 		);
 		inputs.sort((left, right) =>
 			Buffer.compare(Buffer.from(left), Buffer.from(right)),
 		);
-		const hash = require("node:crypto").createHash("sha256");
+		const hash = createHash("sha256");
 		for (const input of inputs) {
 			hash.update(input);
 			hash.update("\0");
@@ -654,7 +658,7 @@ function sourceFingerprint(worktreeRoot) {
 		throw error;
 	}
 }
-module.exports = {
+export {
 	metadata,
 	publicRoots,
 	policy,
@@ -665,7 +669,7 @@ module.exports = {
 	sourceFingerprint,
 	fail,
 };
-if (require.main === module) {
+if (import.meta.main) {
 	const request = JSON.parse(fs.readFileSync(0, "utf8"));
 	const { sources, files } = typeProgram(request);
 	process.stdout.write(

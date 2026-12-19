@@ -668,8 +668,8 @@
 		"access": "public"
 	},
 	"scripts": {
-		"build": "bun scripts/build.cjs",
-		"dev": "bun scripts/build.cjs --watch",
+		"build": "bun scripts/build.mjs",
+		"dev": "bun scripts/build.mjs --watch",
 		"typecheck": "tsrs --noEmit -p tsconfig.json && tsrs --noEmit -p cli/tsconfig.json",
 		"registry:validate": "bun scripts/registry-contract.ts local",
 		"registry:wait:npm": "bun scripts/registry-contract.ts npm --attempts 24 --delay-ms 5000",
@@ -677,7 +677,7 @@
 		"changeset": "changeset",
 		"changeset:version": "changeset version",
 		"changeset:publish": "changeset publish",
-		"prepack": "bun scripts/build.cjs",
+		"prepack": "bun scripts/build.mjs",
 		"typecheck:effect": "effect-tsgo tsrs@7.1.0-beta.tsrs9 --noEmit -p tsconfig.effect-strict.json && effect-tsgo tsrs@7.1.0-beta.tsrs9 --noEmit -p scripts/tsconfig.json && effect-tsgo tsrs@7.1.0-beta.tsrs9 --noEmit -p tsconfig.effect-strict-cli.json"
 	},
 	"dependencies": {

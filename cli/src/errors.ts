@@ -6,7 +6,14 @@ export class CliError extends Schema.TaggedError<
 >()("CliError", { message: Schema.String }) {}
 
 export const errorMessage = (error: unknown): string =>
-	error instanceof Error ? error.message : String(error);
+	typeof error === "string"
+		? error
+		: typeof error === "object" &&
+			  error !== null &&
+			  "message" in error &&
+			  typeof error.message === "string"
+			? error.message
+			: "Command failed";
 
 export const cliError = (message: string): CliError =>
 	new CliError({ message });

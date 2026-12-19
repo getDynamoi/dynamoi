@@ -6,7 +6,7 @@ import {
 	HttpClient,
 	type HttpClientResponse,
 } from "effect/http";
-import { runMcpHostEffect } from "../src/server/effect-boundary";
+import { runMcpHostEffect } from "../src/server/effect-boundary.entrypoint";
 import { failureText } from "../src/failure-text";
 
 const EXPECTED_MCP_NAME = "io.github.getDynamoi/dynamoi";

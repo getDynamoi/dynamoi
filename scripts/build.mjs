@@ -112,7 +112,7 @@ async function build() {
 		try {
 			sdk = checkSdk(nextOutputRoot);
 		} catch (error) {
-			console.error(error);
+			process.stderr.write(`${typeof error==="string"?error:Bun.inspect(error,{colors:Bun.enableANSIColors})}\n`);
 			return false;
 		}
 		const sdkInputs = policy(false, sdk);
@@ -140,7 +140,7 @@ async function build() {
 			});
 			if (!result.success) {
 				for (const log of result.logs) {
-					console.error(log);
+					process.stderr.write(`${typeof log==="string"?log:Bun.inspect(log,{colors:Bun.enableANSIColors})}\n`);
 				}
 				return false;
 			}
@@ -161,7 +161,7 @@ async function build() {
 			},
 		});
 		if (!catalog.success) {
-			for (const log of catalog.logs) console.error(log);
+			for (const log of catalog.logs) process.stderr.write(`${typeof log==="string"?log:Bun.inspect(log,{colors:Bun.enableANSIColors})}\n`);
 			return false;
 		}
 
@@ -186,7 +186,7 @@ async function build() {
 				fail();
 			packageInventory(nextOutputRoot, expected);
 		} catch (error) {
-			console.error(error);
+			process.stderr.write(`${typeof error==="string"?error:Bun.inspect(error,{colors:Bun.enableANSIColors})}\n`);
 			return false;
 		}
 
@@ -229,7 +229,7 @@ async function main() {
 		try {
 			await activeBuild;
 		} catch (error) {
-			console.error(error);
+			process.stderr.write(`${typeof error==="string"?error:Bun.inspect(error,{colors:Bun.enableANSIColors})}\n`);
 		} finally {
 			activeBuild = undefined;
 		}
@@ -245,6 +245,6 @@ async function main() {
 }
 
 main().catch((error) => {
-	console.error(error);
+	process.stderr.write(`${typeof error==="string"?error:Bun.inspect(error,{colors:Bun.enableANSIColors})}\n`);
 	process.exitCode = 1;
 });

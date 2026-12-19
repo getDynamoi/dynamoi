@@ -129,11 +129,12 @@ function runWorkspaceHost() {
 				Boolean(caps?.openLinks),
 			);
 		});
+		const diagnostics = yield* Console.Console;
 		yield* Effect.forkIn(
 			connectWorkspaceApp(app).pipe(
 				Effect.match({
 					onFailure: (error) => {
-						console.error("Workspace host could not connect", error.cause);
+						diagnostics.error("Workspace host could not connect", error.cause);
 						Queue.offerUnsafe(events, "connect-failed");
 					},
 					// Tool results can arrive before the handshake reply. Apply the

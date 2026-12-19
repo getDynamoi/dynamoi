@@ -2,7 +2,7 @@ import { type McpServer, ResourceTemplate } from "@modelcontextprotocol/server";
 import * as Effect from "effect/Effect";
 import type { ResultEnvelope } from "../types";
 import type { NativePhase3Adapter, Phase3Adapter } from "./create-server";
-import type { McpHostRunner } from "./effect-boundary";
+import type { McpHostRunner } from "./effect-boundary.entrypoint";
 import { invokeMcpAdapter } from "./sdk.adapter.js";
 import { registerDynamoiReferenceResources } from "./reference-resources";
 import { safeParseWire, WireUuid } from "../wire-schema";

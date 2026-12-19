@@ -2,7 +2,7 @@ import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import { safeParseWire, type WireSchema } from "../../schemas.js";
 import type { ResultEnvelope } from "../../types.js";
-import type { McpHostFailure } from "../effect-boundary.js";
+import type { McpHostFailure } from "../effect-boundary.entrypoint.js";
 import { McpObserverErrorSnapshot } from "./errors.js";
 
 /** Longest a tool response waits for the host's observer before answering. */

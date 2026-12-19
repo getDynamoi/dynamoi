@@ -6,7 +6,7 @@ const root = realpathSync(path.resolve(import.meta.dirname, ".."));
 async function buildWorkspace(check = false) {
 	const audit = checkWorkspace();
 	const build = await Bun.build({
-		entrypoints: [path.join(root, "src/server/workspace/browser.ts")],
+		entrypoints: [path.join(root, "src/server/workspace/browser.entrypoint.ts")],
 		plugins: [policy(true, audit).plugin],
 		sourcemap: "none",
 		target: "browser",
@@ -34,6 +34,6 @@ async function buildWorkspace(check = false) {
 export { buildWorkspace };
 if (import.meta.main)
 	buildWorkspace(process.argv.includes("--check")).catch((error) => {
-		console.error(error.message);
+		process.stderr.write(`${error.message}\n`);
 		process.exitCode = 1;
 	});

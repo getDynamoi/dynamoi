@@ -22,11 +22,11 @@ import {
 	type McpHostRunner,
 	mcpHostCause,
 	runMcpHostEffect,
-} from "../effect-boundary.js";
+} from "../effect-boundary.entrypoint.js";
 import {
 	DYNAMOI_SKILLS_CAPABILITY,
 	registerDynamoiEmbeddedSkills,
-} from "../embedded-skills.js";
+} from "../embedded-skills.entrypoint.js";
 import {
 	DYNAMOI_CHATGPT_APP_INSTRUCTIONS,
 	DYNAMOI_MCP_INSTRUCTIONS,

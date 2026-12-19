@@ -31,7 +31,10 @@ import {
 	getCachedProfileToolDefinitions,
 	MUTATING_TOOL_NAMES,
 } from "./create-server/tool-catalog.js";
-import type { McpHostFailure, McpHostRunner } from "./effect-boundary.js";
+import type {
+	McpHostFailure,
+	McpHostRunner,
+} from "./effect-boundary.entrypoint.js";
 import { registerDynamoiResources } from "./resources";
 import { sdkCall } from "./sdk.adapter.js";
 import type { UrlElicitationOptions } from "./url-elicitation.js";

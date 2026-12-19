@@ -237,7 +237,7 @@ function policy(browser, audit) {
 	};
 	return { plugin };
 }
-const workspaceEntry = path.join(src, "server/workspace/browser.ts");
+const workspaceEntry = path.join(src, "server/workspace/browser.entrypoint.ts");
 // TS7 has no host-controlled emit, and its API client needs Node: this file runs
 // itself under Node to check the program through the policy's file callbacks, and
 // TS7's CLI then emits declarations only if it reads exactly that program.

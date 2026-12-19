@@ -69,7 +69,9 @@ const postForm = Effect.fn("cli.oauthForm")(function* (
 			? (json["error_description"] ?? json["error"])
 			: undefined;
 		return yield* cliError(
-			description == null ? `HTTP ${response.status}` : String(description),
+			description === null || description === undefined
+				? `HTTP ${response.status}`
+				: String(description),
 		);
 	}
 	return json;

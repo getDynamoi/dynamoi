@@ -16,7 +16,7 @@ import {
 } from "../../schemas.js";
 import type { ResultEnvelope } from "../../types.js";
 import { invokeMcpAdapter } from "../sdk.adapter.js";
-import { runMcpHostEffect } from "../effect-boundary.js";
+import { runMcpHostEffect } from "../effect-boundary.entrypoint.js";
 import { artists, cursor, object, type WorkspaceData } from "./data.js";
 const WorkspaceOutputSchema = superRefineWire(
 	strictWire(

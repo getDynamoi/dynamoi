@@ -11,7 +11,10 @@ import * as Console from "effect/Console";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as Scope from "effect/Scope";
-import { McpHostFailure, runMcpHostEffect } from "../server/effect-boundary.js";
+import {
+	McpHostFailure,
+	runMcpHostEffect,
+} from "../server/effect-boundary.entrypoint.js";
 
 type HandleOptions = {
 	createServer: () => McpServer;

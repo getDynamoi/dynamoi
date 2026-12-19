@@ -1,7 +1,7 @@
 {
 	"$schema": "https://www.schemastore.org/package",
 	"name": "dynamoi",
-	"version": "0.2.21",
+	"version": "0.2.22",
 	"type": "module",
 	"license": "MIT",
 	"description": "Music promotion and distribution, built for AI agents: the Dynamoi command line.",
@@ -42,7 +42,7 @@
 		"access": "public"
 	},
 	"scripts": {
-		"build": "bun build src/main.ts --target node --outfile dist/dynamoi.js",
+		"build": "bun build src/main.entrypoint.ts --target node --outfile dist/dynamoi.js",
 		"prepack": "bun run build",
 		"typecheck": "tsrs --noEmit -p tsconfig.json"
 	}

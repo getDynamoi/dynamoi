@@ -1,5 +1,5 @@
 import * as Effect from "effect/Effect";
-import { McpHostFailure } from "./effect-boundary.js";
+import { McpHostFailure } from "./effect-boundary.entrypoint.js";
 
 // Interruptibility belongs to the SDK operation: connection and modern dispatch must settle.
 export function sdkCall<A>(run: () => PromiseLike<A>) {

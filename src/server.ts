@@ -13,7 +13,7 @@ export {
 	getDynamoiToolDefinitions,
 	invalidToolOutputEnvelope,
 } from "./server/create-server.js";
-export { DYNAMOI_PUBLIC_SKILL_URIS } from "./server/embedded-skills.js";
+export { DYNAMOI_PUBLIC_SKILL_URIS } from "./server/embedded-skills.entrypoint.js";
 export { createUrlElicitationOptions } from "./server/url-elicitation.js";
 export type { WorkspaceData } from "./server/workspace/data.js";
 /** @public Published npm API of `@dynamoi/mcp/server`; external consumers may import it. */
@@ -30,7 +30,7 @@ export {
 	mcpHostCause,
 	runMcpHostEffect,
 	type McpHostRunner,
-} from "./server/effect-boundary.js";
+} from "./server/effect-boundary.entrypoint.js";
 /** @public Published npm API of `@dynamoi/mcp/server`; external consumers may import it. */
 export {
 	handleMcpHttpRequest,

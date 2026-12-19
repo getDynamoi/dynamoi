@@ -2,7 +2,10 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
-import { McpHostFailure, runMcpHostEffect } from "../effect-boundary.js";
+import {
+	McpHostFailure,
+	runMcpHostEffect,
+} from "../effect-boundary.entrypoint.js";
 import { failureText } from "../../failure-text.js";
 import { Base64 } from "effect/encoding";
 import { WORKSPACE_STYLE } from "./style";

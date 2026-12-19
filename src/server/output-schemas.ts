@@ -1,6 +1,7 @@
 import { strictStruct, mutableArray } from "../wire-collections.js";
 import { addWireIssue } from "../shared-schemas.js";
 import { NonNegativeInteger, PositiveInteger } from "../integer-wire.js";
+import { WIRE_CATALOG_CURRENCIES } from "../campaign/list.js";
 import { ResumeFundingDataSchema } from "../campaign/resume-funding.js";
 import * as Schema from "effect/Schema";
 import {
@@ -134,7 +135,11 @@ const MoneyDisplayOutputSchema = superRefineWire(
 	}),
 	(value, context) => {
 		const hasUsdAmount = value.amountUsd !== undefined;
-		if (value.currency.toUpperCase() === "USD" ? !hasUsdAmount : hasUsdAmount) {
+		if (
+			value.currency.toUpperCase() === WIRE_CATALOG_CURRENCIES[0]
+				? !hasUsdAmount
+				: hasUsdAmount
+		) {
 			addWireIssue(
 				context,
 				"amountUsd is required for USD and forbidden otherwise.",

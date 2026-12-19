@@ -9,6 +9,7 @@ import {
 	strictWire,
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
+import { WIRE_CATALOG_CURRENCIES } from "./list.js";
 import { MetaAnalyticsDataSchema } from "./meta-analytics-wire.js";
 
 export const MetaCampaignGroupsRequestSchema = strictStruct({
@@ -36,7 +37,7 @@ export const MetaCampaignGroupSchema = Schema.Struct({
 });
 
 export const MetaCampaignGroupsResponseSchema = Schema.Struct({
-	currency: Schema.Literal("USD"),
+	currency: Schema.Literal(WIRE_CATALOG_CURRENCIES[0]),
 	start: Schema.String,
 	end: Schema.String,
 	groups: mutableArray(MetaCampaignGroupSchema),

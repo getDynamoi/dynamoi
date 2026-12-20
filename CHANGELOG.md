@@ -8,6 +8,7 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Changed
+- Direct signed-out support requests to the web form.
 
 - Offer Maximize Views, Organic Views (default) and Subscribers for YouTube campaigns. Maximize Views uses a fixed total budget in any supported currency.
 - Keep tool names and profiles stable while sharing dispatch and reporting recovery steps from typed errors.

@@ -340,7 +340,7 @@ does not verify tokens. Every request builds a new server.
 <details>
 <summary><b>Where do I get help?</b></summary>
 
-[dynamoi.com/support](https://dynamoi.com/support) or support@dynamoi.com.
+[dynamoi.com/support](https://dynamoi.com/support).
 We reply within 24 hours. Agents can also send a request with
 `dynamoi_contact_support`.
 

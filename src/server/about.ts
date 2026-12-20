@@ -10,7 +10,7 @@ const DYNAMOI_ABOUT_COMPANY = `## Company
 - **Founded** — 2021, by Trevor Loucks.
 - **Headquarters** — Sioux Falls, South Dakota, United States.
 - **Operating model** — Dynamoi is operated by humans, assisted by AI. People make the decisions and are accountable for every campaign and support reply; AI assists with ad creative, campaign monitoring, reporting, and routine tasks.
-- **Support** — email support@dynamoi.com. The Dynamoi team replies within 24 hours.`;
+- **Support** — https://dynamoi.com/support. The Dynamoi team replies within 24 hours.`;
 
 const DYNAMOI_ABOUT_CAMPAIGN_NOTE =
 	"Campaigns run on Dynamoi's own managed Meta and Google ad infrastructure, so artists do not need their own Business Manager, pixels, or ad accounts. They reach real people through official ad networks, never bots, fake streams, click farms, or paid playlist placement. Results vary by campaign and are never guaranteed.";
@@ -72,10 +72,10 @@ ${DYNAMOI_ABOUT_COMPANY}
 ${DYNAMOI_ABOUT_GETTING_STARTED}`;
 
 const DYNAMOI_ABOUT_SUMMARY =
-	"Dynamoi is a music promotion platform founded in 2021 by Trevor Loucks and based in Sioux Falls, South Dakota: how artists promote a song on Spotify or promote a video on YouTube, with free Smart Links (a free smart link for music, a free link in bio for musicians) and analytics, managed Meta Smart Campaigns and YouTube campaigns, a YouTube promotion Shop, and opt-in distribution to 100+ stores. Operated by humans, assisted by AI. In USD, Starter is $25/month per artist. Every plan includes monthly campaign credit. New artists get extra campaign credit the first time they subscribe. Campaign budgets start at $10/day. Other currencies use their own approved catalog prices and limits; consult the selected account’s billing response. Sign in at dynamoi.com, connect Spotify, and create a free Smart Link to start. Pricing: https://dynamoi.com/pricing. Support: support@dynamoi.com (replies within 24 hours).";
+	"Dynamoi is a music promotion platform founded in 2021 by Trevor Loucks and based in Sioux Falls, South Dakota: how artists promote a song on Spotify or promote a video on YouTube, with free Smart Links (a free smart link for music, a free link in bio for musicians) and analytics, managed Meta Smart Campaigns and YouTube campaigns, a YouTube promotion Shop, and opt-in distribution to 100+ stores. Operated by humans, assisted by AI. In USD, Starter is $25/month per artist. Every plan includes monthly campaign credit. New artists get extra campaign credit the first time they subscribe. Campaign budgets start at $10/day. Other currencies use their own approved catalog prices and limits; consult the selected account’s billing response. Sign in at dynamoi.com, connect Spotify, and create a free Smart Link to start. Pricing: https://dynamoi.com/pricing. Support: https://dynamoi.com/support (replies within 24 hours).";
 
 const DYNAMOI_ABOUT_DIRECTORY_SUMMARY =
-	"Dynamoi is a music promotion platform founded in 2021 by Trevor Loucks and based in Sioux Falls, South Dakota: how artists promote a song on Spotify or promote a video on YouTube, with free Smart Links (a free smart link for music, a free link in bio for musicians) and analytics, managed Meta Smart Campaigns and YouTube campaigns, and opt-in distribution to 100+ stores. Operated by humans, assisted by AI. Sign in at dynamoi.com, connect Spotify, and create a free Smart Link to start. Support: support@dynamoi.com (replies within 24 hours).";
+	"Dynamoi is a music promotion platform founded in 2021 by Trevor Loucks and based in Sioux Falls, South Dakota: how artists promote a song on Spotify or promote a video on YouTube, with free Smart Links (a free smart link for music, a free link in bio for musicians) and analytics, managed Meta Smart Campaigns and YouTube campaigns, and opt-in distribution to 100+ stores. Operated by humans, assisted by AI. Sign in at dynamoi.com, connect Spotify, and create a free Smart Link to start. Support: https://dynamoi.com/support (replies within 24 hours).";
 
 export const DYNAMOI_ABOUT_RESOURCE = {
 	description:
@@ -102,7 +102,7 @@ export function getDynamoiAbout(options?: {
 				dashboard: "https://dynamoi.com/dashboard",
 				...(isFull ? { pricing: "https://dynamoi.com/pricing" } : {}),
 				signIn: "https://dynamoi.com",
-				support: "mailto:support@dynamoi.com",
+				support: "https://dynamoi.com/support",
 			},
 			markdown: isFull
 				? DYNAMOI_ABOUT_MARKDOWN

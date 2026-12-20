@@ -180,15 +180,24 @@ including what did not work.
 
 ## Money and permissions
 
-- **Smart Links are free.** Starter is $25/month per artist, and the plan
-  includes monthly campaign credit. Campaigns run from $10 a day. See
-  [pricing](https://dynamoi.com/pricing).
-- **Campaign clicks authorize funding.** An authenticated launch, resume or budget
-  change uses the existing budget, currency, card and charge-cap checks. The server
-  supplies frozen compatibility values for its retained funding history.
-- **Agents never see payment details.** Plans and cards are set up only in the
-  [Dynamoi dashboard](https://dynamoi.com/dashboard). Shop checkout tools
-  return an unpaid Stripe link; the user pays on Stripe.
+- **Smart Links are free.** Starter and Plus include monthly campaign credit.
+  In USD, Starter is $25 per artist per month and daily budgets start at $10.
+  Use the artist's currency and limits. See [pricing](https://dynamoi.com/pricing).
+- **Review funding before confirmation.** Smart Campaigns finish in the artist’s
+  workspace. A fixed budget is funded in full at submission. Daily campaigns
+  fund one day at launch and renew every 24 hours until paused or ended.
+  Check the resume quote for time already funded. Eligible credits and then
+  confirmed deposits cover the budget first. An authorized card covers any
+  shortfall within the artist’s limit. Any excess from the currency’s minimum
+  or rounding increment stays in the wallet.
+- **Manage plans in [Billing](https://dynamoi.com/dashboard).** Cancellation
+  blocks new submissions immediately, even with money in the wallet. Pause
+  running campaigns separately to stop spending. Check campaign readiness
+  before submitting again.
+- **Payment details stay masked.** The full profile can prepare an unpaid
+  Stripe Checkout link for **Add funds** or a separate Shop purchase. The
+  user pays on Stripe. A voluntary deposit earns 10% in campaign credit
+  once it clears and the plan is active. Check settlement and holds separately.
 - https://dynamoi.com/mcp connects with read-only baseline scopes and steps up incrementally (SEP-2350): a call that needs a missing scope (for example `dynamoi:platform.write` for contact support and send feedback, `dynamoi:campaign.launch` for launches, `dynamoi:mcp.full` for audience export and unpaid checkouts) gets `insufficient_scope` and the client asks for the cumulative scope set. Only a legacy ChatGPT grant made before the directory endpoint keeps the smaller directory set. https://dynamoi.com/mcp/directory always gives the smaller directory set with one catalog-wide grant.
   All 76 tools; 54 review-safe advertised tools.
 - **Sign-in is OAuth 2.1**, and every call still checks its scopes and the
@@ -248,7 +257,7 @@ including what did not work.
 | `dynamoi_claim_referral_code` | Claim or change your own referral code. | Changes data | Both |
 | `dynamoi_get_referrals` | Your referral snapshot; no attribution or commission writes. Pending and available amounts are not approved or paid payouts. | Reads | Both |
 | `dynamoi_get_billing` | Billing status, credit balance, promo limits and masked payment-method display | Reads | Both |
-| `dynamoi_add_campaign_funds` | Create the unpaid Add campaign funds Stripe Checkout link, after the user approves the amount and currency | Changes data | Full |
+| `dynamoi_add_campaign_funds` | Create an unpaid Stripe Checkout link for Add funds, after the user approves the amount and currency | Changes data | Full |
 | `dynamoi_get_resume_funding` | Campaign resume-funding breakdown and refusal | Reads | Full |
 | `dynamoi_list_available_countries` | Countries a Smart Campaign or YouTube campaign can target | Reads | Both |
 | `dynamoi_get_campaign_readiness` | Check launch inputs before creating anything | Reads | Both |

@@ -32,7 +32,7 @@ export const ResumeFundingDataSchema = Schema.Struct({
 	),
 	deliveryWindowCents: NonNegativeInteger,
 	deliveryWindowMinor: optionalWire(NonNegativeInteger),
-	/** The first window: the rest of today plus all of tomorrow. */
+	/** Use the quoted amount and coverage for this resume. A fresh daily window covers 24 hours. */
 	firstWindow: Schema.Boolean,
 	formatted: Schema.Struct({
 		appliedCredits: Schema.String,

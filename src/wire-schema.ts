@@ -30,7 +30,7 @@ import {
 	wireIsoDateTimePattern,
 } from "./wire-validation.js";
 
-export { Schema };
+export { Schema } from "effect";
 
 /** External schemas remain at their owning package until that package migrates. */
 export type WireIssue = ConstructorParameters<

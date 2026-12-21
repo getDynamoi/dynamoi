@@ -22,7 +22,9 @@ export const fromError = (error: unknown): CliError =>
 	cliError(errorMessage(error));
 
 export const parseJson = (text: string): Effect.Effect<unknown, CliError> =>
-	Effect.try({ try: (): unknown => JSON.parse(text), catch: fromError });
+	Schema.decodeEffect(Schema.fromJsonString(Schema.Unknown))(text).pipe(
+		Effect.mapError(fromError),
+	);
 
 export const fromHttpError = (
 	error: import("effect/http/HttpClientError").HttpClientError,

@@ -182,7 +182,7 @@ export function registerDynamoiPrompts(server: McpServer) {
 					"",
 					"If we proceed to launch:",
 					"- For Smart Campaign: dynamoi_launch_campaign only returns a human workspace handoff; the human finishes setup, reviews the funding summary and submits there.",
-					"- For YouTube: use dynamoi_launch_campaign with youtubeVideoId.",
+					"- For YouTube, set up the campaign at https://dynamoi.com/dashboard.",
 				]
 					.filter(Boolean)
 					.join("\n"),

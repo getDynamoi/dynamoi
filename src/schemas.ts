@@ -24,7 +24,6 @@ export {
 	ArtistIntakeInputSchema,
 } from "./server/artist-intake-tools.js";
 export { BILLING_READ_MCP } from "./billing/billing-read.js";
-export type { ChannelResults } from "./server/channel-results-schema.js";
 /** @public Published npm API of `@dynamoi/mcp/schemas`; external consumers may import it. */
 export { ChannelResultsSchema } from "./server/channel-results-schema.js";
 export { ARTIST_WORKSPACE_CONTRACT } from "./account/context.js";

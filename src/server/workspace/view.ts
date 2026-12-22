@@ -270,20 +270,18 @@ export function createWorkspaceView(
 		artistId: string,
 		epoch: number,
 	) {
-		const knownType = page.rows.find((row) => row.id === id)?.campaignType;
 		const ownershipError = () =>
 			new WorkspaceReadError({
 				message:
 					"This record is outside the selected artist. Choose it from an authorized artist.",
 			});
-		let data = yield* read(
+		const data = yield* read(
 			kind === "campaign" ? "dynamoi_get_campaign" : "dynamoi_get_smart_link",
 			kind === "campaign"
 				? {
 						campaignId: id,
 						format: "json",
 						includeAnalytics: true,
-						includeChannelResults: knownType === "YOUTUBE",
 					}
 				: { format: "json", includeAnalytics: true, playLinkId: id },
 		);
@@ -292,25 +290,6 @@ export function createWorkspaceView(
 		}
 		if (data.artistId !== artistId || data.id !== id) {
 			return yield* ownershipError();
-		}
-		if (
-			kind === "campaign" &&
-			knownType !== "YOUTUBE" &&
-			data.campaignType === "YOUTUBE"
-		) {
-			const channelData = yield* read("dynamoi_get_campaign", {
-				campaignId: id,
-				format: "json",
-				includeAnalytics: false,
-				includeChannelResults: true,
-			});
-			if (disposed || epoch !== detailEpoch) {
-				return;
-			}
-			if (channelData.artistId !== artistId || channelData.id !== id) {
-				return yield* ownershipError();
-			}
-			data = { ...data, channelResults: channelData.channelResults };
 		}
 		return projectRecord(kind, data, artistId, "detail");
 	});

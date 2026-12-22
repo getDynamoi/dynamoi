@@ -107,23 +107,6 @@ export function createWorkspaceRenderer(doc: Document) {
 			notice.setAttribute("role", "status");
 			panel.append(notice);
 		}
-		if (detail.channelAvailability) {
-			const availability = detail.channelAvailability;
-			panel.append(
-				node(
-					"p",
-					[
-						availability.period,
-						availability.asOf ? `As of ${availability.asOf}` : "",
-						availability.observedThrough
-							? `Observed through ${availability.observedThrough}`
-							: "",
-					]
-						.filter(Boolean)
-						.join("; "),
-				),
-			);
-		}
 		if (!detail.metrics?.length && detail.period) {
 			panel.append(node("p", `Requested results window: ${detail.period}`));
 		}
@@ -222,29 +205,6 @@ export function createWorkspaceRenderer(doc: Document) {
 			} else if (detail.kind !== "artist") {
 				panel.append(
 					node("p", "No observed metrics were returned for this record."),
-				);
-			}
-			if (detail.channel) {
-				panel.append(
-					node("h3", "Observed YouTube channel results"),
-					node("p", detail.channel.period),
-				);
-				const dl = node("dl");
-				for (const metric of detail.channel.metrics) {
-					const row = node("div");
-					row.append(
-						node("dt", metric.label),
-						node("dd", metric.value.toLocaleString()),
-					);
-					dl.append(row);
-				}
-				panel.append(
-					dl,
-					node(
-						"p",
-						`${detail.channel.source}. As of ${detail.channel.asOf ?? "unknown"}; observed through ${detail.channel.observedThrough}. ${detail.channel.missingDays} missing days; ${detail.channel.placeholderDays} placeholder days.`,
-					),
-					node("p", detail.channel.attribution),
 				);
 			}
 			if (detail.url) {

@@ -11,7 +11,7 @@
 	"type": "module",
 	"sideEffects": false,
 	"license": "MIT",
-	"description": "Promote a song on Spotify or promote a video on YouTube from your AI agent. Free Smart Links.",
+	"description": "Create free Smart Links, prepare Spotify campaigns and check ad results with your AI assistant.",
 	"keywords": [
 		"mcp",
 		"model-context-protocol",

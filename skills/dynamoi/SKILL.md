@@ -62,15 +62,15 @@ retry; redo the setup above or use https://dynamoi.com/dashboard instead.
   a paid campaign.
 - **Campaigns:** `dynamoi_list_campaigns`, `dynamoi_get_campaign`,
   `dynamoi_get_artist_analytics`; read a YouTube campaign's `strategyGuide`
-  first. Request `includeAnalytics=true` for one campaign's paid results; channel
-  results combine paid and organic activity and are not campaign-attributed.
+  first. Request `includeAnalytics=true` for one campaign's paid results.
+  Open https://dynamoi.com/dashboard for YouTube connections, channel reports, video selection and YouTube campaign setup. MCP can report paid ad delivery separately. It cannot access YouTube API data or change YouTube content.
   Use `dynamoi_get_platform_status` for a stuck campaign. If `dynamoi_launch_campaign` is advertised
   and authorized, first use `dynamoi_get_campaign_readiness` and `dynamoi_list_media_assets`. For
   the selected artist, budget minimums come from the readiness response. Use
-  `dynamoi_launch_campaign` for a Smart Campaign workspace handoff or a user-confirmed YouTube launch. If unavailable, use https://dynamoi.com/dashboard.
+  `dynamoi_launch_campaign` for a Smart Campaign workspace handoff. If unavailable, use https://dynamoi.com/dashboard.
 - **Analytics:** `dynamoi_get_growth_audit` (Spotify growth),
-  `dynamoi_get_playlist_analytics`, `dynamoi_get_audience_analytics`,
-  `dynamoi_get_youtube_channel_data`. Keep dates and coverage with each number;
+  `dynamoi_get_playlist_analytics`, `dynamoi_get_audience_analytics`.
+  Keep dates and coverage with each number.
   missing data is unknown, not zero.
 - **One-off YouTube promotion:** if both Shop tools are advertised and authorized, use
   `dynamoi_shop_get_quote` and get the user's confirmation before requesting an unpaid Stripe Checkout

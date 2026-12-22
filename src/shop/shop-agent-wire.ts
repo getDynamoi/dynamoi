@@ -96,14 +96,9 @@ export const DynamoiShopGetQuoteInputSchema = strictStruct({
 		}),
 	),
 	targeting: DynamoiShopTargetingInputSchema,
-	// Pay first, video later, as on every other purchase surface: omit the
-	// URL or send "" or "pending" to add the video after payment.
+	// A pending video uses the first-party handoff after payment.
 	youtubeUrl: optionalWire(
-		Schema.Union([
-			Schema.Literal(""),
-			Schema.Literal("pending"),
-			maxWire(formatWire(trimWire(Schema.String), WireUrl), 500),
-		]),
+		Schema.Union([Schema.Literal(""), Schema.Literal("pending")]),
 	),
 });
 
@@ -235,7 +230,7 @@ export const SHOP_AGENT_TOOL_DEFINITIONS = [
 	},
 	{
 		description:
-			"Calculate a read-only Dynamoi Shop estimate for a one-off YouTube video promotion. The server derives storefront price, currency, targeting, and estimated views. The YouTube video is optional: omit youtubeUrl to add it after payment. This does not reserve a price, create checkout, collect payment, create an order, or launch a campaign.",
+			"Calculate a read-only Dynamoi Shop estimate for a one-off YouTube video promotion. The server derives storefront price, currency, targeting, and estimated views. Choose the video in Dynamoi after payment. This does not reserve a price, create checkout, collect payment, create an order, or launch a campaign.",
 		destructiveHint: false,
 		idempotentHint: true,
 		name: "dynamoi_shop_get_quote",
@@ -247,7 +242,7 @@ export const SHOP_AGENT_TOOL_DEFINITIONS = [
 	},
 	{
 		description:
-			"After explicit user intent, revalidate and re-quote a one-off Dynamoi Shop YouTube promotion and create an unpaid Stripe Checkout Session. The expected total is a compare-and-reject guard, never a price instruction. This does not charge the user, create an order, or launch a campaign; the user must open and complete Stripe Checkout.",
+			"After explicit user intent, revalidate and re-quote a one-off Dynamoi Shop YouTube promotion and create an unpaid Stripe Checkout Session. Add the video in Dynamoi after payment. The expected total is a compare-and-reject guard, never a price instruction. This does not charge the user, create an order, or launch a campaign; the user must open and complete Stripe Checkout.",
 		destructiveHint: false,
 		idempotentHint: true,
 		name: "dynamoi_shop_create_checkout",

@@ -166,11 +166,20 @@ const FULL_PROFILE_DESCRIPTIONS: Record<string, string> = {
 		SMART_LINK_THEME_PREVIEW_CONTRACT.mcp.descriptions.full,
 };
 
-// The split aliases exist only in the directory catalog; full-profile
-// clients retain the original approved multi-action schema.
-const ALL_TOOL_DEFINITIONS: readonly CatalogToolDefinition[] = [
-	...DYNAMOI_TOOL_DEFINITIONS,
-];
+// YouTube API Services data and functions stay in the first-party UI.
+// Both discovery and dispatch (including calls by name) use this catalog.
+const FIRST_PARTY_ONLY = new Set<CatalogToolName>([
+	"dynamoi_audit_youtube_channel",
+	"dynamoi_get_youtube_channel_data",
+	"dynamoi_manage_youtube_draft",
+	"dynamoi_attach_shop_order_video",
+	"dynamoi_replace_shop_promotion_video",
+	"dynamoi_restart_shop_promotion",
+	"dynamoi_prepare_shop_rebuy_checkout",
+	"dynamoi_start_youtube_channel_link",
+]);
+const ALL_TOOL_DEFINITIONS: readonly CatalogToolDefinition[] =
+	DYNAMOI_TOOL_DEFINITIONS.filter(({ name }) => !FIRST_PARTY_ONLY.has(name));
 
 const FULL_PROFILE_TOOL_DEFINITIONS: readonly CatalogToolDefinition[] =
 	ALL_TOOL_DEFINITIONS.filter((definition) =>

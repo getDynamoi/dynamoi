@@ -127,5 +127,3 @@ export const ChannelResultsSchema = Schema.Union(
 	],
 	{ mode: "oneOf" },
 ).annotate({ "x-dynamoi-oneOf": true });
-
-export type ChannelResults = typeof ChannelResultsSchema.Type;

@@ -22,7 +22,7 @@ export const CAMPAIGN_DRAFTS_CONTRACT = {
 	mcp: {
 		definition: {
 			description:
-				"List an artist's in-progress campaign creation drafts. Returns campaignId, campaignType, title, activeStep, playLinkId and updatedAt for each recoverable draft. Use these campaignIds with dynamoi_smart_campaign_ad_copy or the campaign creation tools to inspect and resume setup. Created campaigns are excluded; use dynamoi_list_campaigns for those.",
+				"List an artist's in-progress Smart Campaign drafts. Returns campaignId, campaignType, title, activeStep, playLinkId and updatedAt for each recoverable draft. Use these campaignIds with dynamoi_smart_campaign_ad_copy or the campaign creation tools to inspect and resume setup. Created campaigns are excluded; use dynamoi_list_campaigns for those.",
 			destructiveHint: false,
 			name: "dynamoi_list_campaign_drafts",
 			openWorldHint: false,

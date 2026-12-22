@@ -32,7 +32,6 @@ import { BulkSmartLinkMcpResponseSchema } from "../smart-link/intake-native.js";
 import { SMART_CAMPAIGN_SUBMISSION_CONTRACT } from "../campaign/submission.js";
 import { SUPPORT_REQUEST_CONTRACT } from "../support/request.js";
 import type { GetCampaignReadinessData } from "../types.js";
-import { ChannelResultsSchema } from "./channel-results-schema.js";
 
 import { YouTubeChannelDataSchema } from "./youtube-channel-data-schema.js";
 
@@ -488,7 +487,6 @@ export const GetCampaignOutputEnvelopeSchema = createOutputEnvelopeSchema(
 					}),
 				),
 			),
-			channelResults: optionalWire(ChannelResultsSchema),
 			endDate: optionalWire(CampaignEndDateOutputSchema),
 			summary: Schema.String,
 		}),

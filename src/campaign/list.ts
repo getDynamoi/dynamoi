@@ -178,7 +178,6 @@ export const DynamoiGetCampaignInputSchema = strictStruct({
 	campaignId: formatWire(Schema.String, WireUuid),
 	format: optionalWire(enumWire(["json", "summary"])),
 	includeAnalytics: optionalWire(Schema.Boolean),
-	includeChannelResults: optionalWire(Schema.Boolean),
 	includeCountries: optionalWire(Schema.Boolean),
 	includeDeploymentStatus: optionalWire(Schema.Boolean),
 });
@@ -212,7 +211,7 @@ export const CAMPAIGN_DETAIL_CONTRACT = {
 	mcp: {
 		definition: {
 			description:
-				"Use this when the user wants full details for one campaign, including budget, targeting, platform status, and next actions. YouTube campaigns return youtubeStrategy and strategyGuide: read the guide's goal and judgeBy before interpreting results. Set includeAnalytics=true for paid delivery, includeChannelResults=true for observed YouTube channel results with paid and organic views (never attributed to the campaign), includeDeploymentStatus=true for delivery/deployment blockers, and includeCountries=true only when the full country list is needed. Do not use this for a campaign list; use dynamoi_list_campaigns instead. After a successful launch or campaign mutation, prefer format=summary when you need a follow-up read to relay the final answer.",
+				"Use this when the user wants full details for one campaign, including budget, targeting, platform status, and next actions. YouTube campaigns return youtubeStrategy and strategyGuide: read the guide's goal and judgeBy before interpreting results. Set includeAnalytics=true for paid delivery, includeDeploymentStatus=true for delivery/deployment blockers, and includeCountries=true only when the full country list is needed. Do not use this for a campaign list; use dynamoi_list_campaigns instead. After a successful launch or campaign mutation, prefer format=summary when you need a follow-up read to relay the final answer.",
 			destructiveHint: false,
 			name: "dynamoi_get_campaign",
 			openWorldHint: false,

@@ -161,7 +161,7 @@ export const DynamoiLaunchCampaignInputSchema = superRefineWire(
 			maxWire(minWire(Schema.Finite.check(Schema.isInt()), 0), 100),
 		),
 		budgetType: enumWire(["DAILY", "TOTAL"]),
-		campaignType: enumWire(["SMART_CAMPAIGN", "YOUTUBE"]),
+		campaignType: enumWire(["SMART_CAMPAIGN"]),
 		// Idempotency (client-generated UUID)
 		clientRequestId: formatWire(Schema.String, WireUuid),
 		// Content
@@ -179,15 +179,6 @@ export const DynamoiLaunchCampaignInputSchema = superRefineWire(
 		spotifyUrl: optionalWire(maxWire(minWire(trimWire(Schema.String), 1), 500)),
 		useAiGeneratedCopy: optionalWire(Schema.Boolean),
 		userIntentSummary: UserIntentSummarySchema,
-		youtubeEntries: optionalWire(YouTubeEntriesSchema),
-		// YouTube content (same choices as the app's YouTube campaign setup)
-		youtubePlaylistId: optionalWire(
-			maxWire(minWire(trimWire(Schema.String), 1), 128),
-		),
-		youtubeStrategy: optionalWire(YouTubeStrategySchema),
-		youtubeVideoId: optionalWire(
-			maxWire(minWire(trimWire(Schema.String), 1), 128),
-		),
 	}),
 	(data, ctx) => {
 		const sum = Object.values(data.budgetSplits ?? {}).reduce(
@@ -231,59 +222,6 @@ export const DynamoiLaunchCampaignInputSchema = superRefineWire(
 				);
 			}
 		}
-		if (data.campaignType === "YOUTUBE") {
-			validateYouTubeEntries(data, ctx);
-			if (!(data.youtubeVideoId || data.youtubeEntries)) {
-				addWireIssue(
-					ctx,
-					"youtubeVideoId is required for YOUTUBE",
-					"youtubeVideoId",
-				);
-			}
-			if (!data.youtubeStrategy) {
-				addWireIssue(
-					ctx,
-					"youtubeStrategy is required for YOUTUBE",
-					"youtubeStrategy",
-				);
-			}
-			if (
-				data.youtubeStrategy &&
-				data.youtubeStrategy !== "CHEAPEST_VIEWS" &&
-				!data.youtubePlaylistId &&
-				!data.youtubeEntries
-			) {
-				addWireIssue(
-					ctx,
-					"youtubePlaylistId is required for YOUTUBE unless youtubeStrategy is CHEAPEST_VIEWS",
-					"youtubePlaylistId",
-				);
-			}
-			if (data.contentType !== "VIDEO") {
-				addWireIssue(
-					ctx,
-					"contentType must be VIDEO for YOUTUBE",
-					"contentType",
-				);
-			}
-			if (!("GOOGLE" in data.budgetSplits) || data.budgetSplits.GOOGLE <= 0) {
-				addWireIssue(
-					ctx,
-					"YOUTUBE requires a GOOGLE budget split > 0",
-					"budgetSplits",
-					"GOOGLE",
-				);
-			}
-			// YouTube campaigns are Google-only today.
-			if (data.budgetSplits.META && data.budgetSplits.META > 0) {
-				addWireIssue(
-					ctx,
-					"YOUTUBE does not support META budget splits",
-					"budgetSplits",
-					"META",
-				);
-			}
-		}
 	},
 );
 
@@ -314,7 +252,7 @@ export const SMART_CAMPAIGN_SUBMISSION_CONTRACT = {
 	version: 1,
 	mcp: {
 		definition: {
-			description: `SMART_CAMPAIGN returns only a human-gated workspace handoff: it never saves these supplied compatibility fields, launches, authorizes funding or charges. Finish the current saved draft and confirm submission in that human flow. The following launch and funding instructions apply only to YOUTUBE. Use YOUTUBE only when the user explicitly wants to start its launch workflow. Ads are not necessarily live until the returned delivery state is ACTIVE. Every budget is funded from credit first, then prepaid funds, then the saved card. YOUTUBE campaigns require youtubeStrategy and either legacy youtubeVideoId/youtubePlaylistId or ordered youtubeEntries (up to 10 videoId/playlistId pairs); playlistId is optional for CHEAPEST_VIEWS, which supports one video. After a successful launch, answer from the returned campaign details directly instead of chaining more tools unless the user explicitly asked for more.`,
+			description: `SMART_CAMPAIGN returns only a human-gated workspace handoff: it never saves these supplied compatibility fields, launches, authorizes funding or charges. Finish the current saved draft and confirm submission in that human flow. Set up YouTube campaigns directly in the Dynamoi dashboard.`,
 			destructiveHint: true,
 			idempotentHint: true,
 			name: "dynamoi_launch_campaign",

@@ -13,11 +13,10 @@
 [![license](https://img.shields.io/npm/l/@dynamoi/mcp)](./LICENSE)
 [![MCP Registry](https://img.shields.io/badge/MCP_Registry-io.github.getDynamoi%2Fdynamoi-blue)](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.getDynamoi/dynamoi)
 
-Dynamoi's MCP server lets your AI assistant promote a song on Spotify or
-promote a video on YouTube for independent artists, labels and managers. Ask it
-how a campaign is doing, make a free smart link for music or a free link in bio
-for musicians, and, when the artist requests it, launch real Spotify and
-YouTube ad campaigns. It works with whatever distributor the artist already uses.
+Dynamoi's MCP server lets artists, labels and managers build free Smart Links,
+check ad results and prepare Spotify campaigns for review. Connect channels,
+choose videos and check YouTube Analytics in the Dynamoi dashboard.
+It works with whatever distributor the artist already uses.
 
 ```txt
 https://dynamoi.com/mcp
@@ -156,6 +155,8 @@ remote-to-stdio bridge. Per-client notes and OAuth scopes are in
 
 > Launch a $15/day Smart Campaign for my single in the US and Canada.
 
+Open https://dynamoi.com/dashboard for YouTube connections, channel reports, video selection and YouTube campaign setup. MCP can report paid ad delivery separately. It cannot access YouTube API data or change YouTube content.
+
 > My YouTube channel wants subscribers. Which campaign strategy fits, and what would $150 get me started with?
 
 > Am I eligible for Dynamoi distribution yet?
@@ -199,7 +200,7 @@ including what did not work.
   user pays on Stripe. A voluntary deposit earns 10% in campaign credit
   once it clears and the plan is active. Check settlement and holds separately.
 - https://dynamoi.com/mcp connects with read-only baseline scopes and steps up incrementally (SEP-2350): a call that needs a missing scope (for example `dynamoi:platform.write` for contact support and send feedback, `dynamoi:campaign.launch` for launches, `dynamoi:mcp.full` for audience export and unpaid checkouts) gets `insufficient_scope` and the client asks for the cumulative scope set. Only a legacy ChatGPT grant made before the directory endpoint keeps the smaller directory set. https://dynamoi.com/mcp/directory always gives the smaller directory set with one catalog-wide grant.
-  All 76 tools; 54 review-safe advertised tools.
+  68 tools in the full profile and 51 in the directory profile.
 - **Sign-in is OAuth 2.1**, and every call still checks its scopes and the
   user's role for that artist. See
   [client permissions](https://dynamoi.com/docs/mcp-server/client-permissions).
@@ -212,7 +213,6 @@ including what did not work.
 | --- | --- | --- | --- |
 | `dynamoi_about` | What Dynamoi is and how to start. Works before sign-in. | Reads | Both |
 | `dynamoi_check_spotify_popularity` | Spotify artist popularity and audience evidence from a Spotify URL. Works before sign-in. | Reads | Full |
-| `dynamoi_audit_youtube_channel` | Public YouTube channel audit with its ad-eligible videos. Works before sign-in. | Reads | Full |
 | `dynamoi_open_workspace` | Open a read-only workspace for the authorized artist roster; supported hosts can browse campaigns and Smart Links | Reads | Both |
 | `dynamoi_get_account_overview` | Signed-in account, access counts and suggested next steps | Reads | Both |
 | `dynamoi_list_artists` | Artist roster, or one artist's profile and readiness | Reads | Both |
@@ -230,8 +230,7 @@ including what did not work.
 | `dynamoi_get_playlist_analytics` | Tracked playlist placements, reach, and movement with freshness and snapshot dates | Reads | Both |
 | `dynamoi_get_audience_analytics` | Streaming audience by date range, country, service, and paid/free tier | Reads | Both |
 | `dynamoi_export_audience_rows` | Export current authorized audience rows as a protected CSV, with range, filters and sort | Reads | Full |
-| `dynamoi_get_youtube_channel_data` | Observed YouTube channel data by dataset, with coverage and campaign dates | Reads | Both |
-| `dynamoi_onboard_artist` | Search or preview Spotify artists; intake Spotify or YouTube artists with workspace caps and claim checks | Changes data | Both |
+| `dynamoi_onboard_artist` | Search or preview Spotify artists; intake Spotify artists with workspace caps and claim checks | Changes data | Both |
 | `dynamoi_get_platform_status` | Spotify, Meta, and YouTube connection status and setup blockers | Reads | Both |
 | `dynamoi_get_distribution_status` | Application, agreement, scoped catalog and latest release status; artist attestation and store delivery stay in web/app | Reads | Both |
 | `dynamoi_prepare_distribution_release` | Private 30-minute metadata, track and split proposal handoff; the artist reviews and submits on web | Changes data | Both |
@@ -263,13 +262,11 @@ including what did not work.
 | `dynamoi_get_campaign_readiness` | Check launch inputs before creating anything | Reads | Both |
 | `dynamoi_read_media_moderation` | Complete moderation receipts with provider, scan time, risk and errors | Reads | Full |
 | `dynamoi_list_media_assets` | Uploaded images and videos that a launch can reuse | Reads | Both |
-| `dynamoi_launch_campaign` | Launch a Smart Campaign or YouTube campaign | Changes data | Full |
+| `dynamoi_launch_campaign` | Open the Smart Campaign submission handoff | Changes data | Full |
 | `dynamoi_update_campaign` | Pause, resume, or change a campaign's budget or end date | Changes data | Full |
 | `dynamoi_smart_campaign_ad_copy` | Read/save Smart Campaign creation-draft copy with shared validation and revision checks; never submits or launches | Changes data | Both |
 | `dynamoi_manage_smart_campaign_creative` | All 9 native draft creative operations: read generation/source audio, start/retry/clear asynchronous generation (poll with read), select creatives, and start/status/complete/abort direct MP3 multipart upload or import_source_audio from a public Dropbox share link on a draft; Google Drive unsupported (Google API key required); no approval or submission | Changes data | Both |
-| `dynamoi_manage_youtube_draft` | Inspect an interrupted YouTube launch draft, or discard it when the user asks | Changes data | Both |
 | `dynamoi_start_meta_connection` | Start the Facebook Page and Instagram connection in the browser | Changes data | Both |
-| `dynamoi_start_youtube_channel_link` | Start the YouTube channel connection in the browser | Changes data | Both |
 | `dynamoi_contact_support` | Send a support request or feedback to Dynamoi | Changes data | Both |
 | `dynamoi_send_feedback` | Send brief product feedback when a Dynamoi tool failed, was confusing, or lacked a capability; stored with the user's account | Changes data | Both |
 | `dynamoi_delete_account` | Preview eligibility, then confirm irreversible deletion with DELETE MY ACCOUNT and the fresh expectedSnapshot; cleanup is asynchronous and required records may be retained | Changes data | Full |
@@ -277,13 +274,9 @@ including what did not work.
 | `dynamoi_set_artist_billing_country` | Preview or explicitly confirm an artist checkout-currency suggestion country; existing currency stays fixed | Changes data | Full |
 | `dynamoi_pause_shop_promotion` | Preview and confirm an owned Shop promotion pause; existing safeguards remain authoritative | Changes data | Full |
 | `dynamoi_resume_shop_promotion` | Preview and confirm an owned Shop promotion resume; existing safeguards remain authoritative | Changes data | Full |
-| `dynamoi_restart_shop_promotion` | Preview and confirm an owned Shop promotion restart; existing safeguards remain authoritative | Changes data | Full |
-| `dynamoi_attach_shop_order_video` | Preview and confirm the first video on an owned paid order. | Changes data | Full |
-| `dynamoi_replace_shop_promotion_video` | Preview and confirm an eligible policy replacement. | Changes data | Full |
 | `dynamoi_quote_shop_rebuy_custom` | Read an authorized returning-buyer custom quote. | Reads | Full |
 | `dynamoi_estimate_shop_rebuy_packages` | Read up to ten returning-buyer package estimates. | Reads | Full |
-| `dynamoi_prepare_shop_rebuy_checkout` | Preview and confirm an unpaid checkout bound to the verified buyer and artist. | Changes data | Full |
-| `dynamoi_get_shop_purchase_history` | Read the same localized buyer-safe purchase-history rows and cursor as the web | Reads | Full |
+| `dynamoi_get_shop_purchase_history` | Read localized purchase history without video titles or thumbnails and cursor as the web | Reads | Full |
 | `dynamoi_shop_list_orders` | Read your authorized artist’s newest Shop order status and fulfillment timestamps | Reads | Full |
 | `dynamoi_shop_get_quote` | Estimate a one-off YouTube promotion | Reads | Full |
 | `dynamoi_shop_create_checkout` | Create an unpaid Stripe Checkout link for that promotion | Changes data | Full |

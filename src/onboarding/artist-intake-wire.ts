@@ -13,7 +13,7 @@ import {
 import * as Schema from "effect/Schema";
 
 export const ArtistIntakeInputSchema = strictStruct({
-	action: enumWire(["search", "preview", "spotify", "youtube"]),
+	action: enumWire(["search", "preview", "spotify"]),
 	countryCode: optionalWire(lengthWire(Schema.String, 2)),
 	locale: defaultWire(Schema.String, "en"),
 	organizationId: optionalWire(formatWire(Schema.String, WireUuid)),
@@ -23,7 +23,7 @@ export const ArtistIntakeInputSchema = strictStruct({
 
 export const ARTIST_INTAKE_TOOL_DEFINITION = {
 	description:
-		"Search Spotify artists by query, preview a Spotify artist URL, or intake an artist from a Spotify or YouTube URL. Intake creates a workspace when you have no editable workspace, and organizationId selects an existing editable workspace. Existing claims, entitlements, caps and provider quotas apply. Sign in through the app or web first.",
+		"Search Spotify artists by query, preview a Spotify artist URL, or intake an artist from a Spotify URL. Intake creates a workspace when you have no editable workspace, and organizationId selects an existing editable workspace. Existing claims, entitlements, caps and provider quotas apply. Sign in through the app or web first.",
 	destructiveHint: true,
 	name: "dynamoi_onboard_artist",
 	openWorldHint: true,

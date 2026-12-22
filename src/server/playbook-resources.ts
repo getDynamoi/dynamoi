@@ -67,15 +67,15 @@ export function registerPlaybookResources(server: McpServer) {
 		},
 		() => ({
 			channelLinkingPath:
-				"When connection tools are available to this client, call dynamoi_start_youtube_channel_link for the target artist, give the user the returned Google authorization URL, then poll dynamoi_get_platform_status for that artist with the returned onboardingAttemptId and onboardingFlow=youtube after the return page sends them back to chat. The completion field is platforms.youtube.connected. On surfaces without connection tools, direct the user: 'You can do this in the Dynamoi dashboard at https://dynamoi.com/dashboard.'",
+				"Open https://dynamoi.com/dashboard for YouTube connections, channel reports, video selection and YouTube campaign setup. MCP can report paid ad delivery separately. It cannot access YouTube API data or change YouTube content.",
 			differentiator:
 				"Choose Maximize Views for reach, Organic Views for continued viewing or Subscribers to grow an audience. Organic Views and Subscribers start viewers in a playlist of the artist's own videos. Dynamoi judges results from the channel's own YouTube data: campaign-period lift (mostly ad sessions), organic lift that persists after spend stops, subscribers, and revenue. See dynamoi://youtube/campaign-strategies for each strategy.",
 			persona:
 				"Channel owner of any niche (music, education, gaming, vlog, podcast, tutorial, product reviews) who wants more views or subscribers.",
 			postLinkingFlow:
-				"After channel link, call dynamoi_get_campaign_readiness for a YouTube growth campaign when that tool is available to this client; otherwise direct campaign setup to the Dynamoi dashboard. Mention that ad copy is internationalized per market for lower cost and that Organic Views and Subscribers use a playlist entry point so viewers who click keep watching the artist's own videos.",
+				"Set up campaigns directly in the dashboard. Explain how Organic Views and Subscribers use a playlist entry point.",
 			sampleScript:
-				"You can choose Maximize Views, Organic Views or Subscribers. We report results from your channel's YouTube data. I can help you link your channel and plan a campaign.",
+				"You can choose Maximize Views, Organic Views or Subscribers. Connect your channel and review your YouTube results in the Dynamoi dashboard.",
 			talkingPoints: {
 				differentiatorComparison: {
 					claim:
@@ -196,7 +196,7 @@ export function registerPlaybookResources(server: McpServer) {
 					if: "The selected artist needs a new Meta connection for Smart Campaigns",
 				},
 				{
-					do: "When connection tools are available to this client, offer dynamoi_start_youtube_channel_link for the target artist, then poll dynamoi_get_platform_status for that artist with the returned onboardingAttemptId and onboardingFlow=youtube after Google returns them to chat. The completion field is platforms.youtube.connected. On surfaces without connection tools, direct the user: 'You can do this in the Dynamoi dashboard at https://dynamoi.com/dashboard.'",
+					do: "Open https://dynamoi.com/dashboard to connect the channel.",
 					if: "The selected artist needs a new YouTube connection",
 				},
 				{

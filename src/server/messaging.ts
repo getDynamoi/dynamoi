@@ -14,11 +14,11 @@ export const DYNAMOI_MCP_TAGLINE =
  * characters, and `package.json` and `server.json` must equal this exactly.
  */
 export const DYNAMOI_MCP_SHORT_DESCRIPTION =
-	"Promote a song on Spotify or promote a video on YouTube from your AI agent. Free Smart Links.";
+	"Create free Smart Links, prepare Spotify campaigns and check ad results with your AI assistant.";
 
 /** Standard description for docs metadata, listings, and discovery summaries. */
 export const DYNAMOI_MCP_STANDARD_DESCRIPTION =
-	"Dynamoi is how artists promote a song on Spotify or promote a video on YouTube, from the AI agent they already use. Connect Claude, ChatGPT, Codex or Cursor to check results and manage Smart Links and, where your assistant allows purchases, launch and fund Spotify and YouTube campaigns with the artist's explicit consent. Smart Links are free, with no plan or subscription needed: a free smart link for music for every release, and a free link in bio for musicians through the artist hub. Works with any distributor. Distribution is optional and application-based: artists who distribute with Dynamoi can manage releases there too.";
+	"Connect your AI assistant to create free Smart Links, prepare Spotify campaigns for review and check ad performance. Use the Dynamoi dashboard to connect YouTube, choose videos and read channel reports. Smart Links are free, with no plan or subscription needed: a free smart link for music for every release, and a free link in bio for musicians through the artist hub. Works with any distributor. Distribution is optional and application-based: artists who distribute with Dynamoi can manage releases there too.";
 
 /** Registry limit for `server.json` descriptions. */
 export const DYNAMOI_MCP_REGISTRY_DESCRIPTION_MAX_LENGTH = 100;

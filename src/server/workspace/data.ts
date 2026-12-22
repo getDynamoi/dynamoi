@@ -1,7 +1,4 @@
 import * as Option from "effect/Option";
-import * as Result from "effect/Result";
-import * as Schema from "effect/Schema";
-import { ChannelResultsSchema } from "../channel-results-schema.js";
 /** Allowlisted presentation data. Never forward arbitrary domain records to the model. */
 export type WorkspaceArtist = {
 	id: string;
@@ -16,16 +13,6 @@ export type WorkspaceData = {
 export type WorkspaceRecord = {
 	id: string;
 	artistId?: string;
-	channel?: {
-		period: string;
-		asOf: string | null;
-		observedThrough: string;
-		missingDays: number;
-		placeholderDays: number;
-		source: string;
-		attribution: string;
-		metrics: { label: string; value: number }[];
-	};
 	kind: "artist" | "campaign" | "smartlink";
 	name: string;
 	status?: string;
@@ -33,12 +20,6 @@ export type WorkspaceRecord = {
 	isPublic?: boolean;
 	sampleResults?: boolean;
 	warnings?: string[];
-	channelAvailability?: {
-		status: "pending" | "unavailable";
-		period?: string;
-		asOf?: string;
-		observedThrough?: string;
-	};
 	url?: string;
 	metrics?: { label: string; value: number }[];
 	period?: string;
@@ -169,82 +150,6 @@ export function parseDeepLink(
 			: {}),
 	};
 }
-function projectChannel(
-	row: Record<string, unknown>,
-	kind: WorkspaceRecord["kind"],
-	warnings: string[],
-): Pick<WorkspaceRecord, "channel" | "channelAvailability"> {
-	const parsedChannel = Schema.decodeUnknownResult(ChannelResultsSchema)(
-		row["channelResults"],
-	);
-	let channel: WorkspaceRecord["channel"];
-	let channelAvailability: WorkspaceRecord["channelAvailability"];
-	if (
-		kind === "campaign" &&
-		Result.isSuccess(parsedChannel) &&
-		parsedChannel.success.status !== "available"
-	) {
-		const observed = parsedChannel.success;
-		const asOf = day(observed.provenance.asOfDate);
-		const observedThrough =
-			observed.status === "pending"
-				? day(observed.coverage.observedThroughDay)
-				: undefined;
-		const period =
-			observed.status === "pending"
-				? windowPeriod(observed.dateRange)
-				: undefined;
-		channelAvailability = {
-			status: observed.status,
-			...(observedThrough ? { observedThrough } : {}),
-			...(period ? { period } : {}),
-			...(asOf ? { asOf } : {}),
-		};
-		warnings.push(
-			observed.status === "pending"
-				? "YouTube channel results are pending; no channel totals are available."
-				: "YouTube channel results are unavailable; no channel totals are available.",
-		);
-	} else if (
-		kind === "campaign" &&
-		row["channelResults"] !== undefined &&
-		Result.isFailure(parsedChannel)
-	) {
-		warnings.push(
-			"YouTube channel results could not be verified; uncertain totals are omitted.",
-		);
-	}
-	if (
-		kind === "campaign" &&
-		Result.isSuccess(parsedChannel) &&
-		parsedChannel.success.status === "available"
-	) {
-		const observed = parsedChannel.success;
-		const channelMetrics: { label: string; value: number }[] = [];
-		const views = count(observed.channelMetrics.views);
-		const subscribers = count(observed.channelMetrics.subscribersGained);
-		if (views !== undefined) {
-			channelMetrics.push({ label: "Channel views", value: views });
-		}
-		if (subscribers !== undefined) {
-			channelMetrics.push({ label: "Subscribers gained", value: subscribers });
-		}
-		channel = {
-			asOf: day(observed.channelMetrics.provenance.asOfDate) ?? null,
-			attribution: observed.channelMetrics.provenance.attribution,
-			metrics: channelMetrics,
-			missingDays: observed.coverage.missingDays.length,
-			observedThrough: day(observed.coverage.observedThroughDay) ?? "unknown",
-			period: windowPeriod(observed.dateRange) ?? "Window unavailable",
-			placeholderDays: observed.coverage.placeholderDays.length,
-			source: observed.channelMetrics.provenance.source,
-		};
-	}
-	return {
-		...(channel ? { channel } : {}),
-		...(channelAvailability ? { channelAvailability } : {}),
-	};
-}
 export function projectRecord(
 	kind: WorkspaceRecord["kind"],
 	rawRecord: unknown,
@@ -291,7 +196,6 @@ export function projectRecord(
 			metrics.push({ label, value });
 		}
 	}
-	const { channel, channelAvailability } = projectChannel(row, kind, warnings);
 	const period = windowPeriod(analytics["dateRange"]);
 	const url =
 		kind === "smartlink" && row["isPublic"] === true
@@ -306,8 +210,6 @@ export function projectRecord(
 				: kind === "artist"
 					? { artistId: row["id"] }
 					: {}),
-		...(channel ? { channel } : {}),
-		...(channelAvailability ? { channelAvailability } : {}),
 		...(warnings.length > 0 ? { warnings } : {}),
 		kind,
 		...(kind === "campaign" &&
@@ -357,27 +259,6 @@ export function selectedContext(record: WorkspaceRecord): string {
 						.map((warning) => text(warning, 160)),
 				}
 			: {}),
-		...(record.channelAvailability
-			? {
-					channelAvailability: {
-						status: record.channelAvailability.status,
-						...(record.channelAvailability.period
-							? { period: text(record.channelAvailability.period, 40) }
-							: {}),
-						...(record.channelAvailability.asOf
-							? { asOf: text(record.channelAvailability.asOf, 40) }
-							: {}),
-						...(record.channelAvailability.observedThrough
-							? {
-									observedThrough: text(
-										record.channelAvailability.observedThrough,
-										40,
-									),
-								}
-							: {}),
-					},
-				}
-			: {}),
 		type: record.kind,
 		...(record.status ? { status: text(record.status, 80) } : {}),
 		...(record.isPublic === true && publicLink(record.url)
@@ -393,25 +274,6 @@ export function selectedContext(record: WorkspaceRecord): string {
 				}
 			: {}),
 		...(record.period ? { period: text(record.period, 40) } : {}),
-		...(record.channel
-			? {
-					channel: {
-						asOf: record.channel.asOf ? text(record.channel.asOf, 40) : null,
-						attribution: text(record.channel.attribution, 100),
-						metrics: record.channel.metrics
-							.slice(0, 2)
-							.map(({ label, value }) => ({
-								label: text(label, 80),
-								value: count(value),
-							})),
-						missingDays: count(record.channel.missingDays),
-						observedThrough: text(record.channel.observedThrough, 40),
-						period: text(record.channel.period, 40),
-						placeholderDays: count(record.channel.placeholderDays),
-						source: text(record.channel.source, 100),
-					},
-				}
-			: {}),
 	});
 }
 

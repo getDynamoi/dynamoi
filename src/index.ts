@@ -26,7 +26,6 @@ export {
 	type CampaignDisplayStatus,
 	type CampaignProposalBlockingCode,
 	type CampaignType,
-	type ChannelResults,
 	ChannelResultsSchema,
 	type ContactSupportData,
 	type CountryCatalogSource,

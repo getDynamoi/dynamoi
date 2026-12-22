@@ -11,7 +11,7 @@ export const PLATFORM_ACTION_CENTER_CONTRACT = {
 			name: "dynamoi_get_action_center",
 			title: "Get Action Center",
 			description:
-				"Read an artist's platform Action Center after authenticated artist access. Preserve revision, task states, steps and primary/secondary actions: open_url opens a URL; navigate is dashboard navigation. Reading does not complete or approve a task. Unavailable data is an error, not an empty task list.",
+				"Read an artist's platform Action Center after authenticated artist access. YouTube tasks are available only in the dashboard. Preserve revision, task states, steps and primary/secondary actions: open_url opens a URL; navigate is dashboard navigation. Reading does not complete or approve a task. Unavailable data is an error, not an empty task list.",
 			schema: strictStruct({ artistId: formatWire(Schema.String, WireUuid) }),
 			profiles: { full: "advertised", directory: "advertised" },
 			readOnlyHint: true,

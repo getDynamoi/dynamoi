@@ -499,7 +499,6 @@ export type ListCampaignsSummaryData = {
 };
 
 export type GetCampaignData = {
-	channelResults?: import("./server/channel-results-schema.js").ChannelResults;
 	summary: string;
 	id: string;
 	contentTitle: string;

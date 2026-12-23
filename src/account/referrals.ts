@@ -1,9 +1,11 @@
+// @generated from shared public contracts. Do not edit.
 import { strictStruct } from "../wire-collections.js";
 import { enumWire, defaultWire, WireUuid } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 
 const profiles = { directory: "advertised", full: "advertised" } as const;
 
+/** @public Published by the standalone SDK. */
 export const ReferralCommissionFilterSchema = enumWire([
 	"all",
 	"available",
@@ -12,20 +14,25 @@ export const ReferralCommissionFilterSchema = enumWire([
 	"void",
 ]);
 
+/** @public Published by the standalone SDK. */
 export const REFERRAL_MAX_PAGE = 100000;
 
+/** @public Published by the standalone SDK. */
 export const filter = defaultWire(ReferralCommissionFilterSchema, "all");
 
+/** @public Published by the standalone SDK. */
 export const page = Schema.Int.check(
 	Schema.isGreaterThanOrEqualTo(1),
 	Schema.isLessThanOrEqualTo(REFERRAL_MAX_PAGE),
 );
 
+/** @public Published by the standalone SDK. */
 export const pageSize = Schema.Int.check(
 	Schema.isGreaterThanOrEqualTo(10),
 	Schema.isLessThanOrEqualTo(100),
 );
 
+/** @public Published by the standalone SDK. */
 export const code = strictStruct({ code: Schema.String });
 
 export const REFERRALS_READ_CONTRACT = {

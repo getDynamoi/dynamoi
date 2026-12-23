@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import type { WireOutput } from "./wire-schema.js";
 import type {
 	MediaAssetModerationOutputSchema,
@@ -69,6 +70,7 @@ export type DistributionRequirementKey =
 	| "meta_identity"
 	| "youtube_identity";
 
+/** @public Shared with the standalone SDK projection. */
 export type GetDistributionApplicationData = {
 	artistId: string;
 	artistName: string;
@@ -102,6 +104,7 @@ export type GetDistributionApplicationData = {
 	warnings: string[];
 };
 
+/** @public Shared with the standalone SDK projection. */
 export type ApplyForDistributionData = {
 	artistId: string;
 	artistName: string;
@@ -148,6 +151,7 @@ export type CampaignDisplayStatus =
 	| "FAILED"
 	| "ENDED";
 
+/** @public Shared with the standalone SDK projection. */
 export type ListArtistsData = {
 	artists: Array<{
 		id: string;
@@ -161,6 +165,7 @@ export type ListArtistsData = {
 	nextCursor?: string;
 };
 
+/** @public Shared with the standalone SDK projection. */
 export type ListArtistsSummaryData = {
 	summary: string;
 	totalCount: number;
@@ -168,6 +173,7 @@ export type ListArtistsSummaryData = {
 };
 
 export type SearchResultType = "artist" | "campaign" | "smartlink";
+/** @public Shared with the standalone SDK projection. */
 export type SearchData = {
 	results: Array<{
 		type: SearchResultType;
@@ -181,6 +187,7 @@ export type SearchData = {
 	nextCursor?: string;
 };
 
+/** @public Shared with the standalone SDK projection. */
 export type SearchSummaryData = {
 	summary: string;
 	totalCount: number;
@@ -210,6 +217,7 @@ export type GetCurrentUserState = {
 	hasAnyActiveCampaign: boolean;
 	isFirstSession: boolean;
 };
+/** @public Shared with the standalone SDK projection. */
 export type GetCurrentUserData = {
 	user: {
 		name?: string;
@@ -318,11 +326,13 @@ export type SmartLinkSettingsData = {
 	warnings?: string[];
 };
 
+/** @public Shared with the standalone SDK projection. */
 export type ListSmartLinksData = {
 	smartLinks: SmartLinkSummary[];
 	nextCursor?: string;
 };
 
+/** @public Shared with the standalone SDK projection. */
 export type ListSmartLinksSummaryData = {
 	summary: string;
 	totalCount: number;
@@ -339,6 +349,7 @@ export type GetSmartLinkData = SmartLinkSummary & {
 	actionRequired?: string[];
 };
 
+/** @public Shared with the standalone SDK projection. */
 export type GetSmartLinkSummaryData = {
 	version?: string;
 	summary: string;
@@ -411,27 +422,33 @@ export type ArtistSmartLinkAnalyticsData = Omit<
 	reportedLinkCount: number;
 };
 
+/** @public Shared with the standalone SDK projection. */
 export type GetSmartLinkAnalyticsSummaryData = {
 	summary: string;
 	warnings?: string[];
 };
 
+/** @public Shared with the standalone SDK projection. */
 export type CreateSmartLinkFromSpotifyData = GetSmartLinkData & {
 	outcome: "created" | "existing";
 	workflowWarning: string | null;
 };
 
+/** @public Shared with the standalone SDK projection. */
 export type CreateSmartLinksFromSpotifyArtistData = BulkSmartLinkMcpResponse;
 
+/** @public Shared with the standalone SDK projection. */
 export type UpdateSmartLinkData = GetSmartLinkData & {
 	renderWarning: string | null;
 };
 
+/** @public Shared with the standalone SDK projection. */
 export type UpdateSmartLinkArtistSettingsData = SmartLinkSettingsData & {
 	renderQueuedCount: number;
 	renderWarning: string | null;
 };
 
+/** @public Shared with the standalone SDK projection. */
 export type GetCurrentUserSummaryData = {
 	summary: string;
 	organizationCount: number;
@@ -439,6 +456,7 @@ export type GetCurrentUserSummaryData = {
 	recommendedNextActions: string[];
 };
 
+/** @public Shared with the standalone SDK projection. */
 export type GetArtistData = {
 	id: string;
 	name: string;
@@ -467,12 +485,14 @@ export type GetArtistData = {
 	actionRequired?: string[];
 };
 
+/** @public Shared with the standalone SDK projection. */
 export type GetArtistSummaryData = {
 	summary: string;
 	warnings?: string[];
 	actionRequired?: string[];
 };
 
+/** @public Shared with the standalone SDK projection. */
 export type ListCampaignsJsonData = {
 	campaigns: Array<{
 		id: string;
@@ -492,12 +512,14 @@ export type ListCampaignsJsonData = {
 	nextCursor?: string;
 };
 
+/** @public Shared with the standalone SDK projection. */
 export type ListCampaignsSummaryData = {
 	summary: string;
 	totalCount: number;
 	nextCursor?: string;
 };
 
+/** @public Shared with the standalone SDK projection. */
 export type GetCampaignData = {
 	summary: string;
 	id: string;
@@ -533,12 +555,14 @@ export type GetCampaignData = {
 	actionRequired?: string[];
 };
 
+/** @public Shared with the standalone SDK projection. */
 export type GetCampaignSummaryData = {
 	summary: string;
 	warnings?: string[];
 	actionRequired?: string[];
 };
 
+/** @public Shared with the standalone SDK projection. */
 export type GetCampaignAnalyticsJsonData = {
 	/** Count-read completeness; sample identifies the existing demo reader. Independent of spend/status notes. */
 	countsAvailability?: "available" | "incomplete" | "sample" | "not_linked";
@@ -611,11 +635,13 @@ export type GetCampaignAnalyticsJsonData = {
 	warnings?: string[];
 };
 
+/** @public Shared with the standalone SDK projection. */
 export type GetCampaignAnalyticsSummaryData = {
 	summary: string;
 	warnings?: string[];
 };
 
+/** @public Shared with the standalone SDK projection. */
 export type GetArtistAnalyticsJsonData = {
 	/** Full profile only; canonical artist-wide link aggregate, distinct from campaigns. */
 	smartLinks?: ArtistSmartLinkAnalyticsData;
@@ -665,6 +691,7 @@ export type GetArtistAnalyticsJsonData = {
 	warnings?: string[];
 };
 
+/** @public Shared with the standalone SDK projection. */
 export type GetArtistAnalyticsSummaryData = {
 	smartLinks?: ArtistSmartLinkAnalyticsData;
 	/** Count-read completeness; sample identifies the existing demo reader. */
@@ -684,6 +711,7 @@ export type GetArtistAnalyticsSummaryData = {
 	warnings?: string[];
 };
 
+/** @public Shared with the standalone SDK projection. */
 export type GetBillingData = {
 	/** Safe shared payment display; null means unavailable, absent on older servers. */
 	paymentMethod?: {
@@ -744,12 +772,14 @@ export type GetBillingData = {
 	actionRequired?: string[];
 };
 
+/** @public Shared with the standalone SDK projection. */
 export type GetBillingSummaryData = {
 	summary: string;
 	warnings?: string[];
 	actionRequired?: string[];
 };
 
+/** @public Shared with the standalone SDK projection. */
 export type GetPlatformStatusData = {
 	platforms: {
 		spotify: { connected: boolean; artistName?: string; artistUrl?: string };
@@ -774,12 +804,14 @@ export type GetPlatformStatusData = {
 	actionRequired?: string[];
 };
 
+/** @public Shared with the standalone SDK projection. */
 export type GetPlatformStatusSummaryData = {
 	summary: string;
 	warnings?: string[];
 	actionRequired?: string[];
 };
 
+/** @public Shared with the standalone SDK projection. */
 export type StartYoutubeChannelLinkData = {
 	artistId: string;
 	artistName: string;
@@ -805,6 +837,7 @@ export type StartYoutubeChannelLinkData = {
 	actionRequired?: string[];
 };
 
+/** @public Shared with the standalone SDK projection. */
 export type StartMetaConnectionData = {
 	artistId: string;
 	artistName: string;
@@ -935,17 +968,20 @@ export type MediaAssetSummary = {
 	createdAt: string;
 };
 
+/** @public Shared with the standalone SDK projection. */
 export type ListMediaAssetsData = {
 	assets: MediaAssetSummary[];
 	nextCursor?: string;
 };
 
+/** @public Shared with the standalone SDK projection. */
 export type ListMediaAssetsSummaryData = {
 	summary: string;
 	totalCount: number;
 	nextCursor?: string;
 };
 
+/** @public Shared with the standalone SDK projection. */
 export type LaunchCampaignData = {
 	outcome?: "created" | "replayed";
 	youtubeEntries?: Array<{
@@ -977,6 +1013,7 @@ export type AvailableCountry = {
 	dominantLanguage?: string;
 };
 
+/** @public Shared with the standalone SDK projection. */
 export type ListAvailableCountriesData = {
 	campaignType: CampaignType;
 	source: CountryCatalogSource;
@@ -986,6 +1023,7 @@ export type ListAvailableCountriesData = {
 	notes: string[];
 };
 
+/** @public Shared with the standalone SDK projection. */
 export type ListAvailableCountriesSummaryData = {
 	summary: string;
 	totalCount: number;
@@ -1000,6 +1038,7 @@ export type ProductReadiness = {
 	warnings: string[];
 };
 
+/** @public Shared with the standalone SDK projection. */
 export type GetOnboardingStatusData = {
 	artistId: string;
 	artistName: string;
@@ -1008,6 +1047,7 @@ export type GetOnboardingStatusData = {
 	overallNextAction?: string;
 };
 
+/** @public Shared with the standalone SDK projection. */
 export type GetOnboardingStatusSummaryData = {
 	summary: string;
 	warnings?: string[];
@@ -1060,12 +1100,14 @@ export type GetCampaignReadinessBudgetConstraints = {
 	minimumTotalBudgetMinor: number;
 };
 
+/** @public Shared with the standalone SDK projection. */
 export type GetCampaignReadinessSummaryData = {
 	summary: string;
 	warnings?: string[];
 	actionRequired?: string[];
 };
 
+/** @public Shared with the standalone SDK projection. */
 export type GetCampaignDeploymentStatusData = {
 	campaignId: string;
 	artistId: string;
@@ -1085,6 +1127,7 @@ export type GetCampaignDeploymentStatusData = {
 	nextAction?: string;
 };
 
+/** @public Shared with the standalone SDK projection. */
 export type GetCampaignDeploymentStatusSummaryData = {
 	summary: string;
 	warnings?: string[];

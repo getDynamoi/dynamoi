@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { strictStruct } from "../wire-collections.js";
 import {
 	enumWire,
@@ -12,6 +13,7 @@ import {
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 
+/** @public Shared with the standalone SDK projection. */
 export const ArtistIntakeInputSchema = strictStruct({
 	action: enumWire(["search", "preview", "spotify"]),
 	countryCode: optionalWire(lengthWire(Schema.String, 2)),

@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { launchFundingReviewFields } from "./funding-preview.js";
 import { strictStruct, mutableArray } from "../wire-collections.js";
 import {
@@ -32,6 +33,7 @@ const prospectiveFundingConsentCopyHash =
 const totalFundingConsentCopyHash = TOTAL_BUDGET_FUNDING_CONSENT_COPY_HASH,
 	totalFundingConsentVersion = TOTAL_BUDGET_FUNDING_CONSENT_VERSION;
 
+/** @public Published by the standalone SDK. */
 export const YOUTUBE_CAMPAIGN_STRATEGIES_RESOURCE_URI =
 	"dynamoi://youtube/campaign-strategies";
 
@@ -53,6 +55,7 @@ export const LocationTargetSchema = strictStruct({
 	name: maxWire(minWire(trimWire(Schema.String), 1), 120),
 });
 
+/** @public Published by the standalone SDK. */
 export const YouTubeEntriesSchema = maxWire(
 	minWire(
 		mutableArray(
@@ -68,6 +71,7 @@ export const YouTubeEntriesSchema = maxWire(
 	10,
 );
 
+/** @public Published by the standalone SDK. */
 export function validateYouTubeEntries(
 	data: {
 		youtubeEntries?: (typeof YouTubeEntriesSchema)["Type"] | undefined;
@@ -116,6 +120,7 @@ export function validateYouTubeEntries(
 	}
 }
 
+/** @public Published by the standalone SDK. */
 export const totalFundingConsentFields = {
 	acceptedTotalConsentCopyHash: optionalWire(
 		Schema.Literal(totalFundingConsentCopyHash).annotate({
@@ -225,11 +230,13 @@ export const DynamoiLaunchCampaignInputSchema = superRefineWire(
 	},
 );
 
+/** @public Published by the standalone SDK. */
 export const SmartCampaignRecoverySelectionSchema = Schema.Struct({
 	id: Schema.String,
 	kind: Schema.String,
 });
 
+/** @public Published by the standalone SDK. */
 export const SmartCampaignRecoverySchema = Schema.Struct({
 	actions: mutableArray(Schema.String),
 	affectedSelection: nullableWire(SmartCampaignRecoverySelectionSchema),
@@ -240,6 +247,7 @@ export const SmartCampaignRecoverySchema = Schema.Struct({
 	stage: Schema.String,
 });
 
+/** @public Published by the standalone SDK. */
 export const SmartCampaignLaunchProjectionSchema = Schema.Struct({
 	recovery: optionalWire(SmartCampaignRecoverySchema),
 	validationCode: optionalWire(Schema.String),

@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { strictStruct } from "../wire-collections.js";
 import {
 	addWireIssue,
@@ -22,6 +23,7 @@ import {
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 
+/** @public Published by the standalone SDK. */
 export const MAX_SMART_LINK_ANALYTICS_RANGE_DAYS = 366;
 
 export const MobileAnalyticsRangeSchema = enumWire(["7d", "30d", "90d"]);
@@ -44,6 +46,7 @@ export const MobileServiceClickEvidenceSchema = enumWire([
 	"unavailable",
 ]);
 
+/** @public Published by the standalone SDK. */
 export const MobileAnalyticsQuerySchema = Schema.Struct({
 	range: defaultWire(nullableWire(MobileAnalyticsRangeSchema), "30d"),
 });
@@ -128,6 +131,7 @@ export const MobileAnalyticsBreakdownCoverageSchema = Schema.Struct({
 	omittedTrafficClickUserContributions: nullableWire(NonNegativeInteger),
 });
 
+/** @public Published by the standalone SDK. */
 export const IsoCalendarDateSchema = CalendarDate;
 
 export const DateRangeSchema = superRefineWire(
@@ -150,6 +154,7 @@ export const DateRangeSchema = superRefineWire(
 	},
 );
 
+/** @public Published by the standalone SDK. */
 export const SmartLinkAnalyticsDateRangeSchema = superRefineWire(
 	DateRangeSchema,
 	(range, ctx) => {

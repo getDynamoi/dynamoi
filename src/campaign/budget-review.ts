@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { NonNegativeInteger } from "../integer-wire.js";
 import * as Schema from "effect/Schema";
 import {
@@ -70,5 +71,6 @@ export const MobileDailyBudgetReviewSchema = Schema.Struct({
 	),
 });
 
+/** @public Published by the standalone SDK. */
 export type MobileDailyBudgetReview =
 	(typeof MobileDailyBudgetReviewSchema)["Type"];

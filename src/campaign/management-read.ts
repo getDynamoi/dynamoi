@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { mutableArray } from "../wire-collections.js";
 import {
 	nullableWire,
@@ -11,6 +12,7 @@ import {
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 
+/** @public Published by the standalone SDK. */
 export const CampaignManagementQuerySchema = Schema.Struct({
 	limit: defaultWire(
 		maxWire(
@@ -33,6 +35,7 @@ export const CampaignManagementInputSchema = strictWire(
 	extendWire(CampaignManagementQuerySchema, { artistId: WireUuid }),
 );
 
+/** @public Published by the standalone SDK. */
 export const CampaignManagementRowSchema = Schema.Struct({
 	id: Schema.String,
 	name: Schema.String,
@@ -52,6 +55,7 @@ export const CampaignManagementRowSchema = Schema.Struct({
 	),
 });
 
+/** @public Published by the standalone SDK. */
 export const CampaignManagementResponseSchema = Schema.Struct({
 	campaigns: mutableArray(CampaignManagementRowSchema),
 	nextOffset: nullableWire(Schema.Finite.check(Schema.isInt())),

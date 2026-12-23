@@ -1,5 +1,5 @@
+// @generated from shared public contracts. Do not edit.
 import * as Effect from "effect/Effect";
-import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import type * as SchemaAST from "effect/SchemaAST";
 import * as SchemaGetter from "effect/SchemaGetter";
@@ -30,6 +30,7 @@ import {
 	wireIsoDateTimePattern,
 } from "./wire-validation.js";
 
+/** @public Published by the standalone SDK. */
 export { Schema } from "effect";
 
 /** External schemas remain at their owning package until that package migrates. */
@@ -48,6 +49,7 @@ export type WireOutput<S> = S extends Schema.Constraint
 		: S extends { safeParse(value: unknown): WireParseResult<infer T> }
 			? T
 			: never;
+/** @public Published by the standalone SDK. */
 export type WireInput<S> = S extends Schema.Constraint
 	? S["Encoded"]
 	: S extends { readonly _input: infer T }
@@ -85,7 +87,7 @@ export function safeParseWire<T>(
 	return safeParseWireImpl(schema, input);
 }
 
-/** Native JSON omission with the existing plain Schema.optional type-side spelling. */
+/** Native JSON omission with the existing plain Schema.optional type-side spelling. @public Published by the standalone SDK. */
 export function jsonOptionalWire<S extends Schema.Constraint>(
 	schema: S,
 ): Schema.optional<S> {
@@ -193,7 +195,7 @@ export function superRefineWire<S extends Schema.Top>(
 	return superRefineWireImpl(schema, refinement);
 }
 
-/** A transform's result is inferred from its function; later pipe schemas validate it. */
+/** A transform's result is inferred from its function; later pipe schemas validate it. @public Published by the standalone SDK. */
 export function transformWire<S extends Schema.Top, T>(
 	schema: S,
 	transform: (value: S["Type"]) => T,
@@ -201,6 +203,7 @@ export function transformWire<S extends Schema.Top, T>(
 	return transformWireImpl(schema, transform);
 }
 
+/** @public Published by the standalone SDK. */
 export function pipeWire<From extends Schema.Top, To extends Schema.Top>(
 	from: From,
 	to: To,
@@ -215,13 +218,12 @@ export function formatWire<From extends Schema.Top, To extends Schema.Top>(
 	return formatWireImpl(from, to);
 }
 
+/** @public Published by the standalone SDK. */
 export function catchWire<S extends Schema.Top>(
 	schema: S,
 	fallback: S["Type"],
 ) {
-	return Schema.catchDecoding<S>(() => Effect.succeed(Option.some(fallback)))(
-		schema,
-	);
+	return Schema.catchDecoding<S>(() => Effect.succeedSome(fallback))(schema);
 }
 
 function preserveObjectMode<S extends Schema.Top>(from: Schema.Top, to: S) {
@@ -239,19 +241,15 @@ export function pickWire<F extends Schema.Struct.Fields, K extends keyof F>(
 	schema: Schema.Struct<F>,
 	mask: { [P in K]: true },
 ) {
-	return preserveObjectMode(
-		schema,
-		schema.mapFields(Struct.pick(Object.keys(mask) as K[])),
-	);
+	const keys: K[] = Struct.keys(mask);
+	return preserveObjectMode(schema, schema.mapFields(Struct.pick(keys)));
 }
 export function omitWire<F extends Schema.Struct.Fields, K extends keyof F>(
 	schema: Schema.Struct<F>,
 	mask: { [P in K]: true },
 ) {
-	return preserveObjectMode(
-		schema,
-		schema.mapFields(Struct.omit(Object.keys(mask) as K[])),
-	);
+	const keys: K[] = Struct.keys(mask);
+	return preserveObjectMode(schema, schema.mapFields(Struct.omit(keys)));
 }
 interface OptionalWireLambda extends Struct.Lambda {
 	<S extends Schema.Constraint>(schema: S): Schema.optional<S>;
@@ -290,15 +288,19 @@ export function unwrapWire<S extends Schema.Constraint>(
 export function unwrapWire<S extends Schema.Constraint>(
 	schema: Schema.withDecodingDefaultType<S>,
 ): S;
-export function unwrapWire(schema: Schema.Top): Schema.Top {
-	if ("members" in schema)
-		return (schema as Schema.NullOr<Schema.Top>).members[0];
-	if ("to" in schema)
-		return (schema as Schema.withDecodingDefault<Schema.Top>).to;
-	return Schema.required(schema as Schema.optional<Schema.Top>);
+export function unwrapWire(
+	schema:
+		| Schema.optional<Schema.Constraint>
+		| Schema.NullOr<Schema.Constraint>
+		| Schema.withDecodingDefault<Schema.Constraint>
+		| Schema.withDecodingDefaultType<Schema.Constraint>,
+): Schema.Constraint {
+	if ("members" in schema) return schema.members[0];
+	if ("to" in schema) return schema.to;
+	return Schema.required(schema);
 }
 
-/** A boundary for pre-existing external schema owners; no contract is redefined here. */
+/** A boundary for pre-existing external schema owners; no contract is redefined here. @public Published by the standalone SDK. */
 export function fromLegacyWire<T, Encoded = unknown>(source: {
 	readonly _input?: Encoded;
 	safeParse(input: unknown): WireParseResult<T>;
@@ -407,6 +409,7 @@ export const WireEmptyObject = Schema.make<typeof emptyObject>(
 );
 
 export type WireJsonValue = Schema.MutableJson;
+/** @public Published by the standalone SDK. */
 export const WireJson: Schema.Codec<WireJsonValue> = Schema.suspend(() =>
 	Schema.Union([
 		Schema.String,
@@ -429,20 +432,27 @@ export function wireJsonSchema(
 	return compileWireJsonSchema(schema, options);
 }
 
+function isStandard(
+	schema: Schema.Codec<unknown, unknown>,
+): schema is ReturnType<
+	typeof Schema.toStandardSchemaV1<Schema.Codec<unknown, unknown>>
+> {
+	return "~standard" in schema;
+}
+
+/** @public Shared with the standalone SDK projection. */
 export function mcpWireSchema(schema: WireSchema) {
 	if (!Schema.isSchema(schema))
 		return Schema.toStandardJSONSchemaV1(
 			Schema.toStandardSchemaV1(fromLegacyWire(schema)),
 		);
-	const standard =
-		"~standard" in schema ? schema : Schema.toStandardSchemaV1(schema);
-	return Schema.toStandardJSONSchemaV1(
-		standard as ReturnType<
-			typeof Schema.toStandardSchemaV1<Schema.Codec<unknown, unknown>>
-		>,
-	);
+	const standard = isStandard(schema)
+		? schema
+		: Schema.toStandardSchemaV1(schema);
+	return Schema.toStandardJSONSchemaV1(standard);
 }
 
+/** @public Published by the standalone SDK. */
 export const WireValidationError = PureWireValidationError;
 
 export function parseWire<S extends WireSchema>(
@@ -459,7 +469,7 @@ export function parseWire<T>(schema: WireSchema<T>, value: unknown): T {
 /**
  * Validate an already-decoded value against the output `Type` side of a wire
  * schema without re-running encoded-input transforms (e.g. query string -> number).
- */
+ @public Published by the standalone SDK. */
 export function parseDecodedWire<S extends WireSchema>(
 	schema: S,
 	value: unknown,

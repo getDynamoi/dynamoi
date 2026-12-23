@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { mutableArray } from "../wire-collections.js";
 import { NonNegativeInteger, PositiveInteger } from "../integer-wire.js";
 import { YouTubeStrategyKeySchema } from "./submission.js";
@@ -33,20 +34,24 @@ const CHECKED_MODERATION_CATEGORIES = [
 ] as const;
 
 // Only setup owns a named Swift enum. The native generator keys references by literal array identity.
+/** @public Published by the standalone SDK. */
 export const YouTubeCampaignStrategySchema = enumWire([
 	...YouTubeStrategyKeySchema.literals,
 ]);
 
+/** @public Published by the standalone SDK. */
 export const MobileYouTubeCampaignAdCopyModeSchema = enumWire([
 	"assisted",
 	"preserve",
 ]);
 
+/** @public Published by the standalone SDK. */
 export const MobileYouTubeCampaignBudgetTypeSchema = enumWire([
 	"DAILY",
 	"TOTAL",
 ]);
 
+/** @public Published by the standalone SDK. */
 export const MobileYouTubeCampaignStepSchema = enumWire([
 	"content",
 	"location",
@@ -153,6 +158,7 @@ export const MobileYouTubeCampaignSetupResponseSchema = Schema.Struct({
 	strategies: mutableArray(MobileYouTubeCampaignStrategyOptionSchema),
 });
 
+/** @public Published by the standalone SDK. */
 export const MobileYouTubeCampaignVideoSchema = Schema.Struct({
 	durationSeconds: nullableWire(NonNegativeInteger),
 	isPromoted: Schema.Boolean,
@@ -170,6 +176,7 @@ const MobileYouTubeScreeningMatchSchema = Schema.Struct({
 	score: minWire(Schema.Finite, 0),
 });
 
+/** @public Published by the standalone SDK. */
 export const MobileYouTubeCampaignScreeningResponseObjectSchema = Schema.Struct(
 	{
 		matches: mutableArray(MobileYouTubeScreeningMatchSchema),
@@ -203,6 +210,7 @@ const MobileYouTubeCampaignContentDraftObjectSchema = Schema.Struct({
 	video: nullableWire(MobileYouTubeCampaignVideoSchema),
 });
 
+/** @public Published by the standalone SDK. */
 export const MobileYouTubeCampaignContentDraftSchema =
 	MobileYouTubeCampaignContentDraftObjectSchema;
 
@@ -223,6 +231,7 @@ export const MobileYouTubeCampaignAdCopyDraftSchema = Schema.Struct({
 	mode: MobileYouTubeCampaignAdCopyModeSchema,
 });
 
+/** @public Published by the standalone SDK. */
 export const MobileYouTubeCampaignBudgetDraftSchema = Schema.Struct({
 	budgetAmountCents: PositiveInteger,
 	budgetAmountMinor: optionalWire(MobileMinorAmountSchema),

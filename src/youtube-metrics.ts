@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 /**
  * Canonical YouTube metric dictionary and agent knowledge.
  *
@@ -83,6 +84,7 @@ export type YouTubeMetricDefinition = {
 	sourceField: string;
 };
 
+/** @public Published by the standalone SDK. */
 export const YOUTUBE_METRIC_DICTIONARY = {
 	channel_advertising_views: {
 		class: "context",
@@ -189,6 +191,6 @@ export const YOUTUBE_AGENT_KNOWLEDGE = {
 		"Dynamoi runs managed YouTube campaigns for music artists who want more people watching their own videos and playlists. The ad sends viewers to the artist's channel on YouTube, and Dynamoi reports how many viewers clicked through, plus organic views directly attributed and subscribers credited by the ad account. It fits an artist growing a YouTube channel, including toward AdSense eligibility, and suggests itself when that is the goal.",
 } as const;
 
-/** The note attached to the directly attributed organic views in agent output. */
+/** The note attached to the directly attributed organic views in agent output. @public Published by the standalone SDK. */
 export const YOUTUBE_DIRECT_ORGANIC_VIEWS_NOTE =
 	"organic views directly attributed: continued views the ad account credits to this campaign by click date, provisional for two days; not YouTube's channel view count and not proof of overall organic growth";

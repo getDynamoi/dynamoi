@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { strictStruct } from "../wire-collections.js";
 import {
 	enumWire,
@@ -13,6 +14,7 @@ import {
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 
+/** @public Published by the standalone SDK. */
 export const AudienceExportQuerySchema = strictStruct({
 	start: optionalWire(WireIsoDate),
 	end: optionalWire(WireIsoDate),
@@ -57,6 +59,7 @@ export const AudienceExportQuerySchema = strictStruct({
 	),
 });
 
+/** @public Published by the standalone SDK. */
 export const AudienceExportInputSchema = extendWire(AudienceExportQuerySchema, {
 	artistId: formatWire(Schema.String, WireUuid),
 });

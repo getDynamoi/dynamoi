@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as SchemaGetter from "effect/SchemaGetter";
@@ -245,6 +246,10 @@ export function formatWireImpl<From extends Schema.Top, To extends Schema.Top>(
 	)(from);
 }
 
+function isRecordObject(value: unknown): value is Record<PropertyKey, unknown> {
+	return typeof value === "object" && value !== null;
+}
+
 export function recordWireImpl<
 	Key extends Schema.Record.Key & Schema.Codec<PropertyKey, unknown>,
 	Value extends Schema.Constraint,
@@ -281,13 +286,16 @@ export function recordWireImpl<
 			);
 		}),
 	).pipe(
-		Schema.decodeTo(record, {
+		Schema.decodeTo<
+			Schema.Constraint & { readonly ast: typeof record.ast },
+			typeof Schema.Unknown
+		>(record, {
 			decode: SchemaGetter.transform((input) => {
-				const source = input as Record<PropertyKey, unknown>;
+				if (!isRecordObject(input)) return input;
 				// Explicit undefined for absent finite keys preserves value-schema defaults and required output keys.
 				return Object.fromEntries(
-					(fields ?? inputKeys(source)).map((name) => [name, source[name]]),
-				) as (typeof record)["Encoded"];
+					(fields ?? inputKeys(input)).map((name) => [name, input[name]]),
+				);
 			}),
 			encode: SchemaGetter.passthrough(),
 		}),

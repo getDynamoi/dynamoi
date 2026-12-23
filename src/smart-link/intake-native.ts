@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { strictStruct, mutableArray } from "../wire-collections.js";
 import { NonNegativeInteger } from "../integer-wire.js";
 import {
@@ -41,6 +42,7 @@ export const BulkSmartLinkRequestSchema = strictStruct({
 	...CatalogPlanFields,
 });
 
+/** @public Published by the standalone SDK. */
 export const BulkSmartLinkTargetSchema = strictStruct({
 	existing: Schema.Boolean,
 	releaseName: Schema.String,
@@ -48,6 +50,7 @@ export const BulkSmartLinkTargetSchema = strictStruct({
 	artworkUrl: optionalWire(nullableWire(WireUrl)),
 });
 
+/** @public Published by the standalone SDK. */
 export const BulkSmartLinkItemSchema = strictStruct({
 	message: nullableWire(Schema.String),
 	playLinkId: nullableWire(Schema.String),
@@ -57,6 +60,7 @@ export const BulkSmartLinkItemSchema = strictStruct({
 	artworkUrl: optionalWire(nullableWire(WireUrl)),
 });
 
+/** @public Published by the standalone SDK. */
 export const BulkSmartLinkWorkspaceSchema = Schema.Union(
 	[
 		strictStruct({
@@ -69,6 +73,7 @@ export const BulkSmartLinkWorkspaceSchema = Schema.Union(
 	{ mode: "oneOf" },
 ).annotate({ "x-dynamoi-oneOf": true });
 
+/** @public Published by the standalone SDK. */
 export const BulkSmartLinkReceiptSchema = Schema.Struct({
 	artistId: nullableWire(Schema.String),
 	clientRequestId: nullableWire(Schema.String),
@@ -79,6 +84,7 @@ export const BulkSmartLinkReceiptSchema = Schema.Struct({
 	spotifyArtistUrl: nullableWire(Schema.String),
 });
 
+/** @public Published by the standalone SDK. */
 export const BulkSmartLinkResponseSchema = strictStruct({
 	receipt: optionalWire(BulkSmartLinkReceiptSchema),
 	settlement: optionalWire(Schema.Literal("expired_before_execution")),

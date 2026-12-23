@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { strictStruct } from "../wire-collections.js";
 import {
 	nullableWire,
@@ -9,8 +10,10 @@ import {
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 
+/** @public Published by the standalone SDK. */
 export const ACCOUNT_NAME_MAX_LENGTH = 100;
 
+/** @public Published by the standalone SDK. */
 export const AccountProfileInputSchema = refineWire(
 	strictStruct({
 		confirm: optionalWire(Schema.Boolean),

@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { strictStruct, mutableArray } from "../wire-collections.js";
 import { NonNegativeInteger, PositiveInteger } from "../integer-wire.js";
 import {
@@ -31,6 +32,7 @@ const MAX_SOURCE_AUDIO_BYTES = CAMPAIGN_LIMITS.MAX_SOURCE_AUDIO_BYTES;
 
 const MAX_SOURCE_AUDIO_MIB = CAMPAIGN_LIMITS.MAX_SOURCE_AUDIO_MIB;
 
+/** @public Published by the standalone SDK. */
 export const UploadedSelectionSchema = strictStruct({
 	fileName: defaultWire(Schema.String, ""),
 	fileSize: defaultWire(NonNegativeInteger, 0),
@@ -213,6 +215,7 @@ export const SmartCampaignCreativeInputSchema = refineWire(
 	},
 );
 
+/** @public Published by the standalone SDK. */
 export const GeneratedCreativeSchema = strictStruct({
 	clipDurationSeconds: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0)),
 	clipStartSeconds: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0)),
@@ -230,6 +233,7 @@ const CountrySchema = strictStruct({
 	name: minWire(Schema.String, 1),
 });
 
+/** @public Published by the standalone SDK. */
 export const LocationOutputSchema = strictStruct({
 	activeStep: enumWire(["location", "adCopy"]),
 	availableCountries: optionalWire(mutableArray(CountrySchema)),
@@ -251,6 +255,7 @@ export const LocationOutputSchema = strictStruct({
 	updatedAt: WireIsoDateTime(),
 });
 
+/** @public Published by the standalone SDK. */
 export const MediaUploadResultSchema = Schema.Union([
 	strictStruct({
 		expiresAt: WireIsoDateTime(),
@@ -278,6 +283,7 @@ export const MediaUploadResultSchema = Schema.Union([
 	strictStruct({ ok: Schema.Literal(true) }),
 ]);
 
+/** @public Shared with the standalone SDK projection. */
 export const SmartCampaignCreativeOutputSchema = strictStruct({
 	budgetDraft: optionalWire(recordWire(Schema.String, Schema.Unknown)),
 	campaignId: WireUuid,

@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import * as Schema from "effect/Schema";
 import { WireSchemaError } from "./errors.js";
 import {
@@ -28,6 +29,17 @@ export function wireProjection(schema: unknown) {
 	return { input, output, transforming };
 }
 
+function isLegacyOwner(
+	schema: unknown,
+): schema is { toJSONSchema(options: unknown): Json } {
+	return (
+		schema !== null &&
+		typeof schema === "object" &&
+		"toJSONSchema" in schema &&
+		typeof schema.toJSONSchema === "function"
+	);
+}
+
 export function compileWireJsonSchema(
 	schema: unknown,
 	options: {
@@ -37,14 +49,9 @@ export function compileWireJsonSchema(
 	} = {},
 ): Json {
 	if (!Schema.isSchema(schema)) {
-		if (
-			!schema ||
-			typeof schema !== "object" ||
-			!("toJSONSchema" in schema) ||
-			typeof schema.toJSONSchema !== "function"
-		)
+		if (!isLegacyOwner(schema))
 			throw new WireSchemaError({ message: "Unknown wire schema owner" });
-		return schema.toJSONSchema(options) as Json;
+		return schema.toJSONSchema(options);
 	}
 	const io = options.io ?? "output";
 	// The existing Zod contracts describe the checked value domain, including
@@ -56,7 +63,7 @@ export function compileWireJsonSchema(
 	return renameWireReferences(
 		{
 			$schema: "https://json-schema.org/draft/2020-12/schema",
-			...(wireSpelling(document.schema, io) as Json),
+			...wireSpelling(document.schema, io),
 			...(Object.keys(document.definitions).length
 				? {
 						$defs: Object.fromEntries(
@@ -74,5 +81,5 @@ export function compileWireJsonSchema(
 				"__schema" + index,
 			]),
 		),
-	) as Json;
+	);
 }

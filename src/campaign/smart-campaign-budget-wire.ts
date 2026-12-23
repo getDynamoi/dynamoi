@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import {
 	CampaignDailyMaximumStatusSchema,
 	MobileCampaignBudgetPresentationSchema,
@@ -17,6 +18,7 @@ import {
 	MinorAmountSchema as MobileMinorAmountSchema,
 } from "./list.js";
 
+/** @public Published by the standalone SDK. */
 export const MobileSmartCampaignBudgetTypeSchema = enumWire(["DAILY", "TOTAL"]);
 
 const budgetDraft = Schema.Struct({
@@ -29,8 +31,10 @@ const budgetDraft = Schema.Struct({
 	endDateLabel: optionalWire(nullableWire(Schema.String)),
 });
 
+/** @public Published by the standalone SDK. */
 export const MobileSmartCampaignUuidSchema = WireUuid;
 
+/** @public Published by the standalone SDK. */
 export const MobileSmartCampaignRevisionSchema = WireIsoDateTime();
 
 const budgetResponse = Schema.Struct({
@@ -56,10 +60,12 @@ const budgetResponse = Schema.Struct({
 });
 
 // Keep the public codecs' original declaration surface. Native projections derive from the concrete schema.
+/** @public Published by the standalone SDK. */
 export type SmartBudgetOutput = typeof budgetResponse.Type;
 type PublishedBudgetSchema = Schema.Struct<
 	Record<string, Schema.Codec<unknown, unknown>>
 >;
+/** @public Published by the standalone SDK. */
 export const MobileSmartCampaignBudgetDraftSchema: PublishedBudgetSchema =
 	budgetDraft;
 export const MobileSmartCampaignBudgetResponseSchema: PublishedBudgetSchema =

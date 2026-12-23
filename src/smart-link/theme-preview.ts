@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { strictStruct } from "../wire-collections.js";
 import { PositiveInteger, NonNegativeInteger } from "../integer-wire.js";
 import { maxWire, minWire, optionalWire, trimWire } from "../wire-schema.js";
@@ -5,6 +6,7 @@ import * as Schema from "effect/Schema";
 
 const sampleText = maxWire(minWire(trimWire(Schema.String), 1), 80);
 
+/** @public Published by the standalone SDK. */
 export const MobileArtistThemePreviewResponseSchema = Schema.Struct({
 	html: Schema.String,
 	releaseTitle: Schema.String,

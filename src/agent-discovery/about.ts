@@ -1,6 +1,8 @@
+// @generated from shared public contracts. Do not edit.
 import { optionalWire } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 
+/** @public Published by the standalone SDK. */
 export const AgentAboutLinksSchema = Schema.Struct({
 	dashboard: Schema.String,
 	pricing: optionalWire(Schema.String),
@@ -8,12 +10,14 @@ export const AgentAboutLinksSchema = Schema.Struct({
 	support: Schema.String,
 });
 
+/** @public Published by the standalone SDK. */
 export const AgentAboutDataSchema = Schema.Struct({
 	links: AgentAboutLinksSchema,
 	markdown: Schema.String,
 	summary: Schema.String,
 });
 
+/** @public Published by the standalone SDK. */
 export const AgentAboutResponseSchema = Schema.Struct({
 	status: Schema.Literal("success"),
 	data: AgentAboutDataSchema,

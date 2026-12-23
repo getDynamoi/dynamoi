@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import {
 	WireIsoDateTime,
 	wireJsonSchema,
@@ -20,6 +21,24 @@ function optionalValues(ast: SchemaAST.AST): SchemaAST.AST {
 	] as const;
 	let current = ast;
 	switch (ast._tag) {
+		case "Any":
+		case "BigInt":
+		case "Boolean":
+		case "Declaration":
+		case "Enum":
+		case "Literal":
+		case "Never":
+		case "Null":
+		case "Number":
+		case "ObjectKeyword":
+		case "String":
+		case "Symbol":
+		case "TemplateLiteral":
+		case "Undefined":
+		case "UniqueSymbol":
+		case "Unknown":
+		case "Void":
+			break;
 		case "Objects":
 			current = new SchemaAST.Objects(
 				ast.propertySignatures.map(
@@ -94,6 +113,8 @@ function schemaFromJson(json: JsonSchema.JsonSchema): Schema.Codec<unknown> {
 /** Preserve the published date-time conjunction of the output importer. */
 function mcpOutputJsonSchema(schema: WireSchema) {
 	const dateTime = wireJsonSchema(WireIsoDateTime({ offset: true }));
+	function project(value: JsonSchema.JsonSchema): JsonSchema.JsonSchema;
+	function project(value: unknown): unknown;
 	function project(value: unknown): unknown {
 		if (Array.isArray(value)) return value.map(project);
 		if (!value || typeof value !== "object") return value;
@@ -120,5 +141,5 @@ function mcpOutputJsonSchema(schema: WireSchema) {
 export function outputSchemaFromWire(
 	schema: WireSchema,
 ): Schema.Codec<unknown> {
-	return schemaFromJson(mcpOutputJsonSchema(schema) as JsonSchema.JsonSchema);
+	return schemaFromJson(mcpOutputJsonSchema(schema));
 }

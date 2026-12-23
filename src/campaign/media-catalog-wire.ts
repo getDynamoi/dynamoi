@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { NonNegativeInteger } from "../integer-wire.js";
 import {
 	enumWire,
@@ -22,6 +23,7 @@ export const MobileMediaCatalogQuerySchema = Schema.Struct({
 	source: enumWire(["facebook", "instagram", "uploads"]),
 });
 
+/** @public Published by the standalone SDK. */
 export const MobileMediaCatalogItemSchema = Schema.Struct({
 	createdAt: optionalWire(nullableWire(Schema.String)),
 	eligibleForPromotion: nullableWire(Schema.Boolean),

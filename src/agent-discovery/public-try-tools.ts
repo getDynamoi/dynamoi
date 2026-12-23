@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import * as Schema from "effect/Schema";
 import { maxWire, minWire, trimWire } from "../wire-schema.js";
 
@@ -46,6 +47,7 @@ export const PUBLIC_SPOTIFY_POPULARITY_CONTRACT = {
 	},
 } as const;
 
+/** @public Shared with the standalone SDK projection. */
 export const PUBLIC_YOUTUBE_CHANNEL_AUDIT_CONTRACT = {
 	capabilityId: "agent_public_youtube_channel_audit",
 	kind: "query",

@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { strictStruct, mutableArray } from "../wire-collections.js";
 import { addWireIssue } from "../shared-schemas.js";
 import { NonNegativeInteger, PositiveInteger } from "../integer-wire.js";
@@ -35,8 +36,10 @@ import type { GetCampaignReadinessData } from "../types.js";
 
 import { YouTubeChannelDataSchema } from "./youtube-channel-data-schema.js";
 
+/** @public Shared with the standalone SDK projection. */
 export const SmartCampaignRecoverySelectionSchema =
 	SMART_CAMPAIGN_SUBMISSION_CONTRACT.recoverySelectionSchema;
+/** @public Shared with the standalone SDK projection. */
 export const SmartCampaignRecoverySchema =
 	SMART_CAMPAIGN_SUBMISSION_CONTRACT.recoverySchema;
 export const SmartCampaignLaunchProjectionSchema =
@@ -60,7 +63,7 @@ const ResultNextActionSchema = strictStruct({
 	kind: enumWire(["provide_input", "read_status", "reconnect", "handoff"]),
 	reason: optionalWire(maxWire(minWire(trimWire(Schema.String), 1), 240)),
 });
-/** Optional, additive recovery metadata for error envelopes. */
+/** Optional, additive recovery metadata for error envelopes. @public Shared with the standalone SDK projection. */
 export const ResultErrorRecoverySchema = strictStruct({
 	code: optionalWire(ResultErrorCodeSchema),
 	draftId: optionalWire(formatWire(Schema.String, WireUuid)),
@@ -79,7 +82,7 @@ export const ResultErrorRecoverySchema = strictStruct({
 /**
  * Retryable recovery is reserved for a bounded rate-limit wait. Producers are
  * responsible for confirming that retrying their operation is safe to repeat.
- */
+ @public Shared with the standalone SDK projection. */
 export function addRecoverySafetyIssues(
 	value: (typeof ResultErrorRecoverySchema)["Type"],
 	context: WireRefinementContext,
@@ -154,6 +157,7 @@ const MoneyDisplayOutputSchema = superRefineWire(
 		}
 	},
 );
+/** @public Shared with the standalone SDK projection. */
 export function createOutputEnvelopeSchema(
 	dataSchema: Schema.Codec<unknown, unknown>,
 	options?: {
@@ -464,6 +468,7 @@ const LaunchCampaignDataOutputSchema = strictStruct({
 		),
 	),
 });
+/** @public Shared with the standalone SDK projection. */
 export const TeamOutputEnvelopeSchema = createOutputEnvelopeSchema(
 	AnyToolDataOutputSchema,
 	{ allowPartial: true, team: true },
@@ -475,6 +480,7 @@ export const AnyOutputEnvelopeSchema = createOutputEnvelopeSchema(
 const CampaignEndDateOutputSchema = Schema.String.annotate({
 	description: "Last day ads run",
 });
+/** @public Shared with the standalone SDK projection. */
 export const GetCampaignOutputEnvelopeSchema = createOutputEnvelopeSchema(
 	passthroughWire(
 		Schema.Struct({
@@ -519,6 +525,7 @@ export const CampaignBudgetPreviewDataSchema = strictStruct({
 		]),
 	}),
 });
+/** @public Shared with the standalone SDK projection. */
 export const UpdateCampaignOutputEnvelopeSchema = createOutputEnvelopeSchema(
 	Schema.Union([
 		CampaignBudgetPreviewDataSchema,
@@ -605,16 +612,19 @@ export const UpdateCampaignOutputEnvelopeSchema = createOutputEnvelopeSchema(
 	]),
 	{ allowPartial: true },
 );
+/** @public Shared with the standalone SDK projection. */
 export const ListMediaAssetsOutputEnvelopeSchema = createOutputEnvelopeSchema(
 	Schema.Union([
 		ListMediaAssetsDataOutputSchema,
 		ListMediaAssetsSummaryOutputSchema,
 	]),
 );
+/** @public Shared with the standalone SDK projection. */
 export const LaunchCampaignOutputEnvelopeSchema = createOutputEnvelopeSchema(
 	LaunchCampaignDataOutputSchema,
 	{ launch: true },
 );
+/** @public Shared with the standalone SDK projection. */
 export const ManageYoutubeDraftOutputEnvelopeSchema = strictWire(
 	createOutputEnvelopeSchema(
 		Schema.Union([
@@ -652,6 +662,7 @@ export const ManageYoutubeDraftOutputEnvelopeSchema = strictWire(
 		{ unsafePreserveChecks: true },
 	),
 );
+/** @public Shared with the standalone SDK projection. */
 export const ListAvailableCountriesOutputEnvelopeSchema =
 	createOutputEnvelopeSchema(
 		Schema.Union([
@@ -659,6 +670,7 @@ export const ListAvailableCountriesOutputEnvelopeSchema =
 			SummaryCountOutputSchema,
 		]),
 	);
+/** @public Shared with the standalone SDK projection. */
 export const GetCampaignReadinessOutputEnvelopeSchema =
 	createOutputEnvelopeSchema(
 		Schema.Union([
@@ -666,15 +678,19 @@ export const GetCampaignReadinessOutputEnvelopeSchema =
 			SummaryWarningsActionsOutputSchema,
 		]),
 	);
+/** @public Shared with the standalone SDK projection. */
 export const GetYouTubeChannelDataOutputEnvelopeSchema =
 	createOutputEnvelopeSchema(YouTubeChannelDataSchema);
+/** @public Shared with the standalone SDK projection. */
 export const CreateSmartLinkFromSpotifyOutputEnvelopeSchema =
 	createOutputEnvelopeSchema(CreateSmartLinkFromSpotifyDataOutputSchema);
+/** @public Shared with the standalone SDK projection. */
 export const CreateSmartLinksFromSpotifyArtistOutputEnvelopeSchema =
 	createOutputEnvelopeSchema(CreateSmartLinksFromSpotifyArtistDataOutputSchema);
 export const ContactSupportDataSchema =
 	SUPPORT_REQUEST_CONTRACT.mobile.responseSchema;
 export type ContactSupportData = (typeof ContactSupportDataSchema)["Type"];
+/** @public Shared with the standalone SDK projection. */
 export const ContactSupportOutputEnvelopeSchema = createOutputEnvelopeSchema(
 	ContactSupportDataSchema,
 );
@@ -683,9 +699,11 @@ export const SendFeedbackDataSchema = strictStruct({
 	status: Schema.Literal("recorded"),
 });
 export type SendFeedbackData = (typeof SendFeedbackDataSchema)["Type"];
+/** @public Shared with the standalone SDK projection. */
 export const SendFeedbackOutputEnvelopeSchema = createOutputEnvelopeSchema(
 	SendFeedbackDataSchema,
 );
+/** @public Shared with the standalone SDK projection. */
 export const ListSmartLinksOutputEnvelopeSchema = createOutputEnvelopeSchema(
 	Schema.Union([
 		ListSmartLinksDataOutputSchema,
@@ -694,6 +712,7 @@ export const ListSmartLinksOutputEnvelopeSchema = createOutputEnvelopeSchema(
 );
 export { ResumeFundingDataSchema };
 export type GetResumeFundingData = (typeof ResumeFundingDataSchema)["Type"];
+/** @public Shared with the standalone SDK projection. */
 export const GetResumeFundingOutputEnvelopeSchema = createOutputEnvelopeSchema(
 	Schema.Union([
 		ResumeFundingDataSchema,

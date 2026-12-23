@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { strictStruct } from "../wire-collections.js";
 import {
 	enumWire,
@@ -16,6 +17,7 @@ import {
 	SmartLinkTrackingInputFields,
 } from "./smart-link-wire.js";
 
+/** @public Published by the standalone SDK. */
 export const DynamoiSmartLinkControlsInputSchema = strictStruct({
 	...CatalogPlanFields,
 	action: enumWire([

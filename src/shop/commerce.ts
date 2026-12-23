@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { SHOP_AGENT_TOOL_DEFINITIONS } from "./shop-agent-wire.js";
 
 export const SHOP_ORDERS_CONTRACT = {

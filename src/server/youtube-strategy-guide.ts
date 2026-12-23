@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { safeParseWire } from "../wire-schema.js";
 import { SMART_CAMPAIGN_SUBMISSION_CONTRACT } from "../campaign/submission.js";
 export const YOUTUBE_CAMPAIGN_STRATEGIES_RESOURCE_URI =
@@ -137,6 +138,7 @@ const RESULT_TIMING = {
 		"The ad network learns for about 7-14 days after launch or a strategy change. Delivery and cost swing during this time; do not give a verdict in the first week.",
 	missingData: "Missing days are unknown, not zero.",
 } as const;
+/** @public Shared with the standalone SDK projection. */
 export function buildYouTubeCampaignStrategiesGuide() {
 	return {
 		playlistWaterfall: PLAYLIST_WATERFALL,

@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { strictStruct, mutableArray } from "../wire-collections.js";
 import {
 	enumWire,
@@ -12,6 +13,7 @@ import * as Schema from "effect/Schema";
 import { WIRE_CATALOG_CURRENCIES } from "./list.js";
 import { MetaAnalyticsDataSchema } from "./meta-analytics-wire.js";
 
+/** @public Published by the standalone SDK. */
 export const MetaCampaignGroupsRequestSchema = strictStruct({
 	campaignGroups: maxWire(
 		minWire(mutableArray(maxWire(minWire(mutableArray(WireUuid), 1), 20)), 1),
@@ -25,17 +27,20 @@ export const MetaCampaignGroupsInputSchema = strictWire(
 	extendWire(MetaCampaignGroupsRequestSchema, { artistId: WireUuid }),
 );
 
+/** @public Published by the standalone SDK. */
 export const MetaAnalyticsFreshnessSchema = Schema.Struct({
 	_fetchedAtUTC: Schema.String,
 	_nextRefreshAtUTC: Schema.String,
 });
 
+/** @public Published by the standalone SDK. */
 export const MetaCampaignGroupSchema = Schema.Struct({
 	campaignIds: mutableArray(Schema.String),
 	data: MetaAnalyticsDataSchema,
 	freshness: MetaAnalyticsFreshnessSchema,
 });
 
+/** @public Published by the standalone SDK. */
 export const MetaCampaignGroupsResponseSchema = Schema.Struct({
 	currency: Schema.Literal(WIRE_CATALOG_CURRENCIES[0]),
 	start: Schema.String,

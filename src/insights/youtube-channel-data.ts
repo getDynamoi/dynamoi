@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { strictStruct, mutableArray } from "../wire-collections.js";
 import { addWireIssue } from "../shared-schemas.js";
 import {
@@ -21,6 +22,7 @@ import {
 	YouTubeStrategyKeySchema,
 } from "../campaign/submission.js";
 
+/** @public Published by the standalone SDK. */
 export const MOBILE_YOUTUBE_CHANNEL_DATASETS = [
 	"channel_daily",
 	"video_daily",
@@ -35,30 +37,40 @@ export const MOBILE_YOUTUBE_CHANNEL_DATASETS = [
 	"video_catalog",
 ] as const;
 
+/** @public Published by the standalone SDK. */
 export const MOBILE_YOUTUBE_CHANNEL_DATA_DEFAULT_LIMIT = 500;
 
+/** @public Published by the standalone SDK. */
 export const MOBILE_YOUTUBE_CHANNEL_DATA_MAX_LIMIT = 1000;
 
+/** @public Published by the standalone SDK. */
 export const MOBILE_YOUTUBE_CHANNEL_DATA_MAX_RANGE_DAYS = 400;
 
+/** @public Published by the standalone SDK. */
 export const MOBILE_YOUTUBE_CHANNEL_DATA_MAX_VIDEO_IDS = 50;
 
+/** @public Published by the standalone SDK. */
 export const MobileYouTubeChannelDatasetSchema = enumWire(
 	MOBILE_YOUTUBE_CHANNEL_DATASETS,
 );
 
+/** @public Published by the standalone SDK. */
 export function inclusiveDaySpan(start: string, end: string): number {
 	const startMs = Date.parse(`${start}T00:00:00.000Z`);
 	const endMs = Date.parse(`${end}T00:00:00.000Z`);
 	return Math.round((endMs - startMs) / 86400000) + 1;
 }
 
+/** @public Published by the standalone SDK. */
 export const nullableString = nullableWire(Schema.String);
 
+/** @public Published by the standalone SDK. */
 export const nullableInt = nullableWire(Schema.Finite.check(Schema.isInt()));
 
+/** @public Published by the standalone SDK. */
 export const nullableNumber = nullableWire(Schema.Finite);
 
+/** @public Published by the standalone SDK. */
 export const MobileYouTubeChannelDataCoverageSchema = Schema.Struct({
 	// Optional for shipped clients and older served responses; native never infers these decisions.
 	freshness: optionalWire(enumWire(["empty", "stale", "pending", "current"])),
@@ -75,11 +87,13 @@ export const MobileYouTubeChannelDataCoverageSchema = Schema.Struct({
 	revenueThroughDay: nullableString,
 });
 
+/** @public Published by the standalone SDK. */
 export const MobileYouTubeChannelDataPromotedVideoSchema = Schema.Struct({
 	playlistId: nullableString,
 	videoId: Schema.String,
 });
 
+/** @public Published by the standalone SDK. */
 export const MobileYouTubeChannelDataCampaignSchema = Schema.Struct({
 	campaignId: Schema.String,
 	createdAt: Schema.String,
@@ -90,6 +104,7 @@ export const MobileYouTubeChannelDataCampaignSchema = Schema.Struct({
 	title: nullableString,
 });
 
+/** @public Published by the standalone SDK. */
 export const MobileYouTubeAdsenseFormatSchema = Schema.Struct({
 	revenueUsd: nullableNumber,
 	/** AdSense per 1,000 views. */
@@ -97,12 +112,14 @@ export const MobileYouTubeAdsenseFormatSchema = Schema.Struct({
 	views: nullableInt,
 });
 
+/** @public Published by the standalone SDK. */
 export const MobileYouTubeAdsenseFormatsSchema = Schema.Struct({
 	longForm: MobileYouTubeAdsenseFormatSchema,
 	shorts: MobileYouTubeAdsenseFormatSchema,
 	throughDay: Schema.String,
 });
 
+/** @public Published by the standalone SDK. */
 export const MobileYouTubeAdsenseRecoverySchema = Schema.Struct({
 	/** The extra exceeds `swingUsd`, the baseline's usual swings. */
 	aboveSwing: nullableWire(Schema.Boolean),
@@ -122,6 +139,7 @@ export const MobileYouTubeAdsenseRecoverySchema = Schema.Struct({
 	),
 });
 
+/** @public Published by the standalone SDK. */
 export const MobileYouTubeAdsenseCampaignSchema = Schema.Struct({
 	billedUsd: Schema.Finite,
 	campaignId: Schema.String,
@@ -133,6 +151,7 @@ export const MobileYouTubeAdsenseCampaignSchema = Schema.Struct({
 	title: nullableString,
 });
 
+/** @public Published by the standalone SDK. */
 export const MobileYouTubeAdsenseCountrySchema = Schema.Struct({
 	adsensePerAdPlaybackUsd: nullableNumber,
 	code: Schema.String,
@@ -144,6 +163,7 @@ export const MobileYouTubeAdsenseCountrySchema = Schema.Struct({
 	targeted: Schema.Boolean,
 });
 
+/** @public Published by the standalone SDK. */
 export const MobileYouTubeAdsenseSchema = Schema.Struct({
 	campaigns: mutableArray(MobileYouTubeAdsenseCampaignSchema),
 	countries: mutableArray(MobileYouTubeAdsenseCountrySchema),
@@ -264,6 +284,7 @@ const YouTubeVideoIdSchema = Schema.String.check(
 	}),
 );
 
+/** @public Published by the standalone SDK. */
 export const DynamoiGetYouTubeChannelDataInputSchema = superRefineWire(
 	strictStruct({
 		artistId: formatWire(Schema.String, WireUuid),

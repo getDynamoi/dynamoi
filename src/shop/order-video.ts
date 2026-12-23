@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { strictStruct } from "../wire-collections.js";
 import { addWireIssue } from "../shared-schemas.js";
 import {
@@ -15,6 +16,7 @@ import {
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 
+/** @public Published by the standalone SDK. */
 export const ShopAttachVideoRequestSchema = strictStruct({
 	shopOrderId: maxWire(minWire(trimWire(Schema.String), 1), 255),
 	youtubeUrl: maxWire(minWire(trimWire(Schema.String), 1), 500),
@@ -23,6 +25,7 @@ export const ShopAttachVideoRequestSchema = strictStruct({
 	expectedOrderState: optionalWire(Schema.String),
 });
 
+/** @public Published by the standalone SDK. */
 export const ShopReplaceVideoRequestSchema = extendWire(
 	ShopAttachVideoRequestSchema,
 	{
@@ -37,6 +40,7 @@ export const ShopVideoDestinationSchema = strictStruct({
 	organizationSlug: Schema.String,
 });
 
+/** @public Published by the standalone SDK. */
 export const ShopVideoResponseSchema = superRefineWire(
 	strictStruct({
 		phase: enumWire(["preview", "confirmed"]),
@@ -89,6 +93,7 @@ function videoContract<
 	} as const;
 }
 
+/** @public Shared with the standalone SDK projection. */
 export const SHOP_ATTACH_VIDEO_CONTRACT = videoContract(
 	"dynamoi_attach_shop_order_video",
 	"Attach Shop Order Video",
@@ -97,6 +102,7 @@ export const SHOP_ATTACH_VIDEO_CONTRACT = videoContract(
 		artistId: maxWire(minWire(Schema.String, 1), 255),
 	}),
 );
+/** @public Shared with the standalone SDK projection. */
 export const SHOP_REPLACE_VIDEO_CONTRACT = videoContract(
 	"dynamoi_replace_shop_promotion_video",
 	"Replace Shop Promotion Video",

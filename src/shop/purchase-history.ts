@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { strictStruct, mutableArray } from "../wire-collections.js";
 import { NonNegativeInteger } from "../integer-wire.js";
 import {
@@ -16,6 +17,7 @@ export const ShopHistoryCursorSchema = strictStruct({
 	orderId: maxWire(minWire(Schema.String, 1), 255),
 });
 
+/** @public Published by the standalone SDK. */
 export const ShopHistoryRequestSchema = strictStruct({
 	locale: maxWire(minWire(Schema.String, 2), 30),
 	selectedOrderId: defaultWire(nullableWire(maxWire(Schema.String, 255)), null),
@@ -41,6 +43,7 @@ export const ShopPurchaseRowSchema = strictStruct({
 	isSelected: Schema.Boolean,
 });
 
+/** @public Published by the standalone SDK. */
 export const ShopHistoryResponseSchema = strictStruct({
 	nextCursor: nullableWire(ShopHistoryCursorSchema),
 	rows: maxWire(mutableArray(ShopPurchaseRowSchema), 10),

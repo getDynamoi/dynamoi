@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { strictStruct, mutableArray } from "../wire-collections.js";
 import {
 	enumWire,
@@ -13,6 +14,7 @@ import {
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 
+/** @public Shared with the standalone SDK projection. */
 export const DynamoiListMediaAssetsInputSchema = strictStruct({
 	artistId: formatWire(Schema.String, WireUuid),
 	cursor: optionalWire(Schema.String),
@@ -23,17 +25,20 @@ export const DynamoiListMediaAssetsInputSchema = strictStruct({
 	),
 });
 
+/** @public Published by the standalone SDK. */
 export const MediaModerationQuerySchema = omitWire(
 	DynamoiListMediaAssetsInputSchema,
 	{ artistId: true, format: true },
 );
 
+/** @public Published by the standalone SDK. */
 export const MediaModerationInputSchema = strictWire(
 	extendWire(MediaModerationQuerySchema, {
 		artistId: formatWire(Schema.String, WireUuid),
 	}),
 );
 
+/** @public Published by the standalone SDK. */
 export const MediaModerationReceiptSchema = Schema.Struct({
 	assetId: Schema.String,
 	fileType: nullableWire(Schema.String),
@@ -67,6 +72,7 @@ export const MediaModerationReceiptSchema = Schema.Struct({
 	summary: Schema.Null,
 });
 
+/** @public Published by the standalone SDK. */
 export const MediaModerationAssetSchema = Schema.Struct({
 	id: Schema.String,
 	createdAt: Schema.String,

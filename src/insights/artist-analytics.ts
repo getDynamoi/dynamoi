@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { strictStruct, mutableArray } from "../wire-collections.js";
 import { NonNegativeInteger } from "../integer-wire.js";
 import {
@@ -34,6 +35,7 @@ const MobileAnalyticsReleaseTypeSchema = enumWire([
 	"unknown",
 ]);
 
+/** @public Published by the standalone SDK. */
 export const DynamoiGetArtistAnalyticsInputSchema = strictStruct({
 	artistId: formatWire(Schema.String, WireUuid),
 	dateRange: optionalWire(DateRangeSchema),
@@ -41,6 +43,7 @@ export const DynamoiGetArtistAnalyticsInputSchema = strictStruct({
 	granularity: optionalWire(enumWire(["TOTAL", "DAILY"])),
 });
 
+/** @public Published by the standalone SDK. */
 export const MobileSmartLinkAnalyticsSummaryResponseSchema = Schema.Struct({
 	byCountry: mutableArray(MobileAnalyticsCountryPointSchema),
 	byService: mutableArray(MobileAnalyticsServicePointSchema),

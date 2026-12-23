@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { AUDIENCE_ROWS_EXPORT_CONTRACT } from "../insights/audience-export.js";
 import { AUDIENCE_ANALYTICS_CONTRACT } from "../insights/audience-analytics.js";
 import {
@@ -8,6 +9,7 @@ import { DYNAMOI_SCORE_MCP } from "../insights/dynamoi-score.js";
 import { GROWTH_AUDIT_CONTRACT } from "../insights/growth-audit.js";
 import { PLAYLIST_ANALYTICS_CONTRACT } from "../insights/playlist-analytics.js";
 
+/** @public Shared with the standalone SDK projection. */
 export const DYNAMOI_BETTER_AUTH_MCP_SCOPES = [
 	"dynamoi:read",
 	"dynamoi:mcp.full",
@@ -168,7 +170,7 @@ export const DYNAMOI_MCP_TOOL_SCOPES = {
  * Scopes one tool needs on a catalog. Support and feedback create persistent
  * records, so the full `/mcp` endpoint (read-only baseline) gates them behind
  * platform.write; the directory catalog keeps its single read grant.
- */
+ @public Shared with the standalone SDK projection. */
 export function getDynamoiToolScopes(
 	toolName: keyof typeof DYNAMOI_MCP_TOOL_SCOPES,
 	toolProfile: "full" | "directory" = "directory",
@@ -183,6 +185,7 @@ export function getDynamoiToolScopes(
 	return DYNAMOI_MCP_TOOL_SCOPES[toolName];
 }
 
+/** @public Shared with the standalone SDK projection. */
 export function buildWwwAuthenticateHeader(options: {
 	resourceMetadataUrl: string;
 	errorDescription?: string;

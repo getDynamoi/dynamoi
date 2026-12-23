@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { strictStruct } from "../wire-collections.js";
 import { OptionalCampaignStatusSchema } from "../shared-schemas.js";
 import { NonNegativeInteger } from "../integer-wire.js";

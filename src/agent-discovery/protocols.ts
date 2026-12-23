@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import * as Schema from "effect/Schema";
 import { strictWire, trimmedWireString } from "../wire-schema.js";
 

@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import {
 	enumWire,
 	WireUuid,
@@ -65,6 +66,7 @@ export const MEDIA_CATALOG_CONTRACT = {
 	mobile: { responseSchema: MobileMediaCatalogResponseSchema },
 } as const;
 
+/** @public Published by the standalone SDK. */
 export const MEDIA_UPLOAD_START_CONTRACT = {
 	capabilityId: "native_drafts_media",
 	kind: "command",
@@ -79,6 +81,7 @@ export const MEDIA_UPLOAD_START_CONTRACT = {
 	mobile: { responseSchema: MobileMediaUploadStartResponseSchema },
 } as const;
 
+/** @public Published by the standalone SDK. */
 export const MEDIA_UPLOAD_STATUS_CONTRACT = {
 	capabilityId: "native_drafts_media",
 	kind: "command",
@@ -93,6 +96,7 @@ export const MEDIA_UPLOAD_STATUS_CONTRACT = {
 	mobile: { responseSchema: MobileMediaUploadStatusResponseSchema },
 } as const;
 
+/** @public Published by the standalone SDK. */
 export const MEDIA_UPLOAD_COMPLETE_CONTRACT = {
 	capabilityId: "native_drafts_media",
 	kind: "command",
@@ -107,6 +111,7 @@ export const MEDIA_UPLOAD_COMPLETE_CONTRACT = {
 	mobile: { responseSchema: MobileMediaUploadCompleteResponseSchema },
 } as const;
 
+/** @public Published by the standalone SDK. */
 export const MEDIA_UPLOAD_ABORT_CONTRACT = {
 	capabilityId: "native_drafts_media",
 	kind: "command",

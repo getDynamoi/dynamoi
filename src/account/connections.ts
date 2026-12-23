@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { strictStruct } from "../wire-collections.js";
 import {
 	enumWire,
@@ -9,6 +10,7 @@ import {
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 
+/** @public Published by the standalone SDK. */
 export const input = strictStruct({
 	artistId: formatWire(Schema.String, WireUuid),
 	format: optionalWire(enumWire(["json", "summary"])),
@@ -43,6 +45,7 @@ export const META_CONNECTION_CONTRACT = {
 	},
 } as const;
 
+/** @public Shared with the standalone SDK projection. */
 export const YOUTUBE_CONNECTION_CONTRACT = {
 	capabilityId: "connected_apps",
 	kind: "command",

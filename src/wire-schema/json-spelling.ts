@@ -1,6 +1,20 @@
+// @generated from shared public contracts. Do not edit.
 import { WireSchemaError } from "./errors.js";
 
 export type Json = Record<string, unknown>;
+
+function isJsonObject(value: unknown): value is Json {
+	return value !== null && typeof value === "object";
+}
+
+function list(value: unknown): value is unknown[] {
+	return Array.isArray(value);
+}
+
+// These annotations come from the schema compiler, not application payloads.
+function fields(value: unknown): Json {
+	return isJsonObject(value) ? value : {};
+}
 
 function mergeWireConstraints(left: Json, right: Json): Json {
 	const result = { ...left };
@@ -27,10 +41,10 @@ function mergeWireConstraints(left: Json, right: Json): Json {
 
 function wireInputProjection(node: Json): Json | undefined {
 	if (node["x-dynamoi-transform-input"])
-		return node["x-dynamoi-transform-input"] as Json;
-	if (Array.isArray(node["allOf"])) {
+		return fields(node["x-dynamoi-transform-input"]);
+	if (list(node["allOf"])) {
 		for (const member of [...node["allOf"]].reverse()) {
-			if (member && typeof member === "object") {
+			if (isJsonObject(member)) {
 				const projection = wireInputProjection(member);
 				if (projection) return projection;
 			}
@@ -41,9 +55,9 @@ function wireInputProjection(node: Json): Json | undefined {
 
 function wireDefault(node: Json): { value: unknown } | undefined {
 	if (Object.hasOwn(node, "default")) return { value: node["default"] };
-	if (Array.isArray(node["allOf"])) {
+	if (list(node["allOf"])) {
 		for (const member of [...node["allOf"]].reverse()) {
-			if (member && typeof member === "object") {
+			if (isJsonObject(member)) {
 				const found = wireDefault(member);
 				if (found) return found;
 			}
@@ -83,7 +97,7 @@ function mapWireChildren(
 ) {
 	for (const key of schemaMaps) {
 		const children = node[key];
-		if (children && typeof children === "object" && !Array.isArray(children))
+		if (children && typeof children === "object" && !list(children))
 			node[key] = Object.fromEntries(
 				Object.entries(children).map(([name, child]) => [
 					key === "$defs" ? (definitions?.get(name) ?? name) : name,
@@ -93,7 +107,7 @@ function mapWireChildren(
 	}
 	for (const key of schemaLists) {
 		const children = node[key];
-		if (Array.isArray(children)) node[key] = children.map(visit);
+		if (list(children)) node[key] = children.map(visit);
 	}
 	for (const key of singleSchemas)
 		if (Object.hasOwn(node, key)) node[key] = visit(node[key]);
@@ -101,31 +115,32 @@ function mapWireChildren(
 }
 
 export function wireTransforming(value: unknown): boolean {
-	if (!value || typeof value !== "object") return false;
-	const node = value as Json;
+	if (!isJsonObject(value)) return false;
+	const node = value;
 	if (node["x-dynamoi-transforming"] === true) return true;
 	for (const key of schemaMaps) {
 		const children = node[key];
 		if (
 			children &&
 			typeof children === "object" &&
-			!Array.isArray(children) &&
+			!list(children) &&
 			Object.values(children).some(wireTransforming)
 		)
 			return true;
 	}
 	for (const key of schemaLists)
-		if (Array.isArray(node[key]) && node[key].some(wireTransforming))
-			return true;
+		if (list(node[key]) && node[key].some(wireTransforming)) return true;
 	for (const key of singleSchemas)
 		if (Object.hasOwn(node, key) && wireTransforming(node[key])) return true;
 	return false;
 }
 
 /** Legacy wire spelling only; Effect owns schema derivation and validation. */
+export function wireSpelling(value: Json, io: "input" | "output"): Json;
+export function wireSpelling(value: unknown, io: "input" | "output"): unknown;
 export function wireSpelling(value: unknown, io: "input" | "output"): unknown {
-	if (!value || typeof value !== "object") return value;
-	let raw = { ...(value as Json) };
+	if (!isJsonObject(value)) return value;
+	let raw = { ...value };
 	const transforming = wireTransforming(raw);
 	const defaultValue = wireDefault(raw);
 	const inputProjection = io === "input" ? wireInputProjection(raw) : undefined;
@@ -148,9 +163,13 @@ export function wireSpelling(value: unknown, io: "input" | "output"): unknown {
 	if (raw["x-dynamoi-undefined"] === true) {
 		delete raw["x-dynamoi-undefined"];
 		const alternatives = raw["anyOf"];
+		const last = list(alternatives) ? alternatives.at(-1) : undefined;
 		if (
-			!Array.isArray(alternatives) ||
-			JSON.stringify(alternatives.at(-1)) !== '{"type":"null"}'
+			!list(alternatives) ||
+			!isJsonObject(last) ||
+			Object.keys(last).length !== 1 ||
+			!Object.hasOwn(last, "type") ||
+			last["type"] !== "null"
 		)
 			throw new WireSchemaError({
 				message:
@@ -160,12 +179,12 @@ export function wireSpelling(value: unknown, io: "input" | "output"): unknown {
 		delete raw["anyOf"];
 		const spelled = wireSpelling(
 			kept.length === 1
-				? mergeWireConstraints(kept[0], raw)
+				? mergeWireConstraints(fields(kept[0]), raw)
 				: { ...raw, anyOf: kept },
 			io,
 		);
 		return Object.hasOwn(raw, "description")
-			? { description: raw["description"], ...(spelled as Json) }
+			? { description: raw["description"], ...fields(spelled) }
 			: spelled;
 	}
 	delete raw["x-dynamoi-group"];
@@ -174,7 +193,7 @@ export function wireSpelling(value: unknown, io: "input" | "output"): unknown {
 	const external = raw["x-dynamoi-external-schema"];
 	if (external) {
 		delete raw["x-dynamoi-external-schema"];
-		const projection = (external as Record<string, unknown>)[io] as Json;
+		const projection = fields(fields(external)[io]);
 		const combined = mergeWireConstraints(projection, raw);
 		return Object.hasOwn(raw, "default")
 			? { default: raw["default"], ...combined }
@@ -197,11 +216,9 @@ export function wireSpelling(value: unknown, io: "input" | "output"): unknown {
 		if (!owner) continue;
 		delete raw[key];
 		if (key === "x-dynamoi-transform-input" && io !== "input") continue;
-		const projection = (
-			key === "x-dynamoi-transform-input"
-				? owner
-				: (owner as Record<string, unknown>)[io]
-		) as Json;
+		const projection = fields(
+			key === "x-dynamoi-transform-input" ? owner : fields(owner)[io],
+		);
 		raw =
 			key === "x-dynamoi-transform-input"
 				? {
@@ -224,13 +241,12 @@ export function wireSpelling(value: unknown, io: "input" | "output"): unknown {
 	}
 	let node = mapWireChildren({ ...raw }, (child) => wireSpelling(child, io));
 	const conjunction = node["allOf"];
-	if (Array.isArray(conjunction)) {
+	if (list(conjunction)) {
 		const rest = [];
 		for (const child of conjunction) {
 			const current = node;
 			if (
-				child &&
-				typeof child === "object" &&
+				isJsonObject(child) &&
 				Object.keys(child).every(
 					(key) => Object.hasOwn(current, key) && child[key] === current[key],
 				)
@@ -238,8 +254,7 @@ export function wireSpelling(value: unknown, io: "input" | "output"): unknown {
 				continue;
 
 			if (
-				child &&
-				typeof child === "object" &&
+				isJsonObject(child) &&
 				Object.keys(child).every(
 					(key) =>
 						!Object.hasOwn(current, key) ||
@@ -266,15 +281,17 @@ export function wireSpelling(value: unknown, io: "input" | "output"): unknown {
 		if (rest.length) node["allOf"] = rest;
 		else delete node["allOf"];
 	}
-	if (isEnum && Array.isArray(node["anyOf"])) {
-		const values = node["anyOf"].map(
-			(member) => member.const ?? member.enum?.[0],
-		);
+	if (isEnum && list(node["anyOf"])) {
+		const values = node["anyOf"].map((member) => {
+			const entry = fields(member);
+			const options = entry["enum"];
+			return entry["const"] ?? (list(options) ? options[0] : undefined);
+		});
 		node["enum"] = values;
 		node["type"] = typeof values[0];
 		delete node["anyOf"];
 	}
-	if (!isEnum && Array.isArray(node["enum"]) && node["enum"].length === 1) {
+	if (!isEnum && list(node["enum"]) && node["enum"].length === 1) {
 		node["const"] = node["enum"][0];
 		delete node["enum"];
 	}
@@ -285,7 +302,7 @@ export function wireSpelling(value: unknown, io: "input" | "output"): unknown {
 	if (recordKey) {
 		node["propertyNames"] = recordKey;
 		const indexValues = Object.values(
-			(node["patternProperties"] ?? node["properties"] ?? {}) as Json,
+			fields(node["patternProperties"] ?? node["properties"]),
 		);
 		if (indexValues.length) node["additionalProperties"] = indexValues[0];
 		else if (
@@ -297,23 +314,22 @@ export function wireSpelling(value: unknown, io: "input" | "output"): unknown {
 		delete node["properties"];
 	}
 	if (
-		Array.isArray(node["prefixItems"]) &&
+		list(node["prefixItems"]) &&
 		node["maxItems"] === node["prefixItems"].length
 	)
 		node["items"] = false;
 	const alternatives = node["anyOf"];
 	if (
-		Array.isArray(alternatives) &&
+		list(alternatives) &&
 		alternatives.length > 1 &&
 		alternatives.every(
-			(item) =>
-				item &&
-				typeof item === "object" &&
+			(item): item is Json =>
+				isJsonObject(item) &&
 				Object.keys(item).length === 1 &&
-				typeof item.type === "string",
+				typeof item["type"] === "string",
 		)
 	) {
-		node["type"] = alternatives.map((item) => item.type);
+		node["type"] = alternatives.map((item) => item["type"]);
 		delete node["anyOf"];
 	}
 	if (node["type"] === "object") {
@@ -322,18 +338,15 @@ export function wireSpelling(value: unknown, io: "input" | "output"): unknown {
 			if (io === "input") delete node["additionalProperties"];
 			else node["additionalProperties"] = false;
 		}
-		if (Array.isArray(node["required"]) && node["properties"]) {
-			const properties = node["properties"] as Record<string, Json>;
+		if (list(node["required"]) && node["properties"]) {
+			const properties = fields(node["properties"]);
+			const requiredKeys = node["required"];
 			const required = Object.keys(properties).filter(
 				(key) =>
-					(node["required"] as unknown[]).includes(key) &&
+					requiredKeys.includes(key) &&
 					(io !== "input" ||
 						(!Object.hasOwn(properties[key] ?? {}, "default") &&
-							!wireDefault(
-								(raw["properties"] as Record<string, Json> | undefined)?.[
-									key
-								] ?? {},
-							))),
+							!wireDefault(fields(fields(raw["properties"])[key])))),
 			);
 			if (required.length) node["required"] = required;
 			else delete node["required"];
@@ -354,11 +367,10 @@ export function wireSpelling(value: unknown, io: "input" | "output"): unknown {
 
 	// Object output normalization can make a previously separate strict annotation
 	// identical to its parent. Keep only conjunction members that still add a rule.
-	if (Array.isArray(node["allOf"])) {
+	if (list(node["allOf"])) {
 		const remaining = node["allOf"].filter(
 			(child) =>
-				!child ||
-				typeof child !== "object" ||
+				!isJsonObject(child) ||
 				!Object.keys(child).every(
 					(key) => Object.hasOwn(node, key) && child[key] === node[key],
 				),
@@ -402,11 +414,19 @@ export function wireSpelling(value: unknown, io: "input" | "output"): unknown {
 }
 
 export function renameWireReferences(
+	value: Json,
+	names: ReadonlyMap<string, string>,
+): Json;
+export function renameWireReferences(
+	value: unknown,
+	names: ReadonlyMap<string, string>,
+): unknown;
+export function renameWireReferences(
 	value: unknown,
 	names: ReadonlyMap<string, string>,
 ): unknown {
-	if (!value || typeof value !== "object") return value;
-	const node = { ...(value as Json) };
+	if (!isJsonObject(value)) return value;
+	const node = { ...value };
 	if (typeof node["$ref"] === "string" && node["$ref"].startsWith("#/$defs/")) {
 		const name = node["$ref"].slice("#/$defs/".length);
 		node["$ref"] = "#/$defs/" + (names.get(name) ?? name);

@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import {
 	MobileDailyBudgetReviewSchema,
 	McpTotalRaiseResultSchema,

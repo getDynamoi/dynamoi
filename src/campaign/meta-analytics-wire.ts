@@ -1,6 +1,8 @@
+// @generated from shared public contracts. Do not edit.
 import { nullableWire, extendWire, minWire } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 
+/** @public Published by the standalone SDK. */
 export const MetaDailyMetricBaseSchema = Schema.Struct({
 	adRecallers: nullableWire(minWire(Schema.Finite.check(Schema.isInt()), 0)),
 	adRecallRate: nullableWire(minWire(Schema.Finite, 0)),
@@ -48,10 +50,12 @@ export const MetaDailyMetricBaseSchema = Schema.Struct({
 	videoPlays: nullableWire(minWire(Schema.Finite.check(Schema.isInt()), 0)),
 });
 
+/** @public Published by the standalone SDK. */
 export const MetaDailyMetricSchema = extendWire(MetaDailyMetricBaseSchema, {
 	spend: nullableWire(minWire(Schema.Finite, 0)),
 });
 
+/** @public Published by the standalone SDK. */
 export const MetaAnalyticsBaseSchema = Schema.Struct({
 	averageAdRecallRate: nullableWire(minWire(Schema.Finite, 0)),
 	averageSaveRate: nullableWire(minWire(Schema.Finite, 0)),

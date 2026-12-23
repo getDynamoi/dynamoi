@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { strictStruct, mutableArray } from "../wire-collections.js";
 import {
 	addWireIssue,
@@ -51,6 +52,7 @@ export const SmartLinkThemeSchema = enumWire([
 	"cinematic",
 ]);
 
+/** @public Shared with the standalone SDK projection. */
 export const DynamoiCreateSmartLinkFromSpotifyInputSchema = strictStruct({
 	artistId: formatWire(Schema.String, WireUuid),
 	clientRequestId: optionalWire(RequiredClientRequestIdSchema),
@@ -60,6 +62,7 @@ export const DynamoiCreateSmartLinkFromSpotifyInputSchema = strictStruct({
 	userIntentSummary: UserIntentSummarySchema,
 });
 
+/** @public Shared with the standalone SDK projection. */
 export const DynamoiCreateSmartLinksFromSpotifyArtistInputSchema = strictWire(
 	extendWire(BulkSmartLinkRequestSchema, {
 		format: optionalWire(ToolFormatSchema),
@@ -67,6 +70,7 @@ export const DynamoiCreateSmartLinksFromSpotifyArtistInputSchema = strictWire(
 	}),
 );
 
+/** @public Shared with the standalone SDK projection. */
 export const DynamoiListSmartLinksInputSchema = strictStruct({
 	artistId: formatWire(Schema.String, WireUuid),
 	cursor: optionalWire(Schema.String),
@@ -78,9 +82,11 @@ export const DynamoiListSmartLinksInputSchema = strictStruct({
 	...SmartLinkStatusFiltersSchema,
 });
 
+/** @public Shared with the standalone SDK projection. */
 export const DynamoiGetSmartLinkInputSchema =
 	SMART_LINK_ANALYTICS_CONTRACT.mcp.definition.schema;
 
+/** @public Shared with the standalone SDK projection. */
 export const DynamoiGetSmartLinkArtistSettingsInputSchema = strictStruct({
 	artistId: formatWire(Schema.String, WireUuid),
 	format: optionalWire(ToolFormatSchema),
@@ -161,6 +167,7 @@ function hasNoTrackingField(data: {
 	);
 }
 
+/** @public Shared with the standalone SDK projection. */
 export const DynamoiUpdateSmartLinkInputSchema = superRefineWire(
 	strictStruct({
 		action: enumWire(["update_description", "update_artist_settings"]),
@@ -306,9 +313,11 @@ const ArtistStudioSettingsHandlerInputSchema = superRefineWire(
 	},
 );
 
+/** @public Shared with the standalone SDK projection. */
 export const DynamoiUpdateSmartLinkArtistHubSettingsInputSchema =
 	ArtistStudioSettingsHandlerInputSchema;
 
+/** @public Shared with the standalone SDK projection. */
 export const DynamoiUpdateSmartLinkReleaseSettingsInputSchema = superRefineWire(
 	strictStruct({
 		clientRequestId: ClientRequestIdSchema,
@@ -403,6 +412,7 @@ export const UPDATE_SMART_LINK_DEFINITION = {
 	title: "Update Smart Link",
 } as const;
 
+/** @public Shared with the standalone SDK projection. */
 export const UPDATE_SMART_LINK_DESCRIPTION_DEFINITION = {
 	description:
 		"Use this when the user wants to update one Smart Link's public description. This tool only changes that link's description; it cannot change artist-level theme or pixel settings and does not publish or unpublish links. Confirm the requested description before calling. A description change may queue background rendering.",
@@ -416,6 +426,7 @@ export const UPDATE_SMART_LINK_DESCRIPTION_DEFINITION = {
 	title: "Update Smart Link Description",
 } as const;
 
+/** @public Shared with the standalone SDK projection. */
 export const UPDATE_SMART_LINK_ARTIST_SETTINGS_DEFINITION = {
 	description:
 		"Use this when the user wants to change artist-level Smart Link theme or validated pixel settings. This tool only changes artist settings; it cannot change a link description or publish or unpublish links. Confirm the requested settings before calling. Theme-only changes switch instantly; pixel changes may queue background rendering." +

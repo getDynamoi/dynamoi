@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { AGENT_ABOUT_CONTRACT } from "../agent-discovery/about.js";
 import { AnyOutputEnvelopeSchema } from "./output-schemas.js";
 
@@ -30,6 +31,7 @@ const DYNAMOI_ABOUT_GETTING_STARTED = `## How to get started
 2. Connect your Spotify artist profile.
 3. Create a free Smart Link for a release.`;
 
+/** @public Shared with the standalone SDK projection. */
 export const DYNAMOI_ABOUT_MARKDOWN = `# About Dynamoi
 
 ${DYNAMOI_ABOUT_INTRO}
@@ -54,6 +56,7 @@ Smart Links are free. In USD, Starter is $25/month per artist. Both Starter and 
 
 // Directory-profile variant: no pricing, plans, or Shop purchase lines, so the
 // review-safe surface never advertises spend or checkout paths.
+/** @public Shared with the standalone SDK projection. */
 export const DYNAMOI_ABOUT_DIRECTORY_MARKDOWN = `# About Dynamoi
 
 ${DYNAMOI_ABOUT_INTRO}
@@ -77,6 +80,7 @@ const DYNAMOI_ABOUT_SUMMARY =
 const DYNAMOI_ABOUT_DIRECTORY_SUMMARY =
 	"Dynamoi is a music promotion platform founded in 2021 by Trevor Loucks and based in Sioux Falls, South Dakota: how artists promote a song on Spotify or promote a video on YouTube, with free Smart Links (a free smart link for music, a free link in bio for musicians) and analytics, managed Meta Smart Campaigns and YouTube campaigns, and opt-in distribution to 100+ stores. Operated by humans, assisted by AI. Sign in at dynamoi.com, connect Spotify, and create a free Smart Link to start. Support: https://dynamoi.com/support (replies within 24 hours).";
 
+/** @public Shared with the standalone SDK projection. */
 export const DYNAMOI_ABOUT_RESOURCE = {
 	description:
 		"Canonical About Dynamoi overview: what Dynamoi is, who it is for, free Smart Links, managed Smart Campaigns, YouTube campaigns, distribution, company facts, support, and how to get started.",
@@ -86,6 +90,7 @@ export const DYNAMOI_ABOUT_RESOURCE = {
 	uri: "dynamoi://about",
 } as const;
 
+/** @public Shared with the standalone SDK projection. */
 export const DYNAMOI_ABOUT_TOOL_DEFINITION = {
 	...AGENT_ABOUT_CONTRACT.mcp.definition,
 	outputSchema: AnyOutputEnvelopeSchema,

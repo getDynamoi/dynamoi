@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { strictStruct } from "../wire-collections.js";
 import { PositiveInteger } from "../integer-wire.js";
 import * as Schema from "effect/Schema";

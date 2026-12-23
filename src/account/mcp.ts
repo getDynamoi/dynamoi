@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { strictStruct, mutableArray } from "../wire-collections.js";
 import {
 	WireEmptyObject,
@@ -14,6 +15,7 @@ import {
 import * as Schema from "effect/Schema";
 
 export const ToolFormatSchema = enumWire(["json", "summary"]);
+/** @public Shared with the standalone SDK projection. */
 export const DescriptiveEntitySchema = passthroughWire(
 	Schema.Struct({
 		id: optionalWire(Schema.String),

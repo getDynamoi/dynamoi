@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { strictStruct, mutableArray } from "../wire-collections.js";
 import {
 	enumWire,
@@ -41,6 +42,7 @@ const message: Schema.Codec<AuditMessage> = Schema.suspend(() =>
 	}),
 );
 
+/** @public Published by the standalone SDK. */
 export const mcp = {
 	accountResponseSchema: Schema.Struct({
 		status: Schema.Literal("success"),

@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { strictStruct, mutableArray } from "../wire-collections.js";
 import {
 	enumWire,
@@ -87,6 +88,7 @@ export const DynamoiShopTargetingInputSchema = Schema.Union(
 	{ mode: "oneOf" },
 ).annotate({ "x-dynamoi-oneOf": true });
 
+/** @public Shared with the standalone SDK projection. */
 export const DynamoiShopGetQuoteInputSchema = strictStruct({
 	marketLocale: maxWire(minWire(trimWire(Schema.String), 2), 35),
 	selection: DynamoiShopSelectionInputSchema,
@@ -102,6 +104,7 @@ export const DynamoiShopGetQuoteInputSchema = strictStruct({
 	),
 });
 
+/** @public Shared with the standalone SDK projection. */
 export const DynamoiShopCreateCheckoutInputSchema = strictStruct({
 	expectedTotal: strictStruct({
 		amountMinor: ShopPositiveIntSchema,
@@ -130,6 +133,7 @@ const ShopMoneyOutputSchema = strictStruct({
 	formatted: maxWire(minWire(Schema.String, 1), 80),
 });
 
+/** @public Shared with the standalone SDK projection. */
 export const DynamoiShopQuoteDataSchema = strictStruct({
 	campaignDurationDays: nullableWire(ShopPositiveIntSchema),
 	estimatedViews: nullableWire(
@@ -163,6 +167,7 @@ export const DynamoiShopQuoteDataSchema = strictStruct({
 	),
 });
 
+/** @public Shared with the standalone SDK projection. */
 export const DynamoiShopCheckoutDataSchema = strictStruct({
 	checkoutUrl: formatWire(Schema.String, WireUrl),
 	expiresAt: formatWire(Schema.String, WireIsoDateTime({ offset: true })),
@@ -173,17 +178,22 @@ export const DynamoiShopCheckoutDataSchema = strictStruct({
 	total: ShopMoneyOutputSchema,
 });
 
+/** @public Shared with the standalone SDK projection. */
 export type DynamoiShopGetQuoteInput =
 	(typeof DynamoiShopGetQuoteInputSchema)["Type"];
 
+/** @public Shared with the standalone SDK projection. */
 export type DynamoiShopCreateCheckoutInput =
 	(typeof DynamoiShopCreateCheckoutInputSchema)["Type"];
 
+/** @public Shared with the standalone SDK projection. */
 export type DynamoiShopQuoteData = (typeof DynamoiShopQuoteDataSchema)["Type"];
 
+/** @public Shared with the standalone SDK projection. */
 export type DynamoiShopCheckoutData =
 	(typeof DynamoiShopCheckoutDataSchema)["Type"];
 
+/** @public Shared with the standalone SDK projection. */
 export const DynamoiShopListOrdersInputSchema = strictStruct({
 	artistId: maxWire(minWire(trimWire(Schema.String), 1), 255),
 	limit: defaultWire(maxWire(minWire(ShopIntSchema, 1), 20), 10),
@@ -212,6 +222,7 @@ export const DynamoiShopOrdersDataSchema = strictStruct({
 	),
 });
 
+/** @public Shared with the standalone SDK projection. */
 export type DynamoiShopOrdersData =
 	(typeof DynamoiShopOrdersDataSchema)["Type"];
 

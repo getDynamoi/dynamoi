@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import * as Data from "effect/Data";
 
 export type WireIssue = {
@@ -33,6 +34,7 @@ export class WireValidationError extends Data.TaggedError(
 	}
 }
 
+/** @public Published by the standalone SDK. */
 export const WIRE_UUID_PATTERN =
 	/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/u;
 export function wireIsoDateTimePattern(

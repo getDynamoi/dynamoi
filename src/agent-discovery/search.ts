@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { strictStruct } from "../wire-collections.js";
 import { addWireIssue } from "../shared-schemas.js";
 import {
@@ -13,6 +14,7 @@ import {
 import * as Schema from "effect/Schema";
 import { ToolFormatSchema } from "../account/mcp.js";
 
+/** @public Published by the standalone SDK. */
 export const DynamoiSearchInputSchema = superRefineWire(
 	strictStruct({
 		artistId: optionalWire(formatWire(Schema.String, WireUuid)),

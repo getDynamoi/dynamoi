@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { Schema } from "effect";
 
 /**
@@ -26,6 +27,7 @@ export const DynamoiScoreStageSchema = Schema.Literals([
 	"Growth-ready",
 	"Established",
 ]);
+/** @public Published by the standalone SDK. */
 export type DynamoiScoreStage = typeof DynamoiScoreStageSchema.Type;
 
 /**
@@ -38,6 +40,7 @@ export const DynamoiScoreLeverSchema = Schema.Literals([
 	"discovery-footprint",
 	"market-credibility",
 ]);
+/** @public Published by the standalone SDK. */
 export type DynamoiScoreLever = typeof DynamoiScoreLeverSchema.Type;
 
 /**

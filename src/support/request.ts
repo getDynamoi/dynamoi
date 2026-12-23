@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { strictStruct } from "../wire-collections.js";
 import {
 	enumWire,
@@ -10,6 +11,7 @@ import {
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 
+/** @public Published by the standalone SDK. */
 export const DYNAMOI_SUPPORT_CATEGORIES = [
 	"sign_in",
 	"tool_error",
@@ -21,6 +23,7 @@ export const DYNAMOI_SUPPORT_CATEGORIES = [
 	"other",
 ] as const;
 
+/** @public Published by the standalone SDK. */
 export const DynamoiContactSupportInputSchema = strictStruct({
 	category: enumWire(DYNAMOI_SUPPORT_CATEGORIES),
 	requestId: optionalWire(formatWire(Schema.String, WireUuid)).annotate({
@@ -39,6 +42,7 @@ export const DynamoiContactSupportInputSchema = strictStruct({
 	subject: maxWire(minWire(trimWire(Schema.String), 3), 150),
 });
 
+/** @public Published by the standalone SDK. */
 export const ContactSupportDataSchema = strictStruct({
 	kind: Schema.Literal("support_request"),
 	reference: minWire(Schema.String, 1),

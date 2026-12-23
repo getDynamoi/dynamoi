@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { strictStruct } from "../wire-collections.js";
 import { addWireIssue } from "../shared-schemas.js";
 import {
@@ -16,6 +17,7 @@ import * as Schema from "effect/Schema";
 
 const ActionSchema = enumWire(["pause", "resume", "restart"]);
 
+/** @public Published by the standalone SDK. */
 export const ShopStatusIntentSchema = superRefineWire(
 	strictStruct({
 		campaignId: maxWire(minWire(trimWire(Schema.String), 1), 255),
@@ -33,6 +35,7 @@ export const ShopStatusIntentSchema = superRefineWire(
 	},
 );
 
+/** @public Published by the standalone SDK. */
 export const ShopStatusRequestSchema = strictStruct({
 	campaignId: maxWire(minWire(trimWire(Schema.String), 1), 255),
 	shopOrderId: maxWire(minWire(trimWire(Schema.String), 1), 255),
@@ -43,6 +46,7 @@ export const ShopStatusRequestSchema = strictStruct({
 	expectedCampaignStatus: optionalWire(Schema.String),
 });
 
+/** @public Published by the standalone SDK. */
 export const ShopRestartRequestSchema = extendWire(ShopStatusRequestSchema, {
 	youtubeUrl: maxWire(minWire(trimWire(Schema.String), 1), 500),
 	targetingConfirmed: Schema.Literal(true),
@@ -52,6 +56,7 @@ const ShopStatusExpectedSchema = strictStruct({
 	expectedCampaignStatus: Schema.String,
 });
 
+/** @public Published by the standalone SDK. */
 export const ShopStatusResponseSchema = superRefineWire(
 	strictStruct({
 		phase: enumWire(["preview", "confirmed"]),
@@ -108,6 +113,7 @@ export const SHOP_RESUME_CONTRACT = statusContract(
 	"Resume Shop Promotion",
 	extendWire(ShopStatusRequestSchema, artist),
 );
+/** @public Shared with the standalone SDK projection. */
 export const SHOP_RESTART_CONTRACT = statusContract(
 	"restart",
 	"Restart Shop Promotion",

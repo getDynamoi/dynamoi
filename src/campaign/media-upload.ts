@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { mutableArray } from "../wire-collections.js";
 import { PositiveInteger, NonNegativeInteger } from "../integer-wire.js";
 import {
@@ -17,11 +18,13 @@ export const R2MultipartInitResponseSchema = Schema.Struct({
 	uploadId: minWire(Schema.String, 1),
 });
 
+/** @public Published by the standalone SDK. */
 export const R2MultipartPartSchema = Schema.Struct({
 	etag: minWire(Schema.String, 1),
 	partNumber: PositiveInteger,
 });
 
+/** @public Published by the standalone SDK. */
 export const R2MultipartStatusPartSchema = extendWire(R2MultipartPartSchema, {
 	sizeBytes: NonNegativeInteger,
 });

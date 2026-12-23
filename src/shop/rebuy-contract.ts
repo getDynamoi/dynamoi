@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { strictStruct, mutableArray } from "../wire-collections.js";
 import { addWireIssue } from "../shared-schemas.js";
 import { NonNegativeInteger, PositiveInteger } from "../integer-wire.js";
@@ -46,6 +47,7 @@ const base = strictStruct({
 	marketLocale: maxWire(minWire(Schema.String, 2), 30),
 });
 
+/** @public Published by the standalone SDK. */
 export const ShopRebuyCustomRequestSchema = extendWire(base, {
 	budgetAmountMajor: optionalWire(
 		nullableWire(maxWire(PositiveInteger, Number.MAX_SAFE_INTEGER)),
@@ -56,6 +58,7 @@ export const ShopRebuyCustomRequestSchema = extendWire(base, {
 	),
 });
 
+/** @public Published by the standalone SDK. */
 export const ShopRebuyPresetsRequestSchema = extendWire(base, {
 	budgets: maxWire(
 		minWire(
@@ -85,6 +88,7 @@ export const ShopRebuyQuoteSchema = strictStruct({
 	targetViews: PositiveInteger,
 });
 
+/** @public Published by the standalone SDK. */
 export const ShopRebuyCustomResponseSchema = strictStruct({
 	quote: ShopRebuyQuoteSchema,
 });
@@ -97,10 +101,12 @@ export const ShopRebuyEstimateSchema = strictStruct({
 	targetingIssue: nullableWire(Schema.Literal("broaden_targeting_required")),
 });
 
+/** @public Published by the standalone SDK. */
 export const ShopRebuyPresetsResponseSchema = strictStruct({
 	estimates: maxWire(mutableArray(ShopRebuyEstimateSchema), 10),
 });
 
+/** @public Published by the standalone SDK. */
 export const ShopRebuyCheckoutRequestSchema = extendWire(
 	omitWire(ShopNativeCheckoutRequestSchema, {
 		requestId: true,
@@ -127,6 +133,7 @@ export const ShopRebuyProposalSchema = omitWire(
 	},
 );
 
+/** @public Published by the standalone SDK. */
 export const ShopRebuyCheckoutResponseSchema = superRefineWire(
 	strictStruct({
 		phase: enumWire(["preview", "created"]),
@@ -183,6 +190,7 @@ export const SHOP_REBUY_PRESETS_CONTRACT = {
 	mobile: { responseSchema: ShopRebuyPresetsResponseSchema },
 } as const;
 
+/** @public Shared with the standalone SDK projection. */
 export const SHOP_REBUY_CHECKOUT_CONTRACT = {
 	mcp: {
 		definition: {

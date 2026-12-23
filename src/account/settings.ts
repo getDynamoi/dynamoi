@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { strictStruct, mutableArray } from "../wire-collections.js";
 import { NonNegativeInteger } from "../integer-wire.js";
 import {
@@ -14,10 +15,12 @@ import {
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 
+/** @public Published by the standalone SDK. */
 export const MobileAccountDeleteResponseSchema = Schema.Struct({
 	status: Schema.Literal("deletion_started"),
 });
 
+/** @public Published by the standalone SDK. */
 export const AccountDeletionWebMcpSchema = strictStruct({
 	clientRequestId: formatWire(Schema.String, WireUuid),
 	confirmation: optionalWire(Schema.Literal("DELETE MY ACCOUNT")),

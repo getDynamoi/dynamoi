@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 /** Public Shop input limits shared by standalone MCP and first-party adapters. */
 export const SHOP_CUSTOM_MIN_TARGET_VIEWS = 25_000;
 export const SHOP_CUSTOM_MAX_TARGET_VIEWS = 1_000_000;

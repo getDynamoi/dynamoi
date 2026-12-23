@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { strictStruct } from "../wire-collections.js";
 import {
 	nullableWire,
@@ -19,6 +20,7 @@ import {
 
 const ShopLocaleSchema = maxWire(minWire(Schema.String, 2), 35);
 
+/** @public Published by the standalone SDK. */
 export const ShopNativePromotionSchema = strictStruct({
 	locale: ShopLocaleSchema,
 	contentLocale: optionalWire(ShopLocaleSchema),

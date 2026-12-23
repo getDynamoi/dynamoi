@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { strictStruct } from "../wire-collections.js";
 import { addWireIssue } from "../shared-schemas.js";
 import {
@@ -13,6 +14,7 @@ import {
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 
+/** @public Published by the standalone SDK. */
 export const teamEmail = maxWire(
 	formatWire(lowercaseWire(trimWire(Schema.String)), WireEmail),
 	320,
@@ -79,6 +81,7 @@ const read = strictStruct({
 
 const profiles = { directory: "advertised", full: "advertised" } as const;
 
+/** @public Published by the standalone SDK. */
 export const definition = {
 	name: "dynamoi_manage_team",
 	title: "Manage Team",

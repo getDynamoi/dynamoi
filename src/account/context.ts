@@ -1,3 +1,4 @@
+// @generated from shared public contracts. Do not edit.
 import { strictStruct, mutableArray } from "../wire-collections.js";
 import { NonNegativeInteger } from "../integer-wire.js";
 import {
@@ -16,6 +17,7 @@ import {
 	DynamoiGetCurrentUserInputSchema,
 } from "./mcp.js";
 
+/** @public Published by the standalone SDK. */
 export const DynamoiGetArtistInputSchema = strictStruct({
 	artistId: formatWire(Schema.String, WireUuid),
 	format: optionalWire(ToolFormatSchema),
@@ -74,6 +76,7 @@ export const ARTIST_CONTEXT_CONTRACT = {
 /** @public Published npm API of `@dynamoi/mcp/account/context`; external consumers may import it. */
 export const DynamoiOpenWorkspaceInputSchema = strictWire(WireEmptyObject);
 
+/** @public Published by the standalone SDK. */
 export const MobileArtistWorkspaceResponseSchema = Schema.Struct({
 	artistCount: NonNegativeInteger,
 	artists: maxWire(

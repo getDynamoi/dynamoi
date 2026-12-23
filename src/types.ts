@@ -562,10 +562,28 @@ export type GetCampaignSummaryData = {
 	actionRequired?: string[];
 };
 
+/**
+ * Attribution definition for Meta-attributed Spotify Smart Campaign saves, save
+ * rate (% of Meta link clicks), and cost per save. Present only when eligible
+ * Meta-linked Spotify Smart Campaigns are in scope.
+ * @public Shared with the standalone SDK projection.
+ */
+export type MetaSavesAttribution = {
+	platform: "META";
+	savesDefinition: string;
+	saveRateDefinition: string;
+	costPerSaveDefinition: string;
+};
+
 /** @public Shared with the standalone SDK projection. */
 export type GetCampaignAnalyticsJsonData = {
 	/** Count-read completeness; sample identifies the existing demo reader. Independent of spend/status notes. */
 	countsAvailability?: "available" | "incomplete" | "sample" | "not_linked";
+	/**
+	 * Eligible Spotify Smart Campaigns only: attribution definition for
+	 * Meta-attributed saves, save rate (% of Meta link clicks), and cost per save.
+	 */
+	metaSavesAttribution?: MetaSavesAttribution;
 	/**
 	 * YouTube campaigns only, and only when the ad network reported it. Organic
 	 * views directly attributed: follow-on views the ad account credits to the
@@ -611,6 +629,12 @@ export type GetCampaignAnalyticsJsonData = {
 		cpc: MoneyDisplay | null;
 		cpm: MoneyDisplay | null;
 		ctr: number | null;
+		/** Meta-attributed saves for eligible Spotify Smart Campaigns; `null` when unsupported or unavailable. */
+		saves?: number | null;
+		/** Meta-attributed saves as a percentage of Meta link clicks; `null` when unsupported, unavailable, or 0 Meta link clicks. */
+		saveRate?: number | null;
+		/** Meta spend in the artist's currency divided by Meta-attributed saves; `null` when unsupported, unavailable, or 0 saves. */
+		costPerSave?: MoneyDisplay | null;
 	};
 	byPlatform?: Array<{
 		platform: "META" | "GOOGLE";
@@ -618,12 +642,18 @@ export type GetCampaignAnalyticsJsonData = {
 		clicks: number;
 		/** `null` when today's exchange rate is unavailable or spend is not reported. */
 		spend: MoneyDisplay | null;
+		saves?: number | null;
+		saveRate?: number | null;
+		costPerSave?: MoneyDisplay | null;
 		daily?: Array<{
 			date: string;
 			impressions: number;
 			clicks: number;
 			/** `null` when today's exchange rate is unavailable or spend is not reported. */
 			spend: MoneyDisplay | null;
+			saves?: number | null;
+			saveRate?: number | null;
+			costPerSave?: MoneyDisplay | null;
 		}>;
 	}>;
 	daily?: Array<{
@@ -631,6 +661,9 @@ export type GetCampaignAnalyticsJsonData = {
 		impressions: number;
 		clicks: number;
 		spend: MoneyDisplay | null;
+		saves?: number | null;
+		saveRate?: number | null;
+		costPerSave?: MoneyDisplay | null;
 	}>;
 	warnings?: string[];
 };
@@ -647,6 +680,12 @@ export type GetArtistAnalyticsJsonData = {
 	smartLinks?: ArtistSmartLinkAnalyticsData;
 	/** Count-read completeness; sample identifies the existing demo reader. */
 	countsAvailability?: "available" | "incomplete" | "sample" | "not_linked";
+	/**
+	 * Present when the artist has eligible Meta-linked Spotify Smart Campaigns:
+	 * attribution definition for Meta-attributed saves, save rate (% of Meta link
+	 * clicks), and cost per save (excludes YouTube).
+	 */
+	metaSavesAttribution?: MetaSavesAttribution;
 	artistId: string;
 	campaignCount: number;
 	dateRange: { start: string; end: string };
@@ -661,17 +700,29 @@ export type GetArtistAnalyticsJsonData = {
 		cpc: MoneyDisplay | null;
 		cpm: MoneyDisplay | null;
 		ctr: number | null;
+		/** Meta-attributed saves across eligible Spotify Smart Campaigns; `null` when unsupported or unavailable. */
+		saves?: number | null;
+		/** Meta-attributed saves as a percentage of Meta link clicks (excludes YouTube clicks); `null` when unsupported, unavailable, or 0 Meta link clicks. */
+		saveRate?: number | null;
+		/** Meta spend in the artist's currency divided by Meta-attributed saves (excludes YouTube spend); `null` when unsupported, unavailable, or 0 saves. */
+		costPerSave?: MoneyDisplay | null;
 	};
 	byPlatform?: Array<{
 		platform: "META" | "GOOGLE";
 		impressions: number;
 		clicks: number;
 		spend: MoneyDisplay | null;
+		saves?: number | null;
+		saveRate?: number | null;
+		costPerSave?: MoneyDisplay | null;
 		daily?: Array<{
 			date: string;
 			impressions: number;
 			clicks: number;
 			spend: MoneyDisplay | null;
+			saves?: number | null;
+			saveRate?: number | null;
+			costPerSave?: MoneyDisplay | null;
 		}>;
 	}>;
 	daily?: Array<{
@@ -679,6 +730,9 @@ export type GetArtistAnalyticsJsonData = {
 		impressions: number;
 		clicks: number;
 		spend: MoneyDisplay | null;
+		saves?: number | null;
+		saveRate?: number | null;
+		costPerSave?: MoneyDisplay | null;
 	}>;
 	strongestCampaign?: {
 		campaignId: string;

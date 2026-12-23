@@ -3,6 +3,7 @@ import {
 	type WorkspaceArtist,
 	type WorkspaceRecord,
 } from "./data";
+import { mountFanPreview } from "./fan-preview";
 export type Page = {
 	rows: WorkspaceRecord[];
 	next?: string | undefined;
@@ -86,7 +87,12 @@ export function createWorkspaceRenderer(doc: Document) {
 			item.className = "row";
 			item.append(node("span", row.name));
 			if (row.status) {
-				item.append(node("small", row.status));
+				item.append(
+					node(
+						"small",
+						tab === "smartlink" && !row.isPublic ? "Not public" : row.status,
+					),
+				);
 			}
 			item.setAttribute("aria-current", String(row.id === selectedId));
 			li.append(item);
@@ -94,7 +100,11 @@ export function createWorkspaceRenderer(doc: Document) {
 		}
 		list.append(rows);
 		if (page.next) {
-			const more = button("More records", () => loadPage(true), "records-more");
+			const more = button(
+				tab === "campaign" ? "More campaigns" : "More Smart Links",
+				() => loadPage(true),
+				"records-more",
+			);
 			more.disabled = page.loading;
 			more.className = "more";
 			list.append(more);
@@ -164,10 +174,12 @@ export function createWorkspaceRenderer(doc: Document) {
 		const metricsTitle = detail?.sampleResults
 			? "Sample results"
 			: "Observed results";
-		const panel = node("section");
-		panel.className = "detail";
-		panel.setAttribute("aria-label", "Selected record");
-		panel.setAttribute("aria-busy", String(detailLoading));
+		const layout = node("section");
+		const panel = node("div");
+		layout.append(panel);
+		layout.className = "detail";
+		layout.setAttribute("aria-label", "Selected record");
+		layout.setAttribute("aria-busy", String(detailLoading));
 		if (detailLoading) {
 			panel.append(node("p", "Loading details and observed results…"));
 		}
@@ -184,7 +196,51 @@ export function createWorkspaceRenderer(doc: Document) {
 		if (detail) {
 			panel.append(node("h2", detail.name));
 			if (detail.status) {
-				panel.append(node("p", detail.status));
+				panel.append(
+					node(
+						"p",
+						detail.kind === "smartlink"
+							? detail.isPublic
+								? "Public Smart Link"
+								: "Not public"
+							: detail.status,
+					),
+				);
+			}
+			if (detail.preview && detail.url) {
+				layout.classList.add("with-preview");
+				const preview = node("section");
+				preview.className = "fan-preview";
+				preview.setAttribute(
+					"aria-label",
+					"Fan page preview for " + detail.name,
+				);
+				preview.append(
+					node("h3", "Fan page preview"),
+					node("p", "Default order · Preview only · No visit counted"),
+				);
+				mountFanPreview(preview, detail.preview);
+				preview.append(
+					node(
+						"p",
+						"Service order can vary by country. Some artwork and videos are only available on the public page.",
+					),
+				);
+				const choices = node("div");
+				choices.className = "switcher";
+				choices.setAttribute("role", "group");
+				choices.setAttribute("aria-label", "Smart Link view");
+				const show = (fan: boolean) => {
+					layout.classList.toggle("show-fan", fan);
+					fanPage.setAttribute("aria-pressed", String(fan));
+					results.setAttribute("aria-pressed", String(!fan));
+				};
+				const fanPage = button("Fan page", () => show(true), "fan");
+				const results = button("Results", () => show(false), "results");
+				choices.append(fanPage, results);
+				layout.prepend(choices);
+				layout.append(preview);
+				show(!shareMessage);
 			}
 			renderAvailability(panel, detail);
 			if (detail.metrics?.length) {
@@ -238,7 +294,7 @@ export function createWorkspaceRenderer(doc: Document) {
 				node(
 					"p",
 					canShare
-						? "Shares this record’s ID, artist ID, name, status, displayed results and availability warnings."
+						? "Shares the selection, IDs, status, results and warnings with this chat."
 						: "Conversation context is unavailable in this host. Use the individual read tools instead.",
 				),
 			);
@@ -249,7 +305,7 @@ export function createWorkspaceRenderer(doc: Document) {
 		const feedback = node("p", shareMessage);
 		feedback.setAttribute("role", "status");
 		panel.append(feedback);
-		return panel;
+		return layout;
 	}
 	return { button, node, renderArtistSelector, renderDetail, renderList };
 }

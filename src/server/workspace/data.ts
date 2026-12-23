@@ -10,7 +10,17 @@ export type WorkspaceData = {
 	artists: WorkspaceArtist[];
 	nextCursor?: string;
 };
+export const FAN_PREVIEW = "dynamoi.com/fan-preview";
+export type FanPreview = {
+	artistId: string;
+	id: string;
+	theme: string;
+	variables: string;
+	stylesheet: string;
+	panel: string;
+};
 export type WorkspaceRecord = {
+	preview?: FanPreview;
 	id: string;
 	artistId?: string;
 	kind: "artist" | "campaign" | "smartlink";
@@ -150,6 +160,40 @@ export function parseDeepLink(
 			: {}),
 	};
 }
+function fanPreview(
+	row: Record<string, unknown>,
+	artistId?: string,
+): FanPreview | undefined {
+	const {
+		artistId: owner,
+		id,
+		theme,
+		panel,
+		variables,
+		stylesheet,
+	} = object(row[FAN_PREVIEW]);
+	if (
+		!artistId ||
+		artistId !== owner ||
+		owner !== row["artistId"] ||
+		typeof id !== "string" ||
+		id !== row["id"] ||
+		typeof theme !== "string" ||
+		theme !== row["theme"] ||
+		!/^[a-z]+$/.test(theme) ||
+		typeof panel !== "string" ||
+		!panel ||
+		panel.length > 100_000 ||
+		typeof variables !== "string" ||
+		variables.length > 1024 ||
+		typeof stylesheet !== "string" ||
+		!stylesheet.startsWith(`/assets/smart-link-${theme}.css?v=`) ||
+		!/^\/assets\/smart-link-[a-z]+\.css\?v=\d+$/.test(stylesheet)
+	)
+		return;
+	return { artistId, id, theme, panel, variables, stylesheet };
+}
+
 export function projectRecord(
 	kind: WorkspaceRecord["kind"],
 	rawRecord: unknown,
@@ -201,7 +245,10 @@ export function projectRecord(
 		kind === "smartlink" && row["isPublic"] === true
 			? publicLink(row["publicUrl"])
 			: undefined;
+	const preview =
+		url && mode === "detail" ? fanPreview(row, authorizedArtistId) : undefined;
 	return {
+		...(preview ? { preview } : {}),
 		id: row["id"],
 		...(authorizedArtistId && UUID.test(authorizedArtistId)
 			? { artistId: authorizedArtistId }

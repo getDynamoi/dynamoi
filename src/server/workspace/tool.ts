@@ -1,3 +1,4 @@
+import * as Context from "effect/Context";
 import { addWireIssue } from "../../shared-schemas.js";
 import { NonNegativeInteger } from "../../integer-wire.js";
 import * as Effect from "effect/Effect";
@@ -17,7 +18,18 @@ import {
 import type { ResultEnvelope } from "../../types.js";
 import { invokeMcpAdapter } from "../sdk.adapter.js";
 import { runMcpHostEffect } from "../effect-boundary.entrypoint.js";
-import { artists, cursor, object, type WorkspaceData } from "./data.js";
+import {
+	artists,
+	cursor,
+	object,
+	type FanPreview,
+	type WorkspaceData,
+} from "./data.js";
+/** Opt-in, request-local presentation for the host. Never part of model or observer output. */
+export const WorkspaceFanPreview = Context.Reference<
+	((value: FanPreview) => void) | undefined
+>("@dynamoi/mcp/WorkspaceFanPreview", { defaultValue: () => undefined });
+
 const WorkspaceOutputSchema = superRefineWire(
 	strictWire(
 		Schema.Struct({

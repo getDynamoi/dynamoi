@@ -56,6 +56,10 @@ import {
 	selectToolEntriesToRegister,
 } from "./tool-catalog.js";
 
+import { FAN_PREVIEW, type FanPreview, object } from "../workspace/data.js";
+
+import { WorkspaceFanPreview } from "../workspace/tool.js";
+
 export type WireEnvelope<T> =
 	| Exclude<ResultEnvelope<T>, { status: "partial_success" }>
 	| { status: "partial_success"; data: T; message?: string | undefined };
@@ -168,9 +172,16 @@ export function createConfiguredMcpServer<Id, Adapter>(
 			const adapter = yield* adapterService;
 			const startedAt = yield* Clock.currentTimeMillis;
 			return yield* Effect.gen(function* () {
-				const envelope = yield* invokeMcpAdapter<WireEnvelope<unknown>, Error>(
-					() => dispatcher(adapter, input, toolProfile),
+				const preview: { value?: FanPreview } = {};
+				const operation = invokeMcpAdapter<WireEnvelope<unknown>, Error>(() =>
+					dispatcher(adapter, input, toolProfile),
 				);
+				const envelope = yield* def.name === "dynamoi_get_smart_link" &&
+				ctx.mcpReq._meta?.[FAN_PREVIEW] === true
+					? Effect.provideService(operation, WorkspaceFanPreview, (value) => {
+							preview.value = value;
+						})
+					: operation;
 				const finalized = buildValidatedTextResult(
 					{
 						envelope,
@@ -193,6 +204,15 @@ export function createConfiguredMcpServer<Id, Adapter>(
 							toolName: def.name,
 						})
 					: undefined;
+				const data = object(finalized.structuredContent["data"]);
+				if (
+					preview.value &&
+					finalized.structuredContent["status"] === "success" &&
+					data["id"] === preview.value.id &&
+					data["artistId"] === preview.value.artistId
+				) {
+					return { ...finalized, _meta: { [FAN_PREVIEW]: preview.value } };
+				}
 				return elicited ?? finalized;
 			}).pipe(
 				Effect.tapCause((cause) =>

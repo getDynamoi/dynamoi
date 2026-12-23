@@ -18,6 +18,7 @@ export { createUrlElicitationOptions } from "./server/url-elicitation.js";
 export type { WorkspaceData } from "./server/workspace/data.js";
 /** @public Published npm API of `@dynamoi/mcp/server`; external consumers may import it. */
 export {
+	WorkspaceFanPreview,
 	composeWorkspaceData,
 	WorkspaceReadFailure,
 	openWorkspace,

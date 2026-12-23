@@ -12,6 +12,7 @@ import {
 } from "./boundary";
 import {
 	artists,
+	artistLabel,
 	cursor,
 	initialArtist,
 	parseDeepLink,
@@ -422,7 +423,7 @@ export function createWorkspaceView(
 		if (disposed) {
 			return;
 		}
-		const focus = (doc.activeElement as HTMLElement | null)?.dataset.focus;
+		let focus = (doc.activeElement as HTMLElement | null)?.dataset.focus;
 		root.replaceChildren();
 		if (!initialized) {
 			root.append(
@@ -505,7 +506,37 @@ export function createWorkspaceView(
 			tab,
 			useInConversation: () => dispatch(Effect.sync(useInConversation)),
 		});
-		columns.append(list, panel);
+		if (tab === "smartlink" && selectedId) {
+			const target = selectedId;
+			const back = button(
+				"Back to Smart Links",
+				() => {
+					if (disposed || target !== selectedId) return;
+					detailEpoch += 1;
+					selectedId = undefined;
+					detailLoading = false;
+					detailError = undefined;
+					detail = undefined;
+					clearShared();
+					render();
+					const row = Array.from(
+						root.querySelectorAll<HTMLElement>(".row"),
+					).find((item) => item.dataset.focus === target);
+					(
+						row ?? root.querySelector<HTMLElement>('[data-focus="smartlink"]')
+					)?.focus();
+				},
+				"back-links",
+			);
+			columns.className = "release";
+			const label = node("span", artist ? artistLabel(artist, roster) : "");
+			const heading = node("div");
+			heading.className = "release-heading";
+			heading.append(back, label);
+			root.replaceChildren();
+			columns.append(heading, panel);
+			if (focus === target) focus = "back-links";
+		} else columns.append(list, panel);
 		root.append(columns);
 		if (focus) {
 			Array.from(root.querySelectorAll<HTMLElement>("[data-focus]"))

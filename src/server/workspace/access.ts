@@ -7,6 +7,7 @@ import {
 	WorkspaceReadError,
 } from "./boundary";
 import { callWorkspaceServerTool } from "./sdk.adapter";
+import { FAN_PREVIEW, object } from "./data";
 import { WorkspaceApp } from "./sdk";
 
 const READ_TOOLS = [
@@ -51,13 +52,20 @@ export function createWorkspaceReader(
 		const target =
 			typeof args.artistId === "string" ? args.artistId : before.artistId;
 		const app = yield* WorkspaceApp;
-		const result = envelope(
-			yield* callWorkspaceServerTool(app, { arguments: args, name }).pipe(
-				Effect.mapError(sdkReadError),
-			),
-		);
+		const preview = name === "dynamoi_get_smart_link";
+		const response = yield* callWorkspaceServerTool(app, {
+			arguments: args,
+			name,
+			...(preview ? { _meta: { [FAN_PREVIEW]: true } } : {}),
+		}).pipe(Effect.mapError(sdkReadError));
+		const result = envelope(response);
 		if (Result.isSuccess(result)) {
-			return result.success;
+			return preview
+				? {
+						...result.success,
+						[FAN_PREVIEW]: object(response._meta)[FAN_PREVIEW],
+					}
+				: result.success;
 		}
 		const error = result.failure;
 		const now = state();

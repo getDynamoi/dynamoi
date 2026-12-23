@@ -29,8 +29,6 @@ const fail = () => {
 };
 const digest = (text) => createHash("sha256").update(text).digest("hex");
 // TS7's API client needs Node: only the type program below loads it.
-const from = (name) =>
-	resolveModule(resolveModule.resolve(name, { paths: [root] }));
 const isResolveFallbackError = (cause) =>
 	typeof cause === "object" &&
 	cause !== null &&
@@ -268,9 +266,9 @@ function typecheck(roots, browser = false, outdir) {
 	);
 }
 function typeProgram({ allowed, browser, outdir, roots }) {
-	const { API } = from("typescript/unstable/sync");
+	const { API } = resolveModule("typescript/unstable/sync");
 	const { SyntaxKind, getLeadingCommentRanges, getTrailingCommentRanges } =
-		from("typescript/unstable/ast");
+		resolveModule("typescript/unstable/ast");
 	const exe = resolveModule(
 		path.join(
 			path.dirname(
@@ -461,8 +459,8 @@ function typeProgram({ allowed, browser, outdir, roots }) {
 }
 // Emitted declarations may import only retained declarations and public packages.
 function auditDeclarations(outdir, files) {
-	const { API } = from("typescript/unstable/sync");
-	const { SyntaxKind } = from("typescript/unstable/ast");
+	const { API } = resolveModule("typescript/unstable/sync");
+	const { SyntaxKind } = resolveModule("typescript/unstable/ast");
 	const expected = new Set(
 		files
 			.filter((file) => inside(src, file))

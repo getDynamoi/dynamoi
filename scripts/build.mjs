@@ -44,6 +44,13 @@ function replaceOutput(stagingRoot, nextOutputRoot) {
 const catalogScopesEntry = path.join(sourceRoot, "auth/catalog-scopes.ts");
 
 async function readCatalogScopes(outputRoot) {
+	const entry = realpathSync(path.join(outputRoot, "index.js"));
+	if (
+		!/^\.mcp-build-[a-zA-Z0-9]+\/next\/index\.js$/u.test(
+			path.relative(packageRoot, entry).split(path.sep).join("/"),
+		)
+	)
+		throw new Error("Expected the staged SDK catalog inside this package.");
 	const { getDynamoiToolDefinitions, DYNAMOI_MCP_TOOL_SCOPES } = await import(
 		path.join(outputRoot, "index.js")
 	);
@@ -112,7 +119,9 @@ async function build() {
 		try {
 			sdk = checkSdk(nextOutputRoot);
 		} catch (error) {
-			process.stderr.write(`${typeof error==="string"?error:Bun.inspect(error,{colors:Bun.enableANSIColors})}\n`);
+			process.stderr.write(
+				`${typeof error === "string" ? error : Bun.inspect(error, { colors: Bun.enableANSIColors })}\n`,
+			);
 			return false;
 		}
 		const sdkInputs = policy(false, sdk);
@@ -140,7 +149,9 @@ async function build() {
 			});
 			if (!result.success) {
 				for (const log of result.logs) {
-					process.stderr.write(`${typeof log==="string"?log:Bun.inspect(log,{colors:Bun.enableANSIColors})}\n`);
+					process.stderr.write(
+						`${typeof log === "string" ? log : Bun.inspect(log, { colors: Bun.enableANSIColors })}\n`,
+					);
 				}
 				return false;
 			}
@@ -161,7 +172,10 @@ async function build() {
 			},
 		});
 		if (!catalog.success) {
-			for (const log of catalog.logs) process.stderr.write(`${typeof log==="string"?log:Bun.inspect(log,{colors:Bun.enableANSIColors})}\n`);
+			for (const log of catalog.logs)
+				process.stderr.write(
+					`${typeof log === "string" ? log : Bun.inspect(log, { colors: Bun.enableANSIColors })}\n`,
+				);
 			return false;
 		}
 
@@ -173,12 +187,7 @@ async function build() {
 				...sdk.declarations,
 			];
 			inventory(nextOutputRoot, expected);
-			const docs = [
-				"server.json",
-				"README.md",
-				"CHANGELOG.md",
-				"LICENSE",
-			];
+			const docs = ["server.json", "README.md", "CHANGELOG.md", "LICENSE"];
 			if (
 				[...metadata.files].sort().join() !==
 				[...docs, ...expected.map((file) => `dist/${file}`)].sort().join()
@@ -186,7 +195,9 @@ async function build() {
 				fail();
 			packageInventory(nextOutputRoot, expected);
 		} catch (error) {
-			process.stderr.write(`${typeof error==="string"?error:Bun.inspect(error,{colors:Bun.enableANSIColors})}\n`);
+			process.stderr.write(
+				`${typeof error === "string" ? error : Bun.inspect(error, { colors: Bun.enableANSIColors })}\n`,
+			);
 			return false;
 		}
 
@@ -195,7 +206,9 @@ async function build() {
 			writeFileSync(path.join(nextOutputRoot, ".source-stamp"), `${stamp}\n`);
 		}
 		replaceOutput(stagingRoot, nextOutputRoot);
-		process.stdout.write(`Built ${builtOutputs.length + catalog.outputs.length} JavaScript artifacts and declarations.\n`);
+		process.stdout.write(
+			`Built ${builtOutputs.length + catalog.outputs.length} JavaScript artifacts and declarations.\n`,
+		);
 		return true;
 	} finally {
 		rmSync(stagingRoot, { force: true, recursive: true });
@@ -229,7 +242,9 @@ async function main() {
 		try {
 			await activeBuild;
 		} catch (error) {
-			process.stderr.write(`${typeof error==="string"?error:Bun.inspect(error,{colors:Bun.enableANSIColors})}\n`);
+			process.stderr.write(
+				`${typeof error === "string" ? error : Bun.inspect(error, { colors: Bun.enableANSIColors })}\n`,
+			);
 		} finally {
 			activeBuild = undefined;
 		}
@@ -245,6 +260,8 @@ async function main() {
 }
 
 main().catch((error) => {
-	process.stderr.write(`${typeof error==="string"?error:Bun.inspect(error,{colors:Bun.enableANSIColors})}\n`);
+	process.stderr.write(
+		`${typeof error === "string" ? error : Bun.inspect(error, { colors: Bun.enableANSIColors })}\n`,
+	);
 	process.exitCode = 1;
 });

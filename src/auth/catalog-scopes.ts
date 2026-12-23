@@ -5,7 +5,7 @@ declare const __DYNAMOI_MCP_CATALOG_SCOPES__: Record<
 	readonly string[]
 >;
 
-/** Resource scope ceilings for the advertised tool profiles. */
+/** @public Resource scope ceilings for the advertised tool profiles. */
 export function getDynamoiCatalogScopes(
 	profile: DynamoiMcpToolProfile,
 ): string[] {

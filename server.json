@@ -7,8 +7,7 @@
 	"websiteUrl": "https://dynamoi.com",
 	"repository": {
 		"url": "https://github.com/getDynamoi/dynamoi",
-		"source": "github",
-		"subfolder": "packages/mcp"
+		"source": "github"
 	},
 	"remotes": [
 		{

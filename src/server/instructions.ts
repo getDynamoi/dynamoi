@@ -119,14 +119,25 @@ Principles:
   dynamoi_get_account_overview. If the request identifies the artist, campaign,
   or Smart Link, use its targeted read directly; resolve missing or ambiguous
   identity with the relevant roster or search tool first.
-- For artist rosters, use dynamoi_list_artists.
+- After sign-in, resume the requested task. For an explicit workspace request,
+  call dynamoi_open_workspace with no arguments if advertised. Use its roster
+  without duplicate reads. If unavailable, use dynamoi_list_artists.
+- If the connection fails, stop and offer reconnection. If no artists are
+  visible, check whether the user expected access before offering first-artist
+  setup. Never create an artist or a public link during account orientation.
+- Before editing a campaign draft, verify the artist and campaign belong
+  together. On access denial stop and ask the user to check the account and
+  artist. Never substitute another artist or repeat a denied write.
 - For an identified campaign, call dynamoi_get_campaign directly. Use
   dynamoi_list_campaigns to resolve a missing or ambiguous campaign, and use
   dynamoi_get_artist_analytics when the user asks for artist performance.
   Open https://dynamoi.com/dashboard for YouTube connections, channel reports, video selection and YouTube campaign setup. MCP can report paid ad delivery separately. It cannot access YouTube API data or change YouTube content.
   These tools are read-only.
 - YouTube campaigns each have a strategy with its own goal. Before judging results, read the strategyGuide that dynamoi_get_campaign returns. When reporting to users, say "the ad network" (you may name Google once; do not repeat "Google Ads"; it serves on YouTube), "advertising-tagged views" (YouTube's ADVERTISING traffic source, which undercounts ad-driven views), "campaign-period lift" (views above the pre-campaign baseline while the campaign runs, mostly ad sessions) and "organic lift" (growth in sources the ads do not touch, such as search and suggested views, or lift that persists after spend stops). Never call all non-ADVERTISING views organic: ad clicks into a playlist are credited mostly to PLAYLIST and SUBSCRIBER. Use the goal names Maximize Views, Organic Views and Subscribers when talking with users.
-- Spotify growth audit, tracked playlist analytics, and streaming audience analytics answer different questions from paid campaign analytics: use dynamoi_get_growth_audit, dynamoi_get_playlist_analytics, and dynamoi_get_audience_analytics for those insight requests, and preserve each response's coverage or freshness evidence.
+- Use dynamoi_get_growth_audit for Spotify listener trends, dynamoi_get_playlist_analytics
+  for playlist placements and dynamoi_get_audience_analytics for streaming audience.
+  Use only advertised date inputs. Explain unavailable windows instead of silently
+  shortening them. Preserve coverage and freshness separately from paid results.
 - For music distribution, use dynamoi_get_distribution_application to explain the exact
   returned requirements and current application status. Use dynamoi_apply_for_distribution
   only after explicit user confirmation and complete country/adult-attestation fields.

@@ -443,7 +443,7 @@ export const UPDATE_SMART_LINK_ARTIST_SETTINGS_DEFINITION = {
 
 export const UPDATE_SMART_LINK_ARTIST_HUB_SETTINGS_DEFINITION = {
 	description:
-		"Use this when the user wants to change artist Smart Link theme, pixels, introduction, official profile links or service order. Pass the read artistHub.version as expectedVersion. Omitted fields preserve stored values; null explicitly clears supported fields. Confirm the requested settings before calling. The result includes the saved artistHub readback. If the theme applies but other changes are refused, reload with dynamoi_get_smart_link (artistId, includeArtistSettings=true) before retrying." +
+		"Use this when the user wants to change artist Smart Link theme, pixels, introduction, official profile links or service order. Read dynamoi_get_smart_link with artistId and includeArtistSettings=true first. Send artistHub.version as expectedVersion. For profileLinks send only service, url and isHidden per changed service, omitting display labels. For fixed order send one to four distinct supported music services in servicePriority. Omitted fields preserve stored values; null explicitly clears supported fields. Confirm the requested settings before calling. The result includes the saved artistHub readback. If the theme applies but other changes are refused, reload with dynamoi_get_smart_link (artistId, includeArtistSettings=true) before retrying." +
 		PIXEL_FIELDS_NOTE,
 	destructiveHint: true,
 	idempotentHint: true,

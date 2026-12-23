@@ -8,10 +8,13 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Changed
+- Use the Dynamoi dashboard for YouTube channel connections, reports, video selection and campaign setup. Paid campaign delivery remains available separately.
+- Guide artists back to their requested task after sign-in and explain how to recover from artist access and Smart Link editing errors.
+- Support 180-day, 365-day, all available and custom UTC windows for audience reports on compatible hosts.
+- Point clients to the root of the public repository.
 - Direct signed-out support requests to the web form.
-
-- Offer Maximize Views, Organic Views (default) and Subscribers for YouTube campaigns. Maximize Views uses a fixed total budget in any supported currency.
-- Keep tool names and profiles stable while sharing dispatch and reporting recovery steps from typed errors.
+- Describe Maximize Views, Organic Views (default) and Subscribers for campaigns configured in the dashboard.
+- Share dispatch and report recovery steps from typed errors.
 - Author shared wire primitives, campaign and Shop limits, and account schemas in the public package.
 - Run MCP dispatch, workspace reads, and HTTP transport on Effect 4 with stateless request cleanup.
 

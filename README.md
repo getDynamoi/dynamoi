@@ -7,7 +7,7 @@
 
 # Dynamoi MCP Server
 
-**Music promotion and distribution, built for AI agents.**
+**Create a Smart Link from a Spotify URL. Compare campaign costs, saves and follows.**
 
 [![npm version](https://img.shields.io/npm/v/@dynamoi/mcp?label=npm)](https://www.npmjs.com/package/@dynamoi/mcp)
 [![license](https://img.shields.io/npm/l/@dynamoi/mcp)](./LICENSE)

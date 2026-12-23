@@ -26,7 +26,7 @@ import {
 
 const VERSION = pkg.version;
 
-const USAGE = `dynamoi ${VERSION}: Music promotion and distribution, built for AI agents.
+const USAGE = `dynamoi ${VERSION}: ${pkg.description}
 
 Usage:
   dynamoi login | logout | whoami

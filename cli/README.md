@@ -1,6 +1,6 @@
 # dynamoi
 
-**Music promotion and distribution, built for AI agents.**
+**Create a Smart Link from a Spotify URL. Compare campaign costs, saves and follows.**
 
 [![npm version](https://img.shields.io/npm/v/dynamoi?label=npm)](https://www.npmjs.com/package/dynamoi)
 [![license](https://img.shields.io/npm/l/dynamoi)](./LICENSE)

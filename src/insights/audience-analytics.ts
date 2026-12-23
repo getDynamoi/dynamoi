@@ -22,7 +22,7 @@ export const AUDIENCE_ANALYTICS_CONTRACT = {
 	mcp: {
 		definition: {
 			description:
-				"Use this when the user asks about an artist's streaming audience by country, service, paid/free tier, or daily trend. Use range=7d, 30d (default), or 90d, history=180d, 365d or max for available history, or dateRange with inclusive UTC start and end up to 366 days. For year-over-year comparisons use matching dates in separate calls. Check availableRange, sourceStatus and dataThroughDate first. These are audience records, not unique listeners or ad conversions. Never count missing history as zero.",
+				"See where an artist’s audience is growing to decide which countries to promote in. Compare matching periods and check campaign costs separately. Includes country, service, paid/free tier and daily trends. Use range=7d, 30d (default), or 90d, history=180d, 365d or max for available history, or dateRange with inclusive UTC start and end up to 366 days. For year-over-year comparisons use matching dates in separate calls. Check availableRange, sourceStatus and dataThroughDate first. These are audience records, not unique listeners or ad conversions. Never count missing history as zero.",
 			destructiveHint: false,
 			name: "dynamoi_get_audience_analytics",
 			openWorldHint: false,

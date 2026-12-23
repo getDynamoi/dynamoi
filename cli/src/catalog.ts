@@ -3,22 +3,29 @@ import { cliError } from "./errors.js";
 import type { Tool } from "./mcp.js";
 import { commandName } from "./tools.js";
 
-const words = (value: string) => value.toLowerCase().match(/[a-z0-9]+/gu) ?? [];
+const words = (value: string): string[] =>
+	value.toLowerCase().match(/[a-z0-9]+/gu) ?? [];
 const stopWords = new Set([
 	"a",
 	"an",
 	"and",
+	"by",
 	"for",
+	"gets",
 	"how",
 	"i",
+	"in",
 	"is",
 	"me",
 	"my",
 	"of",
 	"on",
+	"should",
+	"show",
 	"the",
 	"to",
 	"what",
+	"which",
 	"with",
 ]);
 
@@ -27,11 +34,24 @@ export function searchCatalog(tools: Tool[], query: string, limit = 10) {
 	const terms = [
 		...new Set(words(query).filter((term) => !stopWords.has(term))),
 	];
+	const exact = query.trim().toLowerCase();
 	const matches = tools
 		.map((tool) => {
 			const name = new Set(words(tool.name));
 			const title = new Set(words(tool.title ?? ""));
 			const description = new Set(words(tool.description ?? ""));
+			// Favor multiple task words in the opening sentence ahead of an incidental
+			// name hit, e.g. "clicks by country" versus "billing country".
+			const lead = words(tool.description?.split(/[.!?]/u, 1)[0] ?? "");
+			const matchesInLead = terms.filter((term) => lead.includes(term)).length;
+			// A two-word task should outweigh one incidental name and title hit.
+			// Prefer focused descriptions when the same words appear in both.
+			const taskScore =
+				matchesInLead >= 2 && matchesInLead === terms.length
+					? 6 * matchesInLead + matchesInLead / lead.length
+					: 0;
+			const direct =
+				commandName(tool) === exact ? 2 : Number(tool.name === exact);
 			const score = terms.reduce(
 				(sum, term) =>
 					sum +
@@ -40,11 +60,16 @@ export function searchCatalog(tools: Tool[], query: string, limit = 10) {
 					(description.has(term) ? 1 : 0),
 				0,
 			);
-			return { score, tool };
+			return {
+				direct,
+				score: score + taskScore,
+				tool,
+			};
 		})
-		.filter((item) => item.score > 0)
+		.filter((item) => item.direct || item.score > 0)
 		.sort(
 			(left, right) =>
+				right.direct - left.direct ||
 				right.score - left.score ||
 				left.tool.name.localeCompare(right.tool.name),
 		);

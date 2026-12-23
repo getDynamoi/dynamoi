@@ -1,10 +1,10 @@
 {
 	"$schema": "https://www.schemastore.org/package",
 	"name": "dynamoi",
-	"version": "0.2.23",
+	"version": "0.2.24",
 	"type": "module",
 	"license": "MIT",
-	"description": "Music promotion and distribution, built for AI agents: the Dynamoi command line.",
+	"description": "Create a Smart Link from a Spotify URL. Compare campaign costs, saves and follows.",
 	"keywords": [
 		"music-distribution",
 		"music-promotion",

@@ -7,8 +7,13 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-23
+
+### Removed
+- The directory and full server no longer expose `dynamoi_start_youtube_channel_link`, `dynamoi_get_youtube_channel_data` or `dynamoi_manage_youtube_draft`. Use the Dynamoi dashboard for channel connections, reports and campaign setup.
+- The full server also removes `dynamoi_audit_youtube_channel`, `dynamoi_attach_shop_order_video`, `dynamoi_replace_shop_promotion_video`, `dynamoi_restart_shop_promotion` and `dynamoi_prepare_shop_rebuy_checkout`. Refresh cached tool lists and direct artists to Dynamoi for these tasks.
+
 ### Changed
-- Use the Dynamoi dashboard for YouTube channel connections, reports, video selection and campaign setup. Paid campaign delivery remains available separately.
 - Guide artists back to their requested task after sign-in and explain how to recover from artist access and Smart Link editing errors.
 - Support 180-day, 365-day, all available and custom UTC windows for audience reports on compatible hosts.
 - Point clients to the root of the public repository.

@@ -1,4 +1,5 @@
 // @generated from shared public contracts. Do not edit.
+import { MobileAnalyticsRangeSchema } from "./smart-link-analytics.js";
 import { strictStruct } from "../wire-collections.js";
 import {
 	enumWire,
@@ -18,7 +19,7 @@ import * as Schema from "effect/Schema";
 export const AudienceExportQuerySchema = strictStruct({
 	start: optionalWire(WireIsoDate),
 	end: optionalWire(WireIsoDate),
-	range: defaultWire(enumWire(["7d", "30d", "90d"]), "30d"),
+	range: defaultWire(MobileAnalyticsRangeSchema, "30d"),
 	sortKey: defaultWire(
 		enumWire(["date", "service", "country", "subscriptionType"]),
 		"date",
@@ -73,7 +74,7 @@ export const AUDIENCE_ROWS_EXPORT_CONTRACT = {
 			name: "dynamoi_export_audience_rows",
 			title: "Export Audience Rows",
 			description:
-				"Export the current authorized artist's audience rows as a spreadsheet-safe CSV document. This is a private bulk export, including only the existing unmasked provider email fields. Specify an inclusive UTC start/end pair or range=7d,30d,90d, with optional service, tier, country and sort. Returns exact CSV content, filename, row count and export completion time. It does not send the file or contact anyone. An unavailable read is an error, never an empty successful export.",
+				"Export the current authorized artist's audience rows as a spreadsheet-safe CSV document. This is a private bulk export, including only the existing unmasked provider email fields. Specify an inclusive UTC start/end pair or range=7d,30d,90d,180d,365d, with optional service, tier, country and sort. Returns exact CSV content, filename, row count and export completion time. It does not send the file or contact anyone. An unavailable read is an error, never an empty successful export.",
 			schema: AudienceExportInputSchema,
 			profiles: { directory: "excluded", full: "advertised" },
 			readOnlyHint: true,

@@ -1,13 +1,20 @@
 // @generated from shared public contracts. Do not edit.
+import { addWireIssue } from "../shared-schemas.js";
+import {
+	MobileAnalyticsRangeSchema,
+	shortAnalyticsPeriods,
+	extendedAnalyticsPeriods,
+} from "../insights/smart-link-analytics.js";
 import { strictStruct, mutableArray } from "../wire-collections.js";
 import {
-	enumWire,
 	WireUuid,
 	defaultWire,
-	extendWire,
+	enumWire,
+	optionalWire,
 	maxWire,
 	minWire,
 	strictWire,
+	superRefineWire,
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 import { WIRE_CATALOG_CURRENCIES } from "./list.js";
@@ -19,12 +26,23 @@ export const MetaCampaignGroupsRequestSchema = strictStruct({
 		minWire(mutableArray(maxWire(minWire(mutableArray(WireUuid), 1), 20)), 1),
 		10,
 	),
-	range: defaultWire(enumWire(["7d", "30d", "90d"]), "30d"),
+	range: defaultWire(MobileAnalyticsRangeSchema, "30d"),
 });
 
 /** @public Published npm API of `@dynamoi/mcp/campaign/meta-groups`; external consumers may import it. */
-export const MetaCampaignGroupsInputSchema = strictWire(
-	extendWire(MetaCampaignGroupsRequestSchema, { artistId: WireUuid }),
+export const MetaCampaignGroupsInputSchema = superRefineWire(
+	strictWire(
+		Schema.Struct({
+			...MetaCampaignGroupsRequestSchema.fields,
+			artistId: WireUuid,
+			range: defaultWire(enumWire(shortAnalyticsPeriods), "30d"),
+			history: optionalWire(enumWire(extendedAnalyticsPeriods)),
+		}),
+	),
+	(value, ctx) => {
+		if (value.history && value.range !== "30d")
+			addWireIssue(ctx, "Omit range when using history.", "range");
+	},
 );
 
 /** @public Published by the standalone SDK. */
@@ -57,7 +75,7 @@ export const META_CAMPAIGN_GROUPS_CONTRACT = {
 			name: "dynamoi_get_meta_campaign_groups",
 			title: "Get Meta Campaign Groups",
 			description:
-				"Compare up to ten groups of campaigns belonging to one artist, with up to twenty campaign IDs per group, over 7, 30 or 90 days. Returns customer-visible Meta analytics and freshness in USD; unavailable counts remain null and distinct people are never summed across groups.",
+				"Compare up to ten groups of campaigns belonging to one artist, with up to twenty campaign IDs per group, using range=7d, 30d or 90d. For longer reports, omit range and set history=180d or 365d. Returns customer-visible Meta analytics and freshness in USD; unavailable counts remain null and distinct people are never summed across groups.",
 			schema: MetaCampaignGroupsInputSchema,
 			profiles: { full: "advertised", directory: "advertised" },
 			readOnlyHint: true,

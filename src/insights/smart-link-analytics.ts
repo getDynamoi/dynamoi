@@ -26,7 +26,14 @@ import * as Schema from "effect/Schema";
 /** @public Published by the standalone SDK. */
 export const MAX_SMART_LINK_ANALYTICS_RANGE_DAYS = 366;
 
-export const MobileAnalyticsRangeSchema = enumWire(["7d", "30d", "90d"]);
+export const shortAnalyticsPeriods = ["7d", "30d", "90d"] as const;
+export const extendedAnalyticsPeriods = ["180d", "365d"] as const;
+/** @public Supported preset windows for standalone SDK clients. */
+export const analyticsPresets = [
+	...shortAnalyticsPeriods,
+	...extendedAnalyticsPeriods,
+] as const;
+export const MobileAnalyticsRangeSchema = enumWire(analyticsPresets);
 
 /** @public Published npm API of `@dynamoi/mcp/insights/smart-link-analytics`; external consumers may import it. */
 export const MobileAnalyticsServiceKeySchema = enumWire([

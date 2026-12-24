@@ -53,7 +53,7 @@ export const SHOP_HISTORY_CONTRACT = {
 	mcp: {
 		definition: {
 			name: "dynamoi_get_shop_purchase_history",
-			title: "Read Shop Purchase History",
+			title: "Review past purchases",
 			description:
 				"Read the authorized artist's buyer-safe purchase history, 10 orders per page. Pass nextCursor as before for continuation. Uses the same localized dates, client price labels and order/remedy display states as the web. Informational read only; no refunds, provider IDs or fulfillment changes.",
 			schema: extendWire(ShopHistoryRequestSchema, {

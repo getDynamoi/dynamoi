@@ -32,7 +32,7 @@ export const FUNDING_CHECKOUT_CONTRACT = {
 			openWorldHint: true,
 			readOnlyHint: false,
 			schema: DynamoiAddCampaignFundsInputSchema,
-			title: "Add Campaign Funds",
+			title: "Add campaign funds",
 			profiles: { full: "advertised", directory: "excluded" },
 		},
 		scopes: ["dynamoi:read", "dynamoi:mcp.full"],

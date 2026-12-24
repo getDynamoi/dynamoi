@@ -76,7 +76,7 @@ export const ACCOUNT_DELETION_CONTRACT = {
 			profiles: { directory: "excluded", full: "advertised" },
 			readOnlyHint: false,
 			schema: DeleteAccountSchema,
-			title: "Delete Account",
+			title: "Preview or confirm account deletion",
 		},
 		directoryReason:
 			"Existing full-profile-only irreversible account deletion; strong human confirmation is required.",

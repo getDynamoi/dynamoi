@@ -104,7 +104,7 @@ export const MEDIA_MODERATION_READ_CONTRACT = {
 			openWorldHint: false,
 			readOnlyHint: true,
 			schema: MediaModerationInputSchema,
-			title: "Read Media Moderation Receipts",
+			title: "Check media review status",
 			profiles: { full: "advertised", directory: "excluded" },
 		},
 		scopes: ["dynamoi:read"],

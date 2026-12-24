@@ -21,7 +21,7 @@ import {
 
 const DRAFT_MEDIA_READ_TOOL = {
 	name: "dynamoi_read_campaign_draft_media",
-	title: "Read Campaign Draft and Media",
+	title: "Inspect a draft and its media",
 	description:
 		"Reopen an owned Smart Campaign draft with action=read_draft and campaignId. Returns its summary, current revision and reached step projections. Use action=read_media_catalog with mediaCatalog={source:uploads|facebook|instagram,limit:1..25,after?:nextCursor} for the native media chooser. Only authorized editors can use these setup reads. No draft, selection or campaign changes. Uploaded URLs stay hidden unless moderation approves them.",
 	schema: strictWire(

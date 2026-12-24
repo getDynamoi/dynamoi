@@ -38,7 +38,7 @@ export const BILLING_READ_MCP = {
 		openWorldHint: false,
 		readOnlyHint: true,
 		schema: DynamoiGetBillingInputSchema,
-		title: "Get Billing",
+		title: "Check billing and campaign credit",
 		profiles: { full: "advertised", directory: "advertised" },
 	},
 	scopes: ["dynamoi:read", "dynamoi:billing.read"],

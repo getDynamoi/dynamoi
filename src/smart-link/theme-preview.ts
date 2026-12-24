@@ -33,7 +33,7 @@ export const SMART_LINK_THEME_PREVIEW_CONTRACT = {
 				artistName: optionalWire(sampleText),
 				releaseTitle: optionalWire(sampleText),
 			}),
-			title: "Preview Smart Link Themes",
+			title: "Preview Smart Link designs",
 		},
 		directoryReason:
 			"Read-only existing theme preview, including fictional directory samples.",

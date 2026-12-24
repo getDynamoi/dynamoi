@@ -9,14 +9,14 @@ export const GROWTH_AUDIT_CONTRACT = {
 	mcp: {
 		definition: {
 			description:
-				"Track Spotify monthly listeners and listener growth over time. Check playlist reach, growth score and recommendations. The response carries its status, coverage dates, and limitations; preserve unavailable or stale status and do not treat a missing metric as zero. This is Spotify and market insight data, not paid campaign performance.",
+				"Use this to see how Spotify monthly listeners changed. For the Dynamoi Score use dynamoi_get_artist_analytics with scoreAsOf. Check playlist reach, Spotify growth indicators and recommendations. The response carries its status, coverage dates, and limitations; preserve unavailable or stale status and do not treat a missing metric as zero. This is Spotify and market insight data, not paid campaign performance.",
 			destructiveHint: false,
 			name: "dynamoi_get_growth_audit",
 			openWorldHint: false,
 			profiles: { directory: "advertised", full: "advertised" },
 			readOnlyHint: true,
 			schema: strictStruct({ artistId: formatWire(Schema.String, WireUuid) }),
-			title: "Get Spotify Growth Audit",
+			title: "Check Spotify listener growth",
 		},
 		directoryReason: "Read-only growth audit insights are directory-safe.",
 		scopes: ["dynamoi:read"],

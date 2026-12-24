@@ -367,7 +367,7 @@ export const CREATE_SMART_LINK_FROM_SPOTIFY_DEFINITION = {
 	profiles: { directory: "advertised", full: "advertised" },
 	readOnlyHint: false,
 	schema: DynamoiCreateSmartLinkFromSpotifyInputSchema,
-	title: "Create Free Smart Link from Spotify",
+	title: "Make a link for one release",
 } as const;
 
 export const CREATE_SMART_LINKS_FROM_SPOTIFY_ARTIST_DEFINITION = {
@@ -380,7 +380,7 @@ export const CREATE_SMART_LINKS_FROM_SPOTIFY_ARTIST_DEFINITION = {
 	profiles: { directory: "advertised", full: "advertised" },
 	readOnlyHint: false,
 	schema: DynamoiCreateSmartLinksFromSpotifyArtistInputSchema,
-	title: "Create Free Smart Links for Spotify Artist",
+	title: "Create an artist hub or a batch of links",
 } as const;
 
 export const LIST_SMART_LINKS_DEFINITION = {
@@ -392,7 +392,7 @@ export const LIST_SMART_LINKS_DEFINITION = {
 	profiles: { directory: "advertised", full: "advertised" },
 	readOnlyHint: true,
 	schema: DynamoiListSmartLinksInputSchema,
-	title: "List Smart Links",
+	title: "Find my Smart Links",
 } as const;
 
 const PIXEL_FIELDS_NOTE =
@@ -400,7 +400,7 @@ const PIXEL_FIELDS_NOTE =
 
 export const UPDATE_SMART_LINK_DEFINITION = {
 	description:
-		"Use this when the user wants to change one Smart Link's public description or update artist-level Smart Link theme/pixel settings. Set action to update_description or update_artist_settings. Public availability requires both artist-wide availability and per-release publication; this tool does not publish or unpublish individual links. Theme-only updates switch instantly; description or pixel changes may queue background rendering." +
+		"Edit one release’s public description or change the artist’s theme or tracking settings. Keep tracking unchanged for design or copy requests. Set action to update_description or update_artist_settings. Public availability requires both artist-wide availability and per-release publication; this tool does not publish or unpublish individual links. Theme-only updates switch instantly; description or pixel changes may queue background rendering." +
 		PIXEL_FIELDS_NOTE,
 	destructiveHint: true,
 	idempotentHint: true,
@@ -409,13 +409,13 @@ export const UPDATE_SMART_LINK_DEFINITION = {
 	profiles: { directory: "advertised", full: "advertised" },
 	readOnlyHint: false,
 	schema: DynamoiUpdateSmartLinkInputSchema,
-	title: "Update Smart Link",
+	title: "Edit a link description or artist settings",
 } as const;
 
 /** @public Shared with the standalone SDK projection. */
 export const UPDATE_SMART_LINK_DESCRIPTION_DEFINITION = {
 	description:
-		"Use this when the user wants to update one Smart Link's public description. This tool only changes that link's description; it cannot change artist-level theme or pixel settings and does not publish or unpublish links. Confirm the requested description before calling. A description change may queue background rendering.",
+		"Change the public description of one Smart Link. Confirm the exact text and release first. This tool only changes that link's description; it cannot change artist-level theme or pixel settings and does not publish or unpublish links. A description change may queue background rendering.",
 	destructiveHint: true,
 	idempotentHint: true,
 	name: "dynamoi_update_smart_link_description",
@@ -423,13 +423,13 @@ export const UPDATE_SMART_LINK_DESCRIPTION_DEFINITION = {
 	profiles: { directory: "advertised", full: "excluded" },
 	readOnlyHint: false,
 	schema: DynamoiUpdateSmartLinkDescriptionInputSchema,
-	title: "Update Smart Link Description",
+	title: "Edit one release description",
 } as const;
 
 /** @public Shared with the standalone SDK projection. */
 export const UPDATE_SMART_LINK_ARTIST_SETTINGS_DEFINITION = {
 	description:
-		"Use this when the user wants to change artist-level Smart Link theme or validated pixel settings. This tool only changes artist settings; it cannot change a link description or publish or unpublish links. Confirm the requested settings before calling. Theme-only changes switch instantly; pixel changes may queue background rendering." +
+		"Set the default theme or validated tracking settings across an artist’s Smart Links. Omit tracking fields during theme changes. This tool only changes artist settings; it cannot change a link description or publish or unpublish links. Confirm the requested settings before calling. Theme-only changes switch instantly; pixel changes may queue background rendering." +
 		PIXEL_FIELDS_NOTE,
 	destructiveHint: true,
 	idempotentHint: true,
@@ -438,7 +438,7 @@ export const UPDATE_SMART_LINK_ARTIST_SETTINGS_DEFINITION = {
 	profiles: { directory: "advertised", full: "excluded" },
 	readOnlyHint: false,
 	schema: DynamoiUpdateSmartLinkArtistSettingsInputSchema,
-	title: "Update Smart Link Artist Settings",
+	title: "Edit Smart Link theme or tracking",
 } as const;
 
 export const UPDATE_SMART_LINK_ARTIST_HUB_SETTINGS_DEFINITION = {
@@ -452,12 +452,12 @@ export const UPDATE_SMART_LINK_ARTIST_HUB_SETTINGS_DEFINITION = {
 	profiles: { directory: "advertised", full: "advertised" },
 	readOnlyHint: false,
 	schema: DynamoiUpdateSmartLinkArtistHubSettingsInputSchema,
-	title: "Update Smart Link Artist Hub Settings",
+	title: "Edit an artist’s bio page",
 } as const;
 
 export const UPDATE_SMART_LINK_RELEASE_SETTINGS_DEFINITION = {
 	description:
-		"Use this when the user wants to change one Smart Link's release video or music destinations. Read releaseSettings.services with dynamoi_get_smart_link for the allowed service keys. Send up to 15 changed services per call with their direct HTTPS item URLs. To remove an override, send hidden=false and url=null. Pass the read version as expectedVersion. Set any of customDescription, youtubeUrl or serviceOverrides; omitted fields preserve stored values and null explicitly clears supported fields. Public availability requires both artist-wide availability and per-release publication; this tool does not publish or unpublish individual links. Confirm the requested settings before calling. The result includes the saved releaseSettings readback; after an ambiguous failure, read it with dynamoi_get_smart_link (playLinkId; see releaseSettings) before retrying. A description or video change may queue background rendering.",
+		"Change the video or streaming destinations on one release page. Read releaseSettings.services with dynamoi_get_smart_link for the allowed service keys. Send up to 15 changed services per call with their direct HTTPS item URLs. To remove an override, send hidden=false and url=null. Pass the read version as expectedVersion. Set any of customDescription, youtubeUrl or serviceOverrides; omitted fields preserve stored values and null explicitly clears supported fields. Public availability requires both artist-wide availability and per-release publication; this tool does not publish or unpublish individual links. Confirm the requested settings before calling. The result includes the saved releaseSettings readback; after an ambiguous failure, read it with dynamoi_get_smart_link (playLinkId; see releaseSettings) before retrying. A description or video change may queue background rendering.",
 	destructiveHint: true,
 	idempotentHint: true,
 	name: "dynamoi_update_smart_link_release_settings",
@@ -465,5 +465,5 @@ export const UPDATE_SMART_LINK_RELEASE_SETTINGS_DEFINITION = {
 	profiles: { directory: "advertised", full: "advertised" },
 	readOnlyHint: false,
 	schema: DynamoiUpdateSmartLinkReleaseSettingsInputSchema,
-	title: "Update Smart Link Release Settings",
+	title: "Edit a release video or destinations",
 } as const;

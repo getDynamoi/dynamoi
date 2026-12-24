@@ -32,5 +32,5 @@ export const ARTIST_INTAKE_TOOL_DEFINITION = {
 	profiles: { directory: "advertised", full: "advertised" },
 	readOnlyHint: false,
 	schema: ArtistIntakeInputSchema,
-	title: "Find and Onboard an Artist",
+	title: "Find or add an artist from Spotify",
 } as const;

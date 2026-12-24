@@ -69,8 +69,8 @@ export function registerDynamoiPrompts(server: McpServer) {
 		{
 			argsSchema: FIND_SMART_LINK_URL_ARGS_SCHEMA,
 			description:
-				"Find a user's free Smart Link URL and answer with public URLs, titles, and statuses.",
-			title: "Find Smart Link URL",
+				"Match the release, then return its title, address and publishing status. Ask before creating a missing page.",
+			title: "Find my link",
 		},
 		(args) =>
 			asTextPrompt(
@@ -94,8 +94,8 @@ export function registerDynamoiPrompts(server: McpServer) {
 		{
 			argsSchema: EXPLAIN_FREE_SMART_LINKS_ARGS_SCHEMA,
 			description:
-				"Explain Dynamoi free Smart Links and how they differ from paid managed advertising.",
-			title: "Explain Free Smart Links",
+				"Explain the fan’s choice and what a click measures. Cover the separate advertising option only if it helps. No sign-in needed.",
+			title: "Explain Smart Links",
 		},
 		() =>
 			asTextPrompt(
@@ -113,8 +113,8 @@ export function registerDynamoiPrompts(server: McpServer) {
 		{
 			argsSchema: CREATE_FREE_SMART_LINK_ARGS_SCHEMA,
 			description:
-				"Create free Smart Links from a Spotify artist, album, or track URL.",
-			title: "Create Free Smart Link",
+				"Check whether it is a track, album or artist. Reuse an existing page or preview which pages would become public and ask for approval.",
+			title: "Make a Smart Link",
 		},
 		(args) =>
 			asTextPrompt(
@@ -138,8 +138,8 @@ export function registerDynamoiPrompts(server: McpServer) {
 		{
 			argsSchema: AUDIT_CAMPAIGNS_ARGS_SCHEMA,
 			description:
-				"Audit an artist's campaigns and summarize what is working and what to fix next.",
-			title: "Audit Campaigns",
+				"Check dates, goals and coverage. Compare only matching periods and explain any missing results. Leave budgets unchanged.",
+			title: "Compare my ads",
 		},
 		(args) =>
 			asTextPrompt(
@@ -152,7 +152,7 @@ export function registerDynamoiPrompts(server: McpServer) {
 					"Steps:",
 					"1. Use dynamoi_list_campaigns and dynamoi_get_campaign with includeAnalytics=true for the last 7-14 days when one campaign needs a deeper read.",
 					"2. Identify any campaigns that are paused, failed, or stuck in a pre-active state and explain why using dynamoi_get_campaign and dynamoi_get_platform_status.",
-					"3. Recommend 3-5 next actions with clear priorities.",
+					"3. Compare equivalent periods and goals. Use dynamoi_get_artist_analytics for breakdowns. Show coverage, the cost calculation and one next step. Leave campaigns unchanged.",
 				].join("\n"),
 			),
 	);
@@ -162,8 +162,8 @@ export function registerDynamoiPrompts(server: McpServer) {
 		{
 			argsSchema: RELEASE_LAUNCH_PLAN_ARGS_SCHEMA,
 			description:
-				"Create a pragmatic release launch plan and propose a Dynamoi campaign setup.",
-			title: "Release Launch Plan",
+				"Confirm the date and time zone. Build a short timeline around existing assets and the artist’s distributor. Ask before preparing a draft.",
+			title: "Plan release week",
 		},
 		(args) =>
 			asTextPrompt(
@@ -171,13 +171,13 @@ export function registerDynamoiPrompts(server: McpServer) {
 					"Help me plan a release launch using Dynamoi.",
 					args.artistId
 						? `Artist ID: ${args.artistId}`
-						: "If no artistId is provided, list artists first.",
+						: "Only look up my artist if I ask you to use account data. Ask which artist I mean if the match is unclear.",
 					args.contentType ? `Content type: ${args.contentType}` : "",
 					args.contentTitle ? `Title: ${args.contentTitle}` : "",
 					"",
-					"Ask any missing questions first (links, creative, budget, countries, dates).",
-					"Then propose the simplest campaign plan that fits today’s supported platforms:",
-					"- Smart Campaign (Meta) for Spotify releases",
+					"Start with what I can do today. Ask for the release date if needed. A checklist requires no account or budget.",
+					"Only if I ask about ads, suggest the relevant option:",
+					"- Smart Campaign on Instagram and Facebook for Spotify releases",
 					"- YouTube campaign for videos",
 					"",
 					"If we proceed to launch:",
@@ -194,8 +194,8 @@ export function registerDynamoiPrompts(server: McpServer) {
 		{
 			argsSchema: WHY_CAMPAIGN_BLOCKED_ARGS_SCHEMA,
 			description:
-				"Diagnose why a campaign is blocked/stuck and recommend the next fix.",
-			title: "Why Is My Campaign Blocked?",
+				"Check that campaign’s delivery status and connection. Give the first confirmed blocker and who can fix it. Leave the campaign unchanged.",
+			title: "Explain a stopped ad",
 		},
 		(args) =>
 			asTextPrompt(
@@ -206,7 +206,7 @@ export function registerDynamoiPrompts(server: McpServer) {
 					"Steps:",
 					"1. Use dynamoi_get_campaign with includeDeploymentStatus=true to inspect current status and blockers.",
 					"2. Use dynamoi_get_platform_status for the artist to check Meta/Google connection state.",
-					"3. If appropriate, suggest safe next actions and confirm before calling dynamoi_update_campaign.",
+					"3. Explain the first verified blocker and who can resolve it. Leave my campaign unchanged.",
 				].join("\n"),
 			),
 	);

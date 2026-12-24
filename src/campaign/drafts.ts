@@ -23,14 +23,14 @@ export const CAMPAIGN_DRAFTS_CONTRACT = {
 	mcp: {
 		definition: {
 			description:
-				"List an artist's in-progress Smart Campaign drafts. Returns campaignId, campaignType, title, activeStep, playLinkId and updatedAt for each recoverable draft. Use these campaignIds with dynamoi_smart_campaign_ad_copy or the campaign creation tools to inspect and resume setup. Created campaigns are excluded; use dynamoi_list_campaigns for those.",
+				"Find an artist’s unfinished Smart Campaigns and see where each draft stopped. Returns campaignId, campaignType, title, activeStep, playLinkId and updatedAt for each recoverable draft. Use these campaignIds with dynamoi_smart_campaign_ad_copy or the campaign creation tools to inspect and resume setup. Created campaigns are excluded; use dynamoi_list_campaigns for those.",
 			destructiveHint: false,
 			name: "dynamoi_list_campaign_drafts",
 			openWorldHint: false,
 			profiles: { directory: "advertised", full: "advertised" },
 			readOnlyHint: true,
 			schema: strictStruct({ artistId: WireUuid }),
-			title: "List Campaign Drafts",
+			title: "Find a saved campaign draft",
 		},
 		directoryReason:
 			"Read-only discovery of authorized in-progress Dynamoi campaign drafts.",

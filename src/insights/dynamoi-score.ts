@@ -121,9 +121,9 @@ export const DynamoiScoreInputSchema = Schema.Struct({
 export const DYNAMOI_SCORE_MCP = {
 	definition: {
 		name: "dynamoi_get_dynamoi_score",
-		title: "Get Dynamoi Score",
+		title: "Explain my Dynamoi Score",
 		description:
-			"Read an artist's Dynamoi Score, stage and component levers, or the reason a score is pending. Defaults to today in UTC. To compare dates, call once per day with asOf (YYYY-MM-DD). Past scores use the current formula and retained readings. Compare lever coverage because unavailable inputs can change the score. Preserve Pending and unavailable states; never substitute the separate Growth Audit score.",
+			"Explain the artist’s Dynamoi Score, stage, contributing factors or reason for a pending reading. Defaults to today in UTC. To compare dates, call once per day with asOf (YYYY-MM-DD). Past scores use the current formula and retained readings. Compare lever coverage because unavailable inputs can change the score. Preserve Pending and unavailable states; never substitute the separate Growth Audit score.",
 		schema: DynamoiScoreInputSchema,
 		profiles: { full: "advertised", directory: "excluded" },
 		readOnlyHint: true,

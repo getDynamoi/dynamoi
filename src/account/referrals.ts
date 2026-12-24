@@ -42,7 +42,7 @@ export const REFERRALS_READ_CONTRACT = {
 	mcp: {
 		definition: {
 			name: "dynamoi_get_referrals",
-			title: "Get Referrals",
+			title: "Check my referrals",
 			description:
 				"Read the authenticated caller's referral dashboard after artist access, without cookie attribution or commission refresh. USD cents and observed states: PENDING is not yet available; AVAILABLE is eligible, not payout approval; WITHDRAWAL_PENDING is awaiting payout; PAID is paid. Never describe pending or available amounts as approved or paid.",
 			schema: strictStruct({
@@ -68,7 +68,7 @@ export const REFERRALS_CLAIM_CONTRACT = {
 	mcp: {
 		definition: {
 			name: "dynamoi_claim_referral_code",
-			title: "Claim Referral Code",
+			title: "Reserve a referral code",
 			description: "Reserve or change your own referral code.",
 			schema: code,
 			profiles,

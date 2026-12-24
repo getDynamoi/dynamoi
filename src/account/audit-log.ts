@@ -67,7 +67,7 @@ export const mcp = {
 		profiles: { directory: "advertised", full: "advertised" },
 		readOnlyHint: true,
 		schema: input,
-		title: "Get AuditLog",
+		title: "Review account activity",
 	},
 	directoryReason:
 		"Sanitized read-only activity under existing artist and organization authority.",

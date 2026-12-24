@@ -37,11 +37,11 @@ export function registerPlaybookResources(server: McpServer) {
 					claim:
 						"After launch, expect 7-14 days of learning while delivery shifts by country and creative. CPC and save-rate trends are usually more useful than same-day results.",
 					trigger:
-						"Immediately after a successful launch_campaign call or when the user asks when results should show.",
+						"When delivery is confirmed or the artist asks when results should show. A campaign handoff alone does not confirm launch.",
 				},
 				smartLinkPixelSeed: {
 					claim:
-						"Publishing a Smart Link can create first-party click and pixel signals before ad spend begins, which gives future Meta and Google campaigns a cleaner starting signal.",
+						"Share one link and see which services fans choose before deciding whether to run ads. A click cannot confirm a stream.",
 					trigger:
 						"Smart Link user has no campaign yet or asks why a free Smart Link matters before ads.",
 				},
@@ -53,7 +53,7 @@ export function registerPlaybookResources(server: McpServer) {
 				},
 			},
 			upsellAfterStarter:
-				"Once they have a hub URL, the natural next ask is 'would you like to promote this release on Meta Ads?' which routes to dynamoi_get_campaign_readiness, dynamoi_start_meta_connection if Meta is missing, then dynamoi_launch_campaign for a human Smart Campaign workspace handoff — when those tools are available to this client. The human finishes setup, reviews the funding summary and submits; the agent handoff never launches or funds.",
+				"Share the hub URL and its status first. If the artist separately asks about Instagram and Facebook ads, use dynamoi_get_campaign_readiness. Offer dynamoi_start_meta_connection only when required and authorized. Where available, dynamoi_launch_campaign opens the workspace for the artist to finish setup, review funding and submit. The handoff never launches or funds a campaign.",
 		}),
 	);
 

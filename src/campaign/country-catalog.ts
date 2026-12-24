@@ -27,14 +27,14 @@ export const CAMPAIGN_COUNTRIES_CONTRACT = {
 	mcp: {
 		definition: {
 			description:
-				"Use this when the user asks which countries they can target for a Smart Campaign or YouTube campaign. Always pass campaignType because Smart Campaign and YouTube country catalogs are different. Do not use this for generic country marketing advice.",
+				"Use this to check where ads can run. To find where listeners are growing, use dynamoi_get_audience_analytics. For past ad results by country, use dynamoi_get_artist_analytics. Always pass campaignType because Smart Campaign and YouTube country catalogs are different. Do not use this for generic country marketing advice.",
 			destructiveHint: false,
 			name: "dynamoi_list_available_countries",
 			openWorldHint: false,
 			readOnlyHint: true,
 			schema: DynamoiListAvailableCountriesInputSchema,
 			profiles: { full: "advertised", directory: "advertised" },
-			title: "List Available Countries",
+			title: "Find countries available for ads",
 		},
 		scopes: ["dynamoi:read"],
 		directoryReason:

@@ -34,7 +34,7 @@ export const ONBOARDING_PLATFORM_STATUS_CONTRACT = {
 			openWorldHint: false,
 			readOnlyHint: true,
 			schema: PlatformStatusInputSchema,
-			title: "Get Platform Status",
+			title: "Check artist connections",
 			profiles: { full: "advertised", directory: "advertised" },
 		},
 		scopes: ["dynamoi:read", "dynamoi:platform.read"],

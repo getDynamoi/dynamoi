@@ -1,21 +1,20 @@
 ---
 name: dynamoi
-description: Use Dynamoi to promote a song on Spotify or promote a video on YouTube, make a free smart link for music or a free link in bio for musicians, and inspect or manage campaigns, artist analytics, platform connections, or distribution applications. Trigger for requests about the user's Dynamoi account or an explicit Dynamoi action; general music and marketing advice needs no account tools.
+description: Use Dynamoi for an artist’s own promotion, Smart Links, campaign results or distribution questions. Start with the job they asked for. Answer general music advice without opening an account.
 homepage: https://dynamoi.com
 metadata: {"openclaw":{"emoji":"🎵","homepage":"https://dynamoi.com"}}
 ---
 
 # Dynamoi: music promotion
 
-Dynamoi is how independent artists, labels, managers and YouTube creators
-promote a song on Spotify or promote a video on YouTube, on any distributor:
+Dynamoi promotes your music on Instagram, Facebook and YouTube. You choose what to promote and how much to spend. Dynamoi runs the ads for you. Keep your distributor.
 
 - **Free Smart Links:** a free smart link for music and a free link in bio for
   musicians (release pages and artist hubs from Spotify URLs), with Meta,
   TikTok, Google Ads, GA4, Snap, X, Spotify and Reddit pixels and link analytics, no plan needed
 - **Campaigns:** Smart Campaigns run managed Instagram and Facebook ads for
   Spotify releases; YouTube campaigns run real Google ads for music videos and
-  channels. Dynamoi runs the ad accounts on official ad networks.
+  channels.
 - **Distribution (optional):** releases delivered to 100+ stores, including Spotify,
   Apple Music, Amazon Music, YouTube Music, TikTok, Deezer and Tidal
 
@@ -74,12 +73,14 @@ retry; redo the setup above or use https://dynamoi.com/dashboard instead.
 - **Analytics:** `dynamoi_get_growth_audit` (Spotify growth),
   `dynamoi_get_playlist_analytics`, `dynamoi_get_audience_analytics`.
   Keep dates and coverage with each number.
-  missing data is unknown, not zero.
+  Flag missing observations. Compare equal periods and verify the recording before joining reports. A rise in royalties after an ad does not establish causation.
 - **One-off YouTube promotion:** if both Shop tools are advertised and authorized, use
   `dynamoi_shop_get_quote` and get the user's confirmation before requesting an unpaid Stripe Checkout
   link with `dynamoi_shop_create_checkout`. Otherwise, direct the user to https://dynamoi.com/dashboard.
 
 ### Distribution
+
+For personal royalties, use `dynamoi_get_earnings` with explicit months for the signed-in payee only. Separate earned months from statement months. Payee shares follow statements. Use rankings for filtered totals and check coverage. Do not infer payout balances or another artist’s income.
 
 Use `dynamoi_about` for current distribution terms and
 `dynamoi_get_distribution_application` for the target artist's current

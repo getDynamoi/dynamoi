@@ -15,7 +15,7 @@ export const PHASE_3_TOOL_DEFINITIONS = [
 		outputSchema: ListMediaAssetsOutputEnvelopeSchema,
 		readOnlyHint: true,
 		schema: DynamoiListMediaAssetsInputSchema,
-		title: "List Media Assets",
+		title: "Find images and videos for an ad",
 	},
 	{
 		...SMART_CAMPAIGN_SUBMISSION_CONTRACT.mcp.definition,

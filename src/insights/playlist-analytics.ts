@@ -20,7 +20,7 @@ export const PLAYLIST_ANALYTICS_CONTRACT = {
 			profiles: { directory: "advertised", full: "advertised" },
 			readOnlyHint: true,
 			schema: PlaylistAnalyticsMcpInputSchema,
-			title: "Get Playlist Analytics",
+			title: "Track playlist changes",
 		},
 		directoryReason: "Read-only playlist analytics are directory-safe.",
 		scopes: ["dynamoi:read"],

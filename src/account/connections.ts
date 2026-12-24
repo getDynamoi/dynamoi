@@ -35,7 +35,7 @@ export const META_CONNECTION_CONTRACT = {
 		definition: {
 			...exposure,
 			name: "dynamoi_start_meta_connection",
-			title: "Start Meta Connection",
+			title: "Connect Facebook and Instagram",
 			description:
 				"Use this when the user is ready to connect a Facebook Page and Instagram professional account to one Dynamoi artist. Set purpose=distribution_identity for the least-privilege identity connection required by a distribution application; that flow does not require advertising billing, and its result is checked with dynamoi_get_distribution_application. Use purpose=advertising (the default) for Spotify Smart Campaigns; advertising requires active billing and is checked with dynamoi_get_platform_status until platforms.meta.status is oauth_complete, partnership_pending, or partnership_active. Advertising returns billing_required when inactive and billing_check_unavailable for a transient verification failure. This returns a signed Meta OAuth URL and may include a Page/Instagram selection step.",
 		},

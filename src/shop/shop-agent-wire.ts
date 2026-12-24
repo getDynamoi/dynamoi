@@ -237,7 +237,7 @@ export const SHOP_AGENT_TOOL_DEFINITIONS = [
 		profiles: { directory: "excluded", full: "advertised" },
 		readOnlyHint: true,
 		schema: DynamoiShopListOrdersInputSchema,
-		title: "Read Shop Orders",
+		title: "Check Shop order delivery",
 	},
 	{
 		description:
@@ -249,7 +249,7 @@ export const SHOP_AGENT_TOOL_DEFINITIONS = [
 		profiles: { directory: "excluded", full: "advertised" },
 		readOnlyHint: true,
 		schema: DynamoiShopGetQuoteInputSchema,
-		title: "Get Shop Promotion Estimate",
+		title: "Estimate a YouTube promotion",
 	},
 	{
 		description:
@@ -261,6 +261,6 @@ export const SHOP_AGENT_TOOL_DEFINITIONS = [
 		profiles: { directory: "excluded", full: "advertised" },
 		readOnlyHint: false,
 		schema: DynamoiShopCreateCheckoutInputSchema,
-		title: "Create Unpaid Shop Checkout",
+		title: "Create an unpaid Shop checkout",
 	},
 ] as const;

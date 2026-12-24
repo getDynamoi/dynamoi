@@ -41,7 +41,7 @@ export const ACCOUNT_LANGUAGE_CONTRACT = {
 			profiles: { directory: "advertised", full: "advertised" },
 			readOnlyHint: false,
 			schema: AccountProfileInputSchema,
-			title: "Update Account Profile",
+			title: "Edit my profile",
 		},
 		directoryReason:
 			"Preserves the existing reviewed account profile tool and its explicit-confirmation contract.",

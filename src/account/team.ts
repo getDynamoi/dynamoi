@@ -84,7 +84,7 @@ const profiles = { directory: "advertised", full: "advertised" } as const;
 /** @public Published by the standalone SDK. */
 export const definition = {
 	name: "dynamoi_manage_team",
-	title: "Manage Team",
+	title: "Invite someone or change team access",
 	description:
 		"Invite an editor with action=invite_editor: targetId is the artist ID; email and clientRequestId are required. Preview first, obtain user confirmation, then send phase=confirm with expectedSnapshot. Confirmation sends a transactional email, limited to 10 confirmed invitations per inviter/workspace/hour. Other actions change an organization member's role, remove a member or revoke a pending organization invitation using the same authority and transactional protections as web. targetId is the membership or pending invitation row ID from dynamoi_get_team; scope defaults to organization and may explicitly select artist. Admin and verified last-admin protections apply; removal can revoke access and pending invitations.",
 	schema: manage,
@@ -101,7 +101,7 @@ export const TEAM_READ_CONTRACT = {
 	mcp: {
 		definition: {
 			name: "dynamoi_get_team",
-			title: "Get Team",
+			title: "View team access",
 			description:
 				"Read members and pending invitations for an authorized artist or organization team. Artist collaboration alone never grants organization roster access. No invitation tokens or role mutations. Optional scope=artist reads artist collaborators only; an omitted scope reads the organization team for an organization artist and the artist team for a standalone artist. includeHistory=true includes retained deleted, accepted and expired invitations; the default returns pending invitations.",
 			schema: read,

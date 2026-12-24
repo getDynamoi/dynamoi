@@ -30,7 +30,7 @@ export const DISTRIBUTION_TOOL_DEFINITIONS = [
 		outputSchema: AnyOutputEnvelopeSchema,
 		readOnlyHint: true,
 		schema: DynamoiGetDistributionApplicationInputSchema,
-		title: "Check Distribution Application",
+		title: "Check distribution eligibility",
 	},
 	{
 		...DISTRIBUTION_APPLICATION_CONTRACT.mcp.definition,

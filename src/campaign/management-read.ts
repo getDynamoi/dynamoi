@@ -69,9 +69,9 @@ export const CAMPAIGN_MANAGEMENT_READ_CONTRACT = {
 	mcp: {
 		definition: {
 			name: "dynamoi_get_campaign_management",
-			title: "Get Campaign Management",
+			title: "Compare ad targeting and status",
 			description:
-				"Read a bounded page of customer-visible campaign management state for an artist. Includes lifecycle, targeting and optimization settings; use campaign detail/settings for budgets and funding review.",
+				"Compare targeting and delivery settings across an artist’s campaigns, one page at a time. Includes lifecycle, targeting and optimization settings; use campaign detail/settings for budgets and funding review.",
 			schema: CampaignManagementInputSchema,
 			profiles: { full: "advertised", directory: "advertised" },
 			readOnlyHint: true,

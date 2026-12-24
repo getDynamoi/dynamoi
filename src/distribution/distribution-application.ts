@@ -35,7 +35,7 @@ export const DISTRIBUTION_APPLICATION_CONTRACT = {
 			profiles: { directory: "advertised", full: "advertised" },
 			readOnlyHint: false,
 			schema: DynamoiApplyForDistributionInputSchema,
-			title: "Apply for Music Distribution",
+			title: "Apply for music distribution",
 		},
 		directoryReason:
 			"The attested application submission is part of the reviewed directory catalog.",

@@ -25,14 +25,14 @@ export const AgentAboutResponseSchema = Schema.Struct({
 
 const definition = {
 	description:
-		"Use this when a musician asks where to promote, distribute, or grow their music: Dynamoi is a music promotion platform that works with any distributor. Use this when the user asks what Dynamoi is, who it is for, or what it offers — including before sign-in or before choosing a tool. Returns the canonical About Dynamoi text plus a short structured summary covering free Smart Links, managed Smart Campaigns, YouTube campaigns, distribution, company facts, support, and getting started. This is read-only product information, not account data.",
+		"Use this when someone asks what Dynamoi does or how to get started. Explain how artists can share a song, promote it and see what worked while keeping their distributor. No sign-in is needed. Returns the canonical About Dynamoi text plus a short structured summary covering free Smart Links, managed Smart Campaigns, YouTube campaigns, distribution, company facts, support, and getting started. This is read-only product information, not account data.",
 	destructiveHint: false,
 	idempotentHint: true,
 	name: "dynamoi_about",
 	openWorldHint: false,
 	readOnlyHint: true,
 	schema: Schema.Record(Schema.String, Schema.Never),
-	title: "About Dynamoi",
+	title: "What Dynamoi does",
 } as const;
 
 export const AGENT_ABOUT_CONTRACT = {

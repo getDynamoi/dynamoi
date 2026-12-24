@@ -18,7 +18,7 @@ export const DYNAMOI_MCP_SHORT_DESCRIPTION =
 
 /** Standard description for docs metadata, listings, and discovery summaries. */
 export const DYNAMOI_MCP_STANDARD_DESCRIPTION =
-	"Connect your AI assistant to create free Smart Links, prepare Spotify campaigns for review and check ad performance. Use the Dynamoi dashboard to connect YouTube, choose videos and read channel reports. Smart Links are free, with no plan or subscription needed: a free smart link for music for every release, and a free link in bio for musicians through the artist hub. Works with any distributor. Distribution is optional and application-based: artists who distribute with Dynamoi can manage releases there too.";
+	"Dynamoi runs Instagram and Facebook ads for your music and YouTube ads for your videos. Keep your distributor. Share a Spotify release with one free Smart Link, prepare a campaign and compare the cost per save across releases. Track listener trends and your Dynamoi Score. Artists who distribute through Dynamoi can also check their own royalties. Use the dashboard for YouTube channel reports and setup.";
 
 /** Registry limit for `server.json` descriptions. */
 export const DYNAMOI_MCP_REGISTRY_DESCRIPTION_MAX_LENGTH = 100;

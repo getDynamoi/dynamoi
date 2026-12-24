@@ -72,7 +72,7 @@ export const AUDIENCE_ROWS_EXPORT_CONTRACT = {
 	mcp: {
 		definition: {
 			name: "dynamoi_export_audience_rows",
-			title: "Export Audience Rows",
+			title: "Export private audience data",
 			description:
 				"Export the current authorized artist's audience rows as a spreadsheet-safe CSV document. This is a private bulk export, including only the existing unmasked provider email fields. Specify an inclusive UTC start/end pair or range=7d,30d,90d,180d,365d, with optional service, tier, country and sort. Returns exact CSV content, filename, row count and export completion time. It does not send the file or contact anyone. An unavailable read is an error, never an empty successful export.",
 			schema: AudienceExportInputSchema,

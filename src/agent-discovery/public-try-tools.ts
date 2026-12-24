@@ -40,7 +40,7 @@ export const PUBLIC_SPOTIFY_POPULARITY_CONTRACT = {
 			name: "dynamoi_check_spotify_popularity",
 			profiles,
 			schema: PublicSpotifyPopularityInputSchema,
-			title: "Check Spotify popularity",
+			title: "Check a Spotify artist’s popularity",
 		},
 		directoryReason,
 		scopes: [],

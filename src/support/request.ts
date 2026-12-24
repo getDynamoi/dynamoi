@@ -63,7 +63,7 @@ export const SUPPORT_REQUEST_CONTRACT = {
 			name: "dynamoi_contact_support",
 			openWorldHint: false,
 			readOnlyHint: false,
-			title: "Contact Dynamoi Support",
+			title: "Contact Dynamoi support",
 			profiles: { directory: "advertised", full: "advertised" },
 			schema: DynamoiContactSupportInputSchema,
 		},

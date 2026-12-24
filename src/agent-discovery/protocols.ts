@@ -25,7 +25,7 @@ const searchDefinition = {
 	openWorldHint: false,
 	readOnlyHint: true,
 	schema: DynamoiOpenAiSearchInputSchema,
-	title: "Search (OpenAI Connectors)",
+	title: "Find records for citation",
 } as const;
 
 const fetchDefinition = {
@@ -38,7 +38,7 @@ const fetchDefinition = {
 	openWorldHint: false,
 	readOnlyHint: true,
 	schema: DynamoiOpenAiFetchInputSchema,
-	title: "Fetch (OpenAI Connectors)",
+	title: "Open a record for citation",
 } as const;
 
 export const OPENAI_SEARCH_CONTRACT = {

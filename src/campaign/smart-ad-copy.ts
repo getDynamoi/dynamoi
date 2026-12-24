@@ -25,14 +25,14 @@ export const DynamoiSmartCampaignAdCopyInputSchema = strictStruct({
 export const SMART_AD_COPY_MCP = {
 	definition: {
 		description:
-			"Read ad copy for a Smart Campaign creation draft, or save copy by providing save with the revision read. Editor access required. Refuses submitted campaigns. Never launches, submits or publishes.",
+			"Read the text in a Smart Campaign draft or save an explicitly confirmed edit with save and the current revision. Editor access required. Refuses submitted campaigns. Never launches, submits or publishes.",
 		destructiveHint: true,
 		name: "dynamoi_smart_campaign_ad_copy",
 		openWorldHint: false,
 		readOnlyHint: false,
 		schema: DynamoiSmartCampaignAdCopyInputSchema,
 		profiles: { full: "advertised", directory: "advertised" },
-		title: "Smart Campaign Ad Copy",
+		title: "Review or edit draft ad text",
 	},
 	scopes: ["dynamoi:read", "dynamoi:campaign.write"],
 	directoryReason:

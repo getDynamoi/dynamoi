@@ -359,6 +359,6 @@ export const PHASE_2_TOOL_DEFINITIONS = [
 		outputSchema: UpdateCampaignOutputEnvelopeSchema,
 		readOnlyHint: false,
 		schema: DynamoiUpdateCampaignInputSchema,
-		title: "Update Campaign",
+		title: "Review or change a live campaign",
 	},
 ] as const;

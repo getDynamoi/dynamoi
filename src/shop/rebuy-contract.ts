@@ -150,7 +150,7 @@ export const SHOP_REBUY_CUSTOM_CONTRACT = {
 	mcp: {
 		definition: {
 			name: "dynamoi_quote_shop_rebuy_custom",
-			title: "Quote Returning Buyer Custom Promotion",
+			title: "Estimate a custom promotion",
 			description:
 				"Read a custom promotion price and view estimate for an artist you can access, using the same returning-buyer offer and viewer-location rules as the website. Keep this market locale and currency when preparing checkout. Returned ranges already include any eligible offer; do not add a bonus again. No price is reserved.",
 			schema: extendWire(ShopRebuyCustomRequestSchema, {
@@ -172,7 +172,7 @@ export const SHOP_REBUY_PRESETS_CONTRACT = {
 	mcp: {
 		definition: {
 			name: "dynamoi_estimate_shop_rebuy_packages",
-			title: "Estimate Returning Buyer Packages",
+			title: "Compare promotion packages",
 			description:
 				"Read view estimates for up to ten package prices using the same returning-buyer offer and viewer-location rules as the website. Returned ranges already include any eligible offer; do not add a bonus again. No price is reserved.",
 			schema: extendWire(ShopRebuyPresetsRequestSchema, {

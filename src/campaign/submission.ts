@@ -260,7 +260,7 @@ export const SMART_CAMPAIGN_SUBMISSION_CONTRACT = {
 	version: 1,
 	mcp: {
 		definition: {
-			description: `SMART_CAMPAIGN returns only a human-gated workspace handoff: it never saves these supplied compatibility fields, launches, authorizes funding or charges. Finish the current saved draft and confirm submission in that human flow. Set up YouTube campaigns directly in the Dynamoi dashboard.`,
+			description: `Use this to continue a saved Smart Campaign in Dynamoi. SMART_CAMPAIGN returns only a link for human review. It never saves the supplied compatibility fields, launches ads, authorizes funding or charges the artist. Finish the current saved draft and confirm submission in that human flow. Set up YouTube campaigns directly in the Dynamoi dashboard.`,
 			destructiveHint: true,
 			idempotentHint: true,
 			name: "dynamoi_launch_campaign",
@@ -268,7 +268,7 @@ export const SMART_CAMPAIGN_SUBMISSION_CONTRACT = {
 			readOnlyHint: false,
 			schema: DynamoiLaunchCampaignInputSchema,
 			profiles: { full: "advertised", directory: "excluded" },
-			title: "Start Campaign Launch Workflow",
+			title: "Continue campaign setup in Dynamoi",
 		},
 		directoryReason:
 			"Agent Smart submission is a human-gated handoff; launch and funding remain outside the directory.",

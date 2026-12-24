@@ -184,9 +184,18 @@ const DynamoiGetSmartLinkInputShape = {
 	dateRange: optionalWire(SmartLinkAnalyticsDateRangeSchema),
 	format: optionalWire(ToolFormatSchema),
 	granularity: optionalWire(enumWire(["TOTAL", "DAILY"])),
-	includeAnalytics: optionalWire(Schema.Boolean),
-	includeArtistSettings: optionalWire(Schema.Boolean),
-	includeBreakdowns: optionalWire(Schema.Boolean),
+	includeAnalytics: optionalWire(Schema.Boolean).annotate({
+		description:
+			"Request visits and streaming service clicks for this page. Clicks cannot confirm streams.",
+	}),
+	includeArtistSettings: optionalWire(Schema.Boolean).annotate({
+		description:
+			"Read current artist settings before proposing a change to the hub.",
+	}),
+	includeBreakdowns: optionalWire(Schema.Boolean).annotate({
+		description:
+			"With includeAnalytics, request country and service details. Visitors may use several services.",
+	}),
 	playLinkId: optionalWire(formatWire(Schema.String, WireUuid)),
 	spotifyUrl: optionalWire(maxWire(minWire(trimWire(Schema.String), 1), 500)),
 } as const;
@@ -239,14 +248,14 @@ export const SMART_LINK_ANALYTICS_CONTRACT = {
 	mcp: {
 		definition: {
 			description:
-				"Show Smart Link visits and clicks by country with includeAnalytics=true and includeBreakdowns=true. Missing clicks are unknown. For one free Smart Link, get the release, Spotify URL, public streamit.fm URL, status, theme source and next actions. Set includeArtistSettings=true for artist-level theme/pixel settings. In the final answer, lead with the public URL and do not expose internal IDs unless asked.",
+				"Find one release page or check where fans clicked. For visits and service clicks by country, set includeAnalytics=true and includeBreakdowns=true. A click cannot confirm a stream. Missing clicks are unknown. For one free Smart Link, get the release, Spotify URL, public streamit.fm URL, status, theme source and next actions. Set includeArtistSettings=true for artist-level theme/pixel settings. In the final answer, lead with the public URL and do not expose internal IDs unless asked.",
 			destructiveHint: false,
 			name: "dynamoi_get_smart_link",
 			openWorldHint: true,
 			readOnlyHint: true,
 			schema: DynamoiGetSmartLinkInputSchema,
 			profiles: { directory: "advertised", full: "advertised" },
-			title: "Get Smart Link",
+			title: "Check one Smart Link",
 		},
 		scopes: ["dynamoi:read"],
 		directoryReason: "Read-only per-link analytics are directory-safe.",

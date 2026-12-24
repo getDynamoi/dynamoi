@@ -72,7 +72,7 @@ export const CAMPAIGN_RESUME_FUNDING_CONTRACT = {
 			name: "dynamoi_get_resume_funding",
 			openWorldHint: true,
 			readOnlyHint: true,
-			title: "Get Resume Funding",
+			title: "Preview the cost to resume",
 			profiles: { directory: "excluded", full: "advertised" },
 			schema: strictStruct({
 				campaignId: formatWire(Schema.String, WireUuid),

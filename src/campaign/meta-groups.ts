@@ -73,9 +73,9 @@ export const META_CAMPAIGN_GROUPS_CONTRACT = {
 	mcp: {
 		definition: {
 			name: "dynamoi_get_meta_campaign_groups",
-			title: "Get Meta Campaign Groups",
+			title: "Compare groups of campaigns",
 			description:
-				"Compare Spotify campaigns by cost, saves and follows per dollar using reported Meta results. Calculate ratios only with complete data and positive spend. Supply up to ten groups for one artist, with up to twenty campaign IDs per group. Use range=7d, 30d or 90d. For longer reports, omit range and set history=180d or 365d. Returns customer-visible Meta analytics and freshness in USD; unavailable counts remain null and distinct people are never summed across groups.",
+				"Compare specified groups of Spotify campaigns by spend, saves and follows per US dollar. For different start dates or artist-currency comparisons use dynamoi_get_artist_analytics. Calculate ratios only with complete data and positive spend. Supply up to ten groups for one artist, with up to twenty campaign IDs per group. Use range=7d, 30d or 90d. For longer reports, omit range and set history=180d or 365d. Returns customer-visible Meta analytics and freshness in USD; unavailable counts remain null and distinct people are never summed across groups.",
 			schema: MetaCampaignGroupsInputSchema,
 			profiles: { full: "advertised", directory: "advertised" },
 			readOnlyHint: true,

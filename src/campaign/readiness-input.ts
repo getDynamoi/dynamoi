@@ -43,7 +43,7 @@ export const CAMPAIGN_READINESS_MCP = {
 		openWorldHint: true,
 		readOnlyHint: true,
 		schema: DynamoiGetCampaignReadinessInputSchema,
-		title: "Get Campaign Readiness",
+		title: "Check whether a campaign is ready",
 		profiles: { full: "advertised", directory: "advertised" },
 	},
 	scopes: ["dynamoi:read"],

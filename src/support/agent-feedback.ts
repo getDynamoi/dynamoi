@@ -51,7 +51,7 @@ export const AGENT_FEEDBACK_CONTRACT = {
 			name: "dynamoi_send_feedback",
 			openWorldHint: false,
 			readOnlyHint: false,
-			title: "Send Dynamoi Feedback",
+			title: "Send product feedback",
 			profiles: { directory: "advertised", full: "advertised" },
 			schema: DynamoiSendFeedbackInputSchema,
 		},

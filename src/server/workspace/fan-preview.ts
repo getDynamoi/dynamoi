@@ -1,10 +1,8 @@
 import * as Option from "effect/Option";
-import type { FanPreview } from "./data";
+import { allowedCover, type FanPreview } from "./data";
 
 const origin = "https://streamit.fm";
 const mark = /^\/assets\/service-logos\/[\w-]+\.(?:svg|png)$/;
-const artwork =
-	/^https:\/\/media\.(?:streamit\.fm|dynamoi\.com)\/artwork\/[\w./-]+$/;
 const tags = new Set([
 	"main",
 	"section",
@@ -77,7 +75,7 @@ function panelContent(html: string) {
 			element.removeAttribute(name);
 		}
 		if (element.localName === "img") {
-			if (mark.test(src) || (artwork.test(src) && !src.includes(".."))) {
+			if (mark.test(src) || allowedCover(src)) {
 				element.addEventListener("error", () => {
 					(
 						element.closest(".cinematic-cover") ??

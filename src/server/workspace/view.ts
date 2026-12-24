@@ -1,3 +1,4 @@
+import * as Clock from "effect/Clock";
 import type * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
 import * as Queue from "effect/Queue";
@@ -11,6 +12,7 @@ import {
 	WorkspaceReadError,
 } from "./boundary";
 import {
+	closedFortnight,
 	artists,
 	artistLabel,
 	cursor,
@@ -66,6 +68,11 @@ export function createWorkspaceView(
 	let incomingPath: unknown;
 	const { node, button, renderList, renderDetail, renderArtistSelector } =
 		createWorkspaceRenderer(doc);
+	function showFeedback(message: string) {
+		shareMessage = message;
+		const feedback = root.querySelector(".feedback");
+		if (feedback) feedback.textContent = message;
+	}
 	function clearShared() {
 		shareMessage = "";
 		if (shared) {
@@ -96,15 +103,16 @@ export function createWorkspaceView(
 			return;
 		}
 		if (command) {
-			shareMessage = succeeded
-				? "Selected record is available for your next conversation turn."
-				: "This host could not share the selection. Use the individual read tools in your conversation.";
+			showFeedback(
+				succeeded
+					? "Added to this chat. Ask a question about it in your next message."
+					: "Couldn’t add this to the chat. Ask Dynamoi about it by name.",
+			);
 		} else if (!succeeded) {
 			shareMessage =
 				"The host could not clear conversation context. Clear it in your host before continuing.";
 			status.textContent = shareMessage;
 		}
-		render();
 	});
 	function invalidate(clearContext = true) {
 		pageEpoch += 1;
@@ -243,14 +251,9 @@ export function createWorkspaceView(
 	) {
 		targetEpoch += 1;
 		invalidate(clearContext);
-		status.textContent = "Read-only workspace";
+		status.textContent = "";
 		artist = value;
-		detail = {
-			artistId: value.id,
-			id: value.id,
-			kind: "artist",
-			name: value.name,
-		};
+		detail = artistRecord(value);
 		render();
 		yield* loadPage();
 	});
@@ -276,15 +279,24 @@ export function createWorkspaceView(
 				message:
 					"This record is outside the selected artist. Choose it from an authorized artist.",
 			});
+		const dateRange = closedFortnight(yield* Clock.currentTimeMillis);
 		const data = yield* read(
 			kind === "campaign" ? "dynamoi_get_campaign" : "dynamoi_get_smart_link",
 			kind === "campaign"
 				? {
 						campaignId: id,
+						analyticsDateRange: dateRange,
+						analyticsGranularity: "DAILY",
 						format: "json",
 						includeAnalytics: true,
 					}
-				: { format: "json", includeAnalytics: true, playLinkId: id },
+				: {
+						format: "json",
+						includeAnalytics: true,
+						dateRange,
+						granularity: "DAILY",
+						playLinkId: id,
+					},
 		);
 		if (disposed || epoch !== detailEpoch) {
 			return;
@@ -330,8 +342,7 @@ export function createWorkspaceView(
 			epoch: detailEpoch,
 			text: selectedContext(detail),
 		});
-		shareMessage = "Sharing selected record…";
-		render();
+		showFeedback("Adding to chat…");
 	}
 	const route = Effect.fn("Workspace.route")(function* (
 		value: unknown,
@@ -396,8 +407,9 @@ export function createWorkspaceView(
 		}
 		const message = yield* openLinkMessage(url);
 		if (!disposed && epoch === detailEpoch) {
-			shareMessage = message;
-			render();
+			showFeedback(message);
+			const address = root.querySelector("details");
+			if (address) address.open = true;
 		}
 	});
 	const selectTab = Effect.fn("Workspace.selectTab")(function* (
@@ -407,6 +419,11 @@ export function createWorkspaceView(
 		incomingPath = undefined;
 		invalidate();
 		tab = kind;
+		if (!artist) {
+			render();
+			return;
+		}
+		detail = artistRecord(artist);
 		yield* loadPage();
 	});
 	const selectArtist = Effect.fn("Workspace.selectArtist")(function* (
@@ -419,6 +436,14 @@ export function createWorkspaceView(
 			yield* chooseArtist(selected);
 		}
 	});
+	function artistRecord(value: WorkspaceArtist): WorkspaceRecord {
+		return {
+			artistId: value.id,
+			id: value.id,
+			kind: "artist",
+			name: value.name,
+		};
+	}
 	function render() {
 		if (disposed) {
 			return;
@@ -432,8 +457,8 @@ export function createWorkspaceView(
 					revoked
 						? "Reconnect Dynamoi in your host, then reopen the workspace or use individual read tools."
 						: connected
-							? "Waiting for your initial workspace result…"
-							: "Use Dynamoi’s individual read tools if your host does not support interactive apps.",
+							? "Loading your artists…"
+							: "If this view doesn’t load, ask Dynamoi for your results in chat.",
 				),
 			);
 			return;
@@ -443,14 +468,17 @@ export function createWorkspaceView(
 				node("h2", "No artists available"),
 				node(
 					"p",
-					"This account has no accessible artist yet. An artist must be available in your Dynamoi account before campaigns or Smart Links can appear here.",
+					"Add an artist in Dynamoi to see campaigns and Smart Links here.",
 				),
 			);
 			return;
 		}
 		const { label, select } = renderArtistSelector(roster, artist?.id, canRead);
 		select.onchange = () => dispatch(selectArtist(select.value));
-		root.append(label, select);
+		const artistBar = node("div");
+		artistBar.className = "artist-bar";
+		artistBar.append(label, select);
+		root.append(artistBar);
 		if (rosterCursor) {
 			root.append(
 				button("More artists", () => dispatch(loadRoster()), "artists-more"),
@@ -464,10 +492,7 @@ export function createWorkspaceView(
 		}
 		if (!canRead) {
 			root.append(
-				node(
-					"p",
-					"This host cannot request further records. Use Dynamoi’s individual read tools in your conversation.",
-				),
+				node("p", "Ask Dynamoi about your results directly in this chat."),
 			);
 			return;
 		}
@@ -494,6 +519,7 @@ export function createWorkspaceView(
 			tab,
 		});
 		const panel = renderDetail({
+			artistName: artist ? artistLabel(artist, roster) : "",
 			canOpen,
 			canShare,
 			chooseRecord: selectRecord,
@@ -506,37 +532,41 @@ export function createWorkspaceView(
 			tab,
 			useInConversation: () => dispatch(Effect.sync(useInConversation)),
 		});
-		if (tab === "smartlink" && selectedId) {
+		if (selectedId) {
 			const target = selectedId;
 			const back = button(
-				"Back to Smart Links",
+				tab === "smartlink" ? "Smart Links" : "Campaigns",
 				() => {
 					if (disposed || target !== selectedId) return;
 					detailEpoch += 1;
 					selectedId = undefined;
 					detailLoading = false;
 					detailError = undefined;
-					detail = undefined;
+					detail = artist ? artistRecord(artist) : undefined;
 					clearShared();
 					render();
 					const row = Array.from(
 						root.querySelectorAll<HTMLElement>(".row"),
 					).find((item) => item.dataset.focus === target);
 					(
-						row ?? root.querySelector<HTMLElement>('[data-focus="smartlink"]')
+						row ?? root.querySelector<HTMLElement>('[data-focus="' + tab + '"]')
 					)?.focus();
 				},
 				"back-links",
 			);
 			columns.className = "release";
-			const label = node("span", artist ? artistLabel(artist, roster) : "");
-			const heading = node("div");
-			heading.className = "release-heading";
-			heading.append(back, label);
+			back.className = "back";
 			root.replaceChildren();
-			columns.append(heading, panel);
+			columns.append(back, panel);
 			if (focus === target) focus = "back-links";
-		} else columns.append(list, panel);
+		} else {
+			if (artist) columns.append(list);
+			else if (!detailError)
+				columns.append(
+					node("p", "Choose an artist to see their campaigns and Smart Links."),
+				);
+			if (detail || detailError || shareMessage) columns.append(panel);
+		}
 		root.append(columns);
 		if (focus) {
 			Array.from(root.querySelectorAll<HTMLElement>("[data-focus]"))
@@ -630,7 +660,7 @@ export function createWorkspaceView(
 			canShare = contextSupported;
 			canOpen = linksSupported;
 			if (!revoked) {
-				status.textContent = shareMessage || "Read-only workspace";
+				status.textContent = shareMessage || "";
 			}
 			render();
 			if (initialized && !artist && canRead) {

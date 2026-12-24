@@ -19,7 +19,14 @@ export type FanPreview = {
 	stylesheet: string;
 	panel: string;
 };
+export type Activity = {
+	label: string;
+	days: (number | undefined)[];
+};
 export type WorkspaceRecord = {
+	artwork?: string;
+	activity?: Activity[];
+	reportedOnly?: boolean;
 	preview?: FanPreview;
 	id: string;
 	artistId?: string;
@@ -58,16 +65,35 @@ function count(value: unknown): number | undefined {
 		? value
 		: undefined;
 }
+export function weeks(days: Activity["days"]) {
+	const sum = (points: Activity["days"]) =>
+		points.reduce<number>((sum, n) => sum + (n ?? 0), 0);
+	return {
+		firstSevenDays: sum(days.slice(0, 7)),
+		lastSevenDays: sum(days.slice(7)),
+	};
+}
 function day(value: unknown): string | undefined {
-	return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)
+	return typeof value === "string" &&
+		/^\d{4}-\d{2}-\d{2}$/.test(value) &&
+		Number.isFinite(Date.parse(value)) &&
+		isoDay(Date.parse(value)) === value
 		? value
 		: undefined;
 }
+const DAY = 86400000;
+function isoDay(time: number) {
+	return new Date(time).toISOString().slice(0, 10);
+}
+export function closedFortnight(now: number) {
+	return { start: isoDay(now - 14 * DAY), end: isoDay(now - DAY) };
+}
+
 function windowPeriod(value: unknown): string | undefined {
 	const dates = object(value);
 	const start = day(dates["start"]);
 	const end = day(dates["end"]);
-	return start && end ? `${start} to ${end}` : undefined;
+	return start && end && start <= end ? `${start} to ${end}` : undefined;
 }
 export function artists(value: unknown): WorkspaceArtist[] {
 	return (Array.isArray(value) ? value : []).slice(0, 50).flatMap((item) => {
@@ -194,6 +220,72 @@ function fanPreview(
 	return { artistId, id, theme, panel, variables, stylesheet };
 }
 
+export function allowedCover(value: unknown): value is string {
+	return (
+		typeof value === "string" &&
+		/^https:\/\/media\.(?:streamit\.fm|dynamoi\.com)\/artwork\/[\w./-]+$/.test(
+			value,
+		) &&
+		!value.includes("..")
+	);
+}
+
+// Keep daily observations out of model context. Never fill gaps or turn
+// unverified coverage into a total, observed zero or growth claim.
+function dailyActivity(
+	analytics: Record<string, unknown>,
+	period: string,
+	fields: [string, string][],
+	reportedOnly: boolean,
+) {
+	const daily = analytics["daily"];
+	const start = Date.parse(period.slice(0, 10));
+	if (
+		!Array.isArray(daily) ||
+		daily.length > 14 ||
+		isoDay(start + 13 * DAY) !== period.slice(-10)
+	)
+		return [];
+	const rows = new Map<string, Record<string, unknown>>();
+	for (const point of daily) {
+		const row = object(point);
+		const date = day(row["date"]);
+		if (
+			!date ||
+			rows.has(date) ||
+			date < period.slice(0, 10) ||
+			date > period.slice(-10)
+		)
+			return [];
+		rows.set(date, row);
+	}
+	return fields.flatMap(([key, label]) => {
+		const days = Array.from({ length: 14 }, (_, i) => {
+			const row = rows.get(isoDay(start + i * DAY));
+			if (!row) return undefined;
+			if (
+				key === "streamingServiceClicks" &&
+				(reportedOnly || row["serviceClickEvidence"] !== undefined) &&
+				row["serviceClickEvidence"] !== "available"
+			)
+				return undefined;
+			const n = count(row[key]);
+			return reportedOnly && !n ? undefined : n;
+		});
+		if (!days.some((n) => n !== undefined)) return [];
+		if (!reportedOnly) {
+			const total = count(object(analytics["totals"])[key]);
+			if (
+				total === undefined ||
+				days.some((n) => n === undefined) ||
+				days.reduce<number>((sum, n) => sum + (n ?? 0), 0) !== total
+			)
+				return [];
+		}
+		return [{ label, days }];
+	});
+}
+
 export function projectRecord(
 	kind: WorkspaceRecord["kind"],
 	rawRecord: unknown,
@@ -205,33 +297,55 @@ export function projectRecord(
 		return undefined;
 	}
 	const metrics: NonNullable<WorkspaceRecord["metrics"]> = [];
-	const analytics = object(row["analytics"]);
+	const rawAnalytics = object(row["analytics"]);
+	const analyticsId =
+		rawAnalytics[kind === "smartlink" ? "playLinkId" : "campaignId"];
+	const analytics: Record<string, unknown> =
+		(analyticsId !== undefined && analyticsId !== row["id"]) ||
+		(rawAnalytics["artistId"] !== undefined &&
+			rawAnalytics["artistId"] !== authorizedArtistId)
+			? {}
+			: rawAnalytics;
 	const totals = object(analytics["totals"]);
 	const fields: [string, string][] =
 		kind === "smartlink"
 			? [
-					["anonymousVisits", "Anonymous visits"],
 					["streamingServiceClicks", "Streaming service clicks"],
+					["anonymousVisits", "Anonymous visits"],
 					["youtubeVideoPlays", "YouTube video plays"],
 				]
 			: [
-					["impressions", "Ad impressions"],
 					["clicks", "Ad clicks"],
+					["impressions", "Ad impressions"],
 				];
 	const warnings: string[] = [];
 	const availability = analytics["countsAvailability"];
 	const verified = availability === "available" || availability === "sample";
 	const sampleResults = availability === "sample";
-	if (mode === "detail" && Object.keys(analytics).length === 0) {
-		warnings.push("Results could not be read for this record.");
+	const period = windowPeriod(analytics["dateRange"]);
+	const reportedOnly =
+		kind === "smartlink" &&
+		availability === "incomplete" &&
+		analytics["artistId"] === authorizedArtistId &&
+		analyticsId === row["id"];
+	const activity =
+		mode === "detail" && period && (verified || reportedOnly)
+			? dailyActivity(analytics, period, fields, reportedOnly)
+			: [];
+	if (reportedOnly && activity.length) {
+		warnings.push(
+			"Partial results. Only reported activity is shown. Gaps are unknown, and totals are unavailable.",
+		);
+	} else if (mode === "detail" && Object.keys(analytics).length === 0) {
+		warnings.push("Results are unavailable right now. Try again later.");
 	} else if (
 		!verified &&
 		(mode === "detail" || Object.keys(analytics).length > 0)
 	) {
 		warnings.push(
 			availability === "not_linked"
-				? "No ad platform is linked; no ad observations are available."
-				: "Results are unavailable or incomplete; uncertain totals are omitted.",
+				? "No ad platform is linked to this campaign yet."
+				: "There isn’t enough data to show reliable totals yet.",
 		);
 	}
 	for (const [key, label] of verified ? fields : []) {
@@ -240,14 +354,24 @@ export function projectRecord(
 			metrics.push({ label, value });
 		}
 	}
-	const period = windowPeriod(analytics["dateRange"]);
 	const url =
 		kind === "smartlink" && row["isPublic"] === true
 			? publicLink(row["publicUrl"])
 			: undefined;
 	const preview =
 		url && mode === "detail" ? fanPreview(row, authorizedArtistId) : undefined;
+	const link = object(row["smartLink"]);
+	const cover = link["coverImageUrl"];
 	return {
+		...(kind === "smartlink" &&
+		mode === "detail" &&
+		link["id"] === row["id"] &&
+		link["artistId"] === authorizedArtistId &&
+		authorizedArtistId &&
+		allowedCover(cover)
+			? { artwork: cover }
+			: {}),
+		...(activity.length ? { activity, reportedOnly } : {}),
 		...(preview ? { preview } : {}),
 		id: row["id"],
 		...(authorizedArtistId && UUID.test(authorizedArtistId)
@@ -282,7 +406,9 @@ export function projectRecord(
 			? {
 					source:
 						kind === "smartlink"
-							? "Smart Link analytics"
+							? sampleResults
+								? "Sample Smart Link results"
+								: "Smart Link analytics"
 							: sampleResults
 								? "Sample campaign results"
 								: "Ad-network delivery",
@@ -313,10 +439,16 @@ export function selectedContext(record: WorkspaceRecord): string {
 			: {}),
 		...(record.metrics?.length
 			? {
-					metrics: record.metrics.slice(0, 5).map(({ label, value }) => ({
-						label: text(label, 80),
-						value: count(value) ?? 0,
-					})),
+					metrics: record.metrics.slice(0, 5).map(({ label, value }) => {
+						const activity = record.activity?.find(
+							(item) => item.label === label,
+						);
+						return {
+							label: text(label, 80),
+							value: count(value) ?? 0,
+							...(activity && !record.reportedOnly ? weeks(activity.days) : {}),
+						};
+					}),
 					source: text(record.source, 180),
 				}
 			: {}),

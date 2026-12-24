@@ -1,3 +1,4 @@
+import { renderResults } from "./results";
 import {
 	artistLabel,
 	type WorkspaceArtist,
@@ -31,6 +32,52 @@ export function createWorkspaceRenderer(doc: Document) {
 		}
 		return element;
 	}
+	function symbol(kind: "campaign" | "smartlink" | "next" | "open" | "chat") {
+		const paths = {
+			campaign: "M3 10v5h4l3 6h3l-2-6 8 3V5L7 10H3Zm4 0v5m15-5v3",
+			smartlink:
+				"M10 13a5 5 0 0 0 7 .5l3-3a5 5 0 0 0-7-7l-1.8 1.8M14 11a5 5 0 0 0-7-.5l-3 3a5 5 0 0 0 7 7l1.8-1.8",
+			next: "M9 6l6 6-6 6",
+			open: "M6 18 18 6M6 6h12v12",
+			chat: "M20 13a5 5 0 0 1-5 5h-5l-6 3v-5a5 5 0 0 1-1-3V8a5 5 0 0 1 5-5h7a5 5 0 0 1 5 5v5ZM8 10.5h7M11.5 7v7",
+		};
+		const ns = "http://www.w3.org/2000/svg";
+		const icon = doc.createElementNS(ns, "svg");
+		icon.setAttribute("viewBox", "0 0 24 24");
+		icon.setAttribute("aria-hidden", "true");
+		const path = doc.createElementNS(ns, "path");
+		path.setAttribute("d", paths[kind]);
+		icon.append(path);
+		return icon;
+	}
+	function identity(row: WorkspaceRecord) {
+		if (row.kind === "smartlink") return row.isPublic ? "Public" : "Not public";
+		return (row.status ?? "")
+			.replaceAll("_", " ")
+			.toLowerCase()
+			.replace(/^./, (letter) => letter.toUpperCase());
+	}
+	function medium(row: WorkspaceRecord) {
+		if (row.kind === "smartlink") return "Smart Link";
+		return row.campaignType === "YOUTUBE"
+			? "YouTube campaign"
+			: row.campaignType === "SMART_CAMPAIGN"
+				? "Smart Campaign"
+				: "Campaign";
+	}
+	function artwork(row: WorkspaceRecord) {
+		const slot = node("span");
+		slot.className = "sleeve";
+		slot.append(symbol(row.kind === "campaign" ? "campaign" : "smartlink"));
+		if (row.artwork) {
+			const img = node("img");
+			img.alt = "";
+			img.referrerPolicy = "no-referrer";
+			img.onload = () => slot.replaceChildren(img);
+			img.src = row.artwork;
+		}
+		return slot;
+	}
 	function renderList({
 		page,
 		tab,
@@ -51,14 +98,14 @@ export function createWorkspaceRenderer(doc: Document) {
 		);
 		list.setAttribute("aria-busy", String(page.loading));
 		if (page.loading) {
-			list.append(node("p", "Loading records…"));
+			list.append(node("p", "Loading…"));
 		}
 		if (page.error) {
 			const error = node("p", page.error);
 			error.setAttribute("role", "alert");
 			list.append(
 				error,
-				button("Retry records", () => loadPage(page.rows.length > 0)),
+				button("Try again", () => loadPage(page.rows.length > 0)),
 			);
 		}
 		if (!(page.loading || page.error || page.warning || page.rows.length > 0)) {
@@ -76,7 +123,7 @@ export function createWorkspaceRenderer(doc: Document) {
 			warning.setAttribute("role", "alert");
 			list.append(
 				warning,
-				button("Retry records", () => loadPage()),
+				button("Try again", () => loadPage()),
 			);
 		}
 		const rows = node("ul");
@@ -85,15 +132,17 @@ export function createWorkspaceRenderer(doc: Document) {
 			const li = node("li");
 			const item = button("", () => chooseRecord(tab, row.id), row.id);
 			item.className = "row";
-			item.append(node("span", row.name));
-			if (row.status) {
-				item.append(
-					node(
-						"small",
-						tab === "smartlink" && !row.isPublic ? "Not public" : row.status,
-					),
-				);
-			}
+			const info = node("span");
+			info.append(
+				node("strong", row.name),
+				node(
+					"small",
+					tab === "smartlink"
+						? identity(row)
+						: [medium(row), identity(row)].filter(Boolean).join(" · "),
+				),
+			);
+			item.append(artwork(row), info, symbol("next"));
 			item.setAttribute("aria-current", String(row.id === selectedId));
 			li.append(item);
 			rows.append(li);
@@ -110,16 +159,6 @@ export function createWorkspaceRenderer(doc: Document) {
 			list.append(more);
 		}
 		return list;
-	}
-	function renderAvailability(panel: HTMLElement, detail: WorkspaceRecord) {
-		for (const warning of detail.warnings ?? []) {
-			const notice = node("p", warning);
-			notice.setAttribute("role", "status");
-			panel.append(notice);
-		}
-		if (!detail.metrics?.length && detail.period) {
-			panel.append(node("p", `Requested results window: ${detail.period}`));
-		}
 	}
 	function renderArtistSelector(
 		roster: WorkspaceArtist[],
@@ -147,6 +186,7 @@ export function createWorkspaceRenderer(doc: Document) {
 		return { label, select };
 	}
 	function renderDetail({
+		artistName,
 		detailLoading,
 		detailError,
 		selectedId,
@@ -159,6 +199,7 @@ export function createWorkspaceRenderer(doc: Document) {
 		chooseRecord,
 		useInConversation,
 	}: {
+		artistName: string;
 		detailLoading: boolean;
 		detailError?: string | undefined;
 		selectedId?: string | undefined;
@@ -171,9 +212,6 @@ export function createWorkspaceRenderer(doc: Document) {
 		chooseRecord: (kind: "campaign" | "smartlink", id: string) => void;
 		useInConversation: () => void;
 	}) {
-		const metricsTitle = detail?.sampleResults
-			? "Sample results"
-			: "Observed results";
 		const layout = node("section");
 		const panel = node("div");
 		layout.append(panel);
@@ -181,7 +219,7 @@ export function createWorkspaceRenderer(doc: Document) {
 		layout.setAttribute("aria-label", "Selected record");
 		layout.setAttribute("aria-busy", String(detailLoading));
 		if (detailLoading) {
-			panel.append(node("p", "Loading details and observed results…"));
+			panel.append(node("p", "Loading results…"));
 		}
 		if (detailError) {
 			const error = node("p", detailError);
@@ -194,18 +232,22 @@ export function createWorkspaceRenderer(doc: Document) {
 			}
 		}
 		if (detail) {
-			panel.append(node("h2", detail.name));
-			if (detail.status) {
-				panel.append(
+			const isArtist = detail.kind === "artist";
+			if (!isArtist) {
+				const heading = node("div");
+				heading.className = "identity";
+				const copy = node("div");
+				copy.append(
+					node("h1", detail.name),
+					node("p", artistName),
 					node(
-						"p",
-						detail.kind === "smartlink"
-							? detail.isPublic
-								? "Public Smart Link"
-								: "Not public"
-							: detail.status,
+						"small",
+						[medium(detail), identity(detail)].filter(Boolean).join(" · "),
 					),
 				);
+				heading.append(artwork(detail), copy);
+				layout.prepend(heading);
+				renderResults(panel, detail);
 			}
 			if (detail.preview && detail.url) {
 				layout.classList.add("with-preview");
@@ -215,15 +257,12 @@ export function createWorkspaceRenderer(doc: Document) {
 					"aria-label",
 					"Fan page preview for " + detail.name,
 				);
-				preview.append(
-					node("h3", "Fan page preview"),
-					node("p", "Default order · Preview only · No visit counted"),
-				);
+				preview.append(node("h2", "Fan preview"));
 				mountFanPreview(preview, detail.preview);
 				preview.append(
 					node(
 						"p",
-						"Service order can vary by country. Some artwork and videos are only available on the public page.",
+						"Preview only. Visits don’t count. Service order, artwork and videos may vary on the public page.",
 					),
 				);
 				const choices = node("div");
@@ -237,72 +276,51 @@ export function createWorkspaceRenderer(doc: Document) {
 				};
 				const fanPage = button("Fan page", () => show(true), "fan");
 				const results = button("Results", () => show(false), "results");
-				choices.append(fanPage, results);
-				layout.prepend(choices);
+				choices.append(results, fanPage);
+				layout.insertBefore(choices, panel);
 				layout.append(preview);
-				show(!shareMessage);
-			}
-			renderAvailability(panel, detail);
-			if (detail.metrics?.length) {
-				panel.append(node("h3", metricsTitle));
-				if (detail.period) {
-					panel.append(node("p", detail.period));
-				}
-				const dl = node("dl");
-				for (const metric of detail.metrics) {
-					const row = node("div");
-					row.append(
-						node("dt", metric.label),
-						node("dd", metric.value.toLocaleString()),
-					);
-					dl.append(row);
-				}
-				panel.append(dl, node("p", detail.source));
-			} else if (detail.kind !== "artist") {
-				panel.append(
-					node("p", "No observed metrics were returned for this record."),
-				);
-			}
-			if (detail.url) {
-				const link = button(
-					"Open public Smart Link",
-					() => openPublicLink(),
-					"open-link",
-				);
-				link.disabled = !canOpen;
-				panel.append(link, node("p", detail.url));
-				if (!canOpen) {
-					panel.append(
-						node(
-							"p",
-							"This host cannot open links. Copy the public URL to open it yourself.",
-						),
-					);
-				}
+				show(false);
 			}
 			const actions = node("div");
 			actions.className = "actions";
-			const share = button(
-				"Use in conversation",
-				() => useInConversation(),
-				"share",
-			);
-			share.disabled = !canShare;
-			actions.append(share);
-			panel.append(actions);
-			panel.append(
-				node(
-					"p",
-					canShare
-						? "Shares the selection, IDs, status, results and warnings with this chat."
-						: "Conversation context is unavailable in this host. Use the individual read tools instead.",
-				),
-			);
-		}
-		if (!(detail || detailLoading || detailError)) {
-			panel.append(node("p", "Choose a record to inspect its results."));
+			if (canShare) {
+				const share = button(
+					isArtist
+						? "Add artist to chat"
+						: detail.metrics?.length
+							? "Add results to chat"
+							: detail.kind === "campaign"
+								? "Add campaign to chat"
+								: "Add link to chat",
+					useInConversation,
+					"share",
+				);
+				share.prepend(symbol("chat"));
+				actions.append(share);
+			} else if (!isArtist)
+				panel.append(
+					node(
+						"p",
+						"Ask about this by name in chat. This app can’t attach it here.",
+					),
+				);
+			if (detail.url) {
+				if (canOpen) {
+					const link = button("Open fan page", openPublicLink, "open-link");
+					link.append(symbol("open"));
+					actions.append(link);
+				}
+				const address = node("details");
+				const summary = node("summary", "Public link");
+				const url = node("p", detail.url);
+				url.className = "url";
+				address.append(summary, url);
+				address.open = !canOpen;
+				panel.append(actions, address);
+			} else panel.append(actions);
 		}
 		const feedback = node("p", shareMessage);
+		feedback.className = "feedback";
 		feedback.setAttribute("role", "status");
 		panel.append(feedback);
 		return layout;

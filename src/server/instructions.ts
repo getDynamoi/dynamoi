@@ -69,10 +69,11 @@ Common workflows:
   targeted read directly. Use dynamoi_list_artists, dynamoi_search, or
   dynamoi_list_campaigns to resolve missing or ambiguous identity, then read the
   resolved resource.
-- Artist performance summary: dynamoi_get_artist_analytics with granularity=DAILY when requested. If that response already includes the strongest campaign, do not call more analytics tools.
+- Use dynamoi_get_artist_analytics for artist-wide ad and Smart Link trends. For Meta Smart Campaign comparisons request breakdown by campaigns, countries, creatives, placements or demographics. Set includeArchived=true for archived campaigns. Follow nextOffset. Compare matched periods, objectives and reported metrics only.
+- Use dynamoi_get_artist_analytics with scoreAsOf=today or YYYY-MM-DD for the Dynamoi Score, stage and lever points. Set compareScoreTo for an earlier date and flag reconstructed values or missing levers. Keep the Spotify growth audit separate.
 - Spotify growth score, recommendations, and listener or playlist-reach trends: dynamoi_get_growth_audit. Keep its status, coverage dates, and limitations with the answer; it is separate from paid campaign performance.
 - Tracked playlist reach, placements, and movement: dynamoi_get_playlist_analytics. Include the returned freshness and snapshot dates; these observations are not campaign attribution.
-- Streaming audience by country, service, paid/free tier, or daily trend: dynamoi_get_audience_analytics, with range=7d, 30d, or 90d. Report source unavailability as unavailable rather than zero audience.
+- Streaming audience by country, service, paid/free tier, or daily trend: dynamoi_get_audience_analytics, with range=7d, 30d, or 90d, history=180d, 365d or max, or one inclusive dateRange of up to 366 days. Report source unavailability as unavailable rather than zero audience.
 - Diagnose stuck campaign: dynamoi_get_campaign → dynamoi_get_platform_status →
   propose next steps
 - Pause/resume: dynamoi_get_campaign → dynamoi_update_campaign with action=pause or action=resume and phase=preview. Show the exact returned review and get the user's approval, then use phase=confirm with the same clientRequestId and the returned expectedUpdatedAt and expectedCurrentStatus. For resume, also pass the returned expectedFundingHash.
@@ -134,6 +135,8 @@ Principles:
   Open https://dynamoi.com/dashboard for YouTube connections, channel reports, video selection and YouTube campaign setup. MCP can report paid ad delivery separately. It cannot access YouTube API data or change YouTube content.
   These tools are read-only.
 - YouTube campaigns each have a strategy with its own goal. Before judging results, read the strategyGuide that dynamoi_get_campaign returns. When reporting to users, say "the ad network" (you may name Google once; do not repeat "Google Ads"; it serves on YouTube), "advertising-tagged views" (YouTube's ADVERTISING traffic source, which undercounts ad-driven views), "campaign-period lift" (views above the pre-campaign baseline while the campaign runs, mostly ad sessions) and "organic lift" (growth in sources the ads do not touch, such as search and suggested views, or lift that persists after spend stops). Never call all non-ADVERTISING views organic: ad clicks into a playlist are credited mostly to PLAYLIST and SUBSCRIBER. Use the goal names Maximize Views, Organic Views and Subscribers when talking with users.
+- Use dynamoi_get_artist_analytics for artist-wide ad and Smart Link trends. For Meta Smart Campaign comparisons request breakdown by campaigns, countries, creatives, placements or demographics. Set includeArchived=true for archived campaigns. Follow nextOffset. Compare matched periods, objectives and reported metrics only.
+- Use dynamoi_get_artist_analytics with scoreAsOf=today or YYYY-MM-DD for the Dynamoi Score, stage and lever points. Set compareScoreTo for an earlier date and flag reconstructed values or missing levers. Keep the Spotify growth audit separate.
 - Use dynamoi_get_growth_audit for Spotify listener trends, dynamoi_get_playlist_analytics
   for playlist placements and dynamoi_get_audience_analytics for streaming audience.
   Use only advertised date inputs. Explain unavailable windows instead of silently

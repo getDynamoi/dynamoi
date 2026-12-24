@@ -152,7 +152,17 @@ function asTextResult(envelope: unknown) {
 			? (data as Record<string, unknown>)["summary"]
 			: undefined;
 	const plainText =
-		typeof text === "string" && text.trim() ? text : JSON.stringify(envelope);
+		typeof text === "string" &&
+		text.trim() &&
+		!(
+			data &&
+			typeof data === "object" &&
+			(("analytics" in data && data.analytics) ||
+				("artistSettings" in data && data.artistSettings) ||
+				("deploymentStatus" in data && data.deploymentStatus))
+		)
+			? text
+			: JSON.stringify(envelope);
 	type McpToolCallResult = {
 		content: Array<{
 			text: string;

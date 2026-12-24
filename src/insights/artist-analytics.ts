@@ -14,6 +14,7 @@ import {
 import * as Schema from "effect/Schema";
 import {
 	DateRangeSchema,
+	IsoCalendarDateSchema,
 	MobileAnalyticsBreakdownCoverageSchema,
 	MobileAudienceSaveFallbackSchema,
 	MobileAnalyticsCountryPointSchema,
@@ -38,6 +39,22 @@ const MobileAnalyticsReleaseTypeSchema = enumWire([
 /** @public Published by the standalone SDK. */
 export const DynamoiGetArtistAnalyticsInputSchema = strictStruct({
 	artistId: formatWire(Schema.String, WireUuid),
+	scoreAsOf: optionalWire(
+		Schema.Union([Schema.Literal("today"), IsoCalendarDateSchema]),
+	),
+	compareScoreTo: optionalWire(IsoCalendarDateSchema),
+	breakdown: optionalWire(
+		enumWire([
+			"campaigns",
+			"countries",
+			"creatives",
+			"placements",
+			"demographics",
+		]),
+	),
+	campaignId: optionalWire(formatWire(Schema.String, WireUuid)),
+	includeArchived: optionalWire(Schema.Boolean),
+	offset: optionalWire(NonNegativeInteger),
 	dateRange: optionalWire(DateRangeSchema),
 	format: optionalWire(ToolFormatSchema),
 	granularity: optionalWire(enumWire(["TOTAL", "DAILY"])),
@@ -91,15 +108,11 @@ export const MobileSmartLinkAnalyticsSummaryResponseSchema = Schema.Struct({
 });
 
 const artistAnalyticsDescription =
-	'Check ad results and campaign spend across an artist’s campaigns. Use this for "how is my release doing?" and "are my ads working?" questions about an artist\'s Dynamoi campaigns. Use this when the user wants artist-level performance across all campaigns, including 30-day rollups or daily breakdowns. Pass granularity=DAILY when the user asks for a daily breakdown. Pass format=summary when the user wants a written rollup, a strongest-campaign verdict, or a direct answer you can relay immediately. If this tool already returned the requested strongest-campaign comparison, stop and answer instead of calling more analytics tools. For one campaign\'s metrics, use dynamoi_get_campaign with includeAnalytics=true.';
+	"Read the Dynamoi Score, ad results or Smart Link traffic. For a score-only report with stage and contributing levers, set scoreAsOf to today or YYYY-MM-DD (UTC), optionally compareScoreTo an earlier date. Historical scores use retained readings and today’s formula. For artist ad and link totals, use an inclusive dateRange. Use granularity=DAILY for trends or format=summary for a rollup. Link uniques sum daily per-link users. For ad comparisons request breakdown instead (JSON totals, up to 366 days). Choose campaigns, countries, creatives, placements or demographics for linked Meta Smart Campaigns. Set includeArchived=true to include archived campaigns in the breakdown. Optional campaignId scopes that breakdown to one Dynamoi campaign. Follow nextOffset with offset before ranking comparable campaigns by a stated metric. Missing or partial data is not zero. For a single campaign across channels use dynamoi_get_campaign with includeAnalytics=true.";
 
 export const ARTIST_ANALYTICS_CONTRACT = {
 	mcp: {
-		descriptions: {
-			full:
-				artistAnalyticsDescription +
-				" Full-profile responses also include smartLinks: artist-wide link totals, up to ten top links, source freshness and service-click evidence for the requested dates. Unique figures sum daily per-link users, not distinct people across the window. Missing or partial evidence is not zero.",
-		},
+		descriptions: { full: artistAnalyticsDescription },
 		definition: {
 			description: artistAnalyticsDescription,
 			destructiveHint: false,
@@ -112,7 +125,7 @@ export const ARTIST_ANALYTICS_CONTRACT = {
 		},
 		scopes: ["dynamoi:read"],
 		directoryReason:
-			"Existing artist report; full-only Smart Link aggregation and directory exposure remain unchanged.",
+			"Authorized artist reports include aggregate link and campaign performance.",
 	},
 	mobile: { responseSchema: MobileSmartLinkAnalyticsSummaryResponseSchema },
 } as const;

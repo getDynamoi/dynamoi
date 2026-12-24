@@ -1,5 +1,6 @@
 // @generated from shared public contracts. Do not edit.
 import { Schema } from "effect";
+import { IsoCalendarDateSchema } from "../shared-schemas.js";
 
 /**
  * Dashboard `GET /api/dashboard/artists/:artistId/dynamoi-score/v1`: the artist's Dynamoi Score, the
@@ -63,7 +64,7 @@ export const DynamoiScoreLeverMaximumSchema = Schema.Struct({
 	maxPoints: Points,
 });
 
-export const DynamoiScoreSchema = Schema.TaggedUnion({
+const scoreFields = {
 	Scored: {
 		score: Points,
 		stage: DynamoiScoreStageSchema,
@@ -91,18 +92,38 @@ export const DynamoiScoreSchema = Schema.TaggedUnion({
 		firstScoreOn: Schema.NullOr(Day),
 		leverMaxima: Schema.Array(DynamoiScoreLeverMaximumSchema),
 	},
+};
+/** @public Published by the standalone SDK. */
+export const DynamoiScoreSchema = Schema.TaggedUnion(scoreFields);
+/** @public Published by the standalone SDK. */
+export const McpDynamoiScoreSchema = Schema.TaggedUnion({
+	Scored: {
+		...scoreFields.Scored,
+		reconstructed: Schema.optionalKey(Schema.Boolean),
+	},
+	Pending: {
+		...scoreFields.Pending,
+		asOf: Schema.optionalKey(Day),
+		reconstructed: Schema.optionalKey(Schema.Boolean),
+	},
 });
 export type DynamoiScore = typeof DynamoiScoreSchema.Type;
 
-export const DynamoiScoreInputSchema = Schema.Struct({
+/** @public Published by the standalone SDK. */
+export const DynamoiScoreArtistSchema = Schema.Struct({
 	artistId: Schema.String.check(Schema.isMinLength(1)),
+});
+/** @public Published by the standalone SDK. */
+export const DynamoiScoreInputSchema = Schema.Struct({
+	...DynamoiScoreArtistSchema.fields,
+	asOf: Schema.optionalKey(IsoCalendarDateSchema),
 });
 export const DYNAMOI_SCORE_MCP = {
 	definition: {
 		name: "dynamoi_get_dynamoi_score",
 		title: "Get Dynamoi Score",
 		description:
-			"Read an artist's Dynamoi Score, stage and component levers, or the reason a score is pending. This is the same score shown in the Dashboard and artist intelligence. Preserve Pending and unavailable states; never substitute the separate Growth Audit score.",
+			"Read an artist's Dynamoi Score, stage and component levers, or the reason a score is pending. Defaults to today in UTC. To compare dates, call once per day with asOf (YYYY-MM-DD). Past scores use the current formula and retained readings. Compare lever coverage because unavailable inputs can change the score. Preserve Pending and unavailable states; never substitute the separate Growth Audit score.",
 		schema: DynamoiScoreInputSchema,
 		profiles: { full: "advertised", directory: "excluded" },
 		readOnlyHint: true,
@@ -110,6 +131,6 @@ export const DYNAMOI_SCORE_MCP = {
 		openWorldHint: false,
 	},
 	directoryReason:
-		"The existing directory catalog does not yet advertise the Score read; it is available through the full MCP profile.",
+		"Directory clients request the same score through artist analytics.",
 	scopes: ["dynamoi:read"],
 } as const;

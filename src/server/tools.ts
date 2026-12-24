@@ -10,7 +10,7 @@ import { DateRangeSchema as SharedDateRangeSchema } from "../insights/smart-link
 import * as Schema from "effect/Schema";
 import {
 	DYNAMOI_SCORE_MCP,
-	DynamoiScoreSchema,
+	McpDynamoiScoreSchema,
 } from "../insights/dynamoi-score.js";
 import {
 	WireUuid,
@@ -258,7 +258,7 @@ export const PHASE_1_TOOL_DEFINITIONS = [
 	},
 	{
 		...DYNAMOI_SCORE_MCP.definition,
-		outputSchema: createOutputEnvelopeSchema(DynamoiScoreSchema),
+		outputSchema: createOutputEnvelopeSchema(McpDynamoiScoreSchema),
 	},
 	{
 		...GROWTH_AUDIT_CONTRACT.mcp.definition,

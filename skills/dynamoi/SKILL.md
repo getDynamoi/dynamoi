@@ -61,7 +61,10 @@ retry; redo the setup above or use https://dynamoi.com/dashboard instead.
   existing links never requires creating one. Smart Links are free and never start
   a paid campaign.
 - **Campaigns:** `dynamoi_list_campaigns`, `dynamoi_get_campaign`,
-  `dynamoi_get_artist_analytics`; read a YouTube campaign's `strategyGuide`
+  `dynamoi_get_artist_analytics`. Use its breakdown option for Meta campaign,
+  country, creative, placement and audience comparisons. For the Dynamoi Score,
+  set scoreAsOf to today and compareScoreTo to an earlier date on the artist report.
+  Read a YouTube campaign's `strategyGuide`
   first. Request `includeAnalytics=true` for one campaign's paid results.
   Open https://dynamoi.com/dashboard for YouTube connections, channel reports, video selection and YouTube campaign setup. MCP can report paid ad delivery separately. It cannot access YouTube API data or change YouTube content.
   Use `dynamoi_get_platform_status` for a stuck campaign. If `dynamoi_launch_campaign` is advertised

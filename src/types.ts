@@ -1173,6 +1173,9 @@ export type GetCampaignDeploymentStatusData = {
 	platforms: Array<{
 		platform: "META" | "GOOGLE";
 		status: string;
+		linked?: boolean;
+		hasDeploymentError?: boolean;
+		/** @deprecated No longer returned. */
 		linkedProviderId?: string;
 		errorMessage?: string;
 	}>;

@@ -24,7 +24,7 @@ const ORGANIC_LIFT_SIGNAL =
 const VIEWS_PER_AD_CLICK_SIGNAL =
 	"Views per ad click (the playlist waterfall signal): channel views divided by ad clicks, over days that have both.";
 const CHEAP_VIEWS_MISLEAD =
-	"A low cost per click or per ad network view with no organic lift is a miss, not a win.";
+	"Low costs alone don’t show whether the channel kept growing.";
 const CONTINUED_VIEWS_MISLEAD =
 	"Ad network-credited continued views are the organic views directly attributed to the campaign by click date. Do not say whether they include the first watch after the click, and they are not proof of overall organic growth.";
 const TRAFFIC_SOURCE_MISLEAD =
@@ -43,16 +43,15 @@ const STRATEGY_ENTRIES = {
 		label: "Maximize Views",
 		misleadingSignals: [
 			"Weak organic lift or few subscribers are expected: this strategy does not aim for them.",
-			"Many ad network views come from ads shown before or during other videos, so they can carry less watch time than in-feed views.",
+			"A higher view count can come with shorter viewing sessions. Check watch time too.",
 		],
-		placements:
-			"All YouTube video placements, including ads that play before or during other videos.",
+		placements: "YouTube video ads.",
 		requirements:
 			"One video; a playlist is optional. Uses a total budget with an end date.",
 	},
 	ORGANIC_VIEWS: {
 		adNetworkOptimizesFor:
-			"Bids for continued views after the ad, not minutes watched.",
+			"More people continuing to watch the artist’s videos after the ad.",
 		bestFor:
 			"Channels that want ongoing views of their catalog, not just the promoted video.",
 		goal: "Grow the channel's ongoing views by reaching viewers who keep watching after the ad, and look for lift that lasts beyond the spend.",
@@ -70,8 +69,7 @@ const STRATEGY_ENTRIES = {
 			TRAFFIC_SOURCE_MISLEAD,
 			CONTINUED_VIEWS_MISLEAD,
 		],
-		placements:
-			"In-feed YouTube placements: home feed, watch-next and search results.",
+		placements: "YouTube ads that open the selected playlist.",
 		requirements: "A playlist entry point is required.",
 	},
 	SUBSCRIBERS: {
@@ -90,14 +88,13 @@ const STRATEGY_ENTRIES = {
 			"View volume: this strategy can trade views for subscribers.",
 			"Subscribers gained without subscribers lost overstates growth.",
 		],
-		placements:
-			"In-feed YouTube placements: home feed, watch-next and search results.",
+		placements: "YouTube ads that open the selected playlist.",
 		requirements: "A playlist entry point is required.",
 	},
 } as const satisfies Record<YouTubeStrategyKey, YouTubeStrategyGuideEntry>;
 const VOCABULARY = {
 	adNetwork:
-		"Dynamoi YouTube campaigns run on Google's ad network and serve on YouTube. When reporting to users, say 'the ad network' (you may name Google once); do not repeat 'Google Ads'.",
+		"Describe the artist’s goal and results on YouTube. Use 'the ad network' for attributed results.",
 	adNetworkReportedContinuedViews:
 		"Organic views directly attributed: continued views of the artist's videos that the ad account credits to the campaign, by click date and provisional for two days. Do not claim whether the count includes the first watch after the click. It is not YouTube's channel view count and not proof of overall organic growth.",
 	advertisingSourceViews:

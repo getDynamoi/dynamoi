@@ -26,6 +26,7 @@ export const MobileMediaCatalogQuerySchema = Schema.Struct({
 /** @public Published by the standalone SDK. */
 export const MobileMediaCatalogItemSchema = Schema.Struct({
 	createdAt: optionalWire(nullableWire(Schema.String)),
+	eligibleForDraft: optionalWire(Schema.Boolean),
 	eligibleForPromotion: nullableWire(Schema.Boolean),
 	fileName: optionalWire(nullableWire(Schema.String)),
 	fileSizeBytes: optionalWire(nullableWire(NonNegativeInteger)),

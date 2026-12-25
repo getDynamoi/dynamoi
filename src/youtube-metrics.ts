@@ -9,11 +9,9 @@
  * all derive from this module, so a definition is fixed in exactly one place.
  *
  * Decisions (Trevor, 2026-10-11):
- * - Views through the ad are Google Ads `metrics.clicks` on the in-feed Demand
- *   Gen campaign. Never `metrics.interactions`, TrueView views, or the Studio
- *   ADVERTISING traffic source.
- * - Directly attributed organic views and subscribers are `metrics.all_conversions`
- *   by conversion action ("credited by the ad account"), never `conversions`.
+ * - Views through the ad count clicks through to the watch page. Keep
+ *   interactions and YouTube's ADVERTISING traffic source separate.
+ * - The ad network credits continued views and subscribers by click date.
  * - Channel analytics (YouTube Analytics API) are context and are not attributed
  *   to the campaign. No causal organic number is published.
  */
@@ -33,8 +31,8 @@ export type YouTubeMetricClass =
 /**
  * Freshness clocks. A figure follows exactly one clock, and the clocks are
  * never mixed on one axis without a visible "through" marker.
- * - `ad_account`: Google Ads, complete through yesterday in the account's timezone.
- * - `ad_account_provisional`: Google Ads conversion credit by click date. The
+ * - `ad_account`: Complete through yesterday in the account's timezone.
+ * - `ad_account_provisional`: Credit by click date. The
  *   most recent two days can still change, so they are provisional.
  * - `channel_analytics`: YouTube Analytics API, complete through three days ago.
  *   Newer channel days are still processing, never zero.
@@ -50,14 +48,6 @@ export type YouTubeFreshnessClock =
 export const YOUTUBE_CHANNEL_ANALYTICS_LAG_DAYS = 3;
 /** @public Published npm API of `@dynamoi/mcp/youtube-metrics`; external consumers may import it. */
 export const YOUTUBE_PROVISIONAL_CONVERSION_DAYS = 2;
-
-/**
- * Google Ads conversion action ids that carry YouTube follow-on credit.
- * @public Published npm API of `@dynamoi/mcp/youtube-metrics`; external consumers may import it.
- */
-export const YOUTUBE_FOLLOW_ON_VIEWS_CONVERSION_ACTION_ID = "7108487969";
-/** @public Published npm API of `@dynamoi/mcp/youtube-metrics`; external consumers may import it. */
-export const YOUTUBE_SUBSCRIBERS_CONVERSION_ACTION_ID = "1001375898";
 
 export const YOUTUBE_METRIC_IDS = [
 	"views_through_ad",
@@ -121,7 +111,7 @@ export const YOUTUBE_METRIC_DICTIONARY = {
 		id: "cost_per_view",
 		meaning:
 			"Billed campaign cost divided by views through the ad. Never divided by interactions.",
-		sourceField: "billed cost / google_ads.metrics.clicks",
+		sourceField: "billed campaign cost / views through the ad",
 	},
 	direct_organic_views: {
 		class: "credited",
@@ -130,7 +120,7 @@ export const YOUTUBE_METRIC_DICTIONARY = {
 		id: "direct_organic_views",
 		meaning:
 			"Follow-on views of the artist's videos that the ad account credits to the campaign, counted by click date and provisional for two days. Whether the count includes the first watch after the click is unconfirmed; do not claim either way. Not a measure of all organic growth.",
-		sourceField: `google_ads.metrics.all_conversions where conversion_action = ${YOUTUBE_FOLLOW_ON_VIEWS_CONVERSION_ACTION_ID} ("YouTube follow-on views")`,
+		sourceField: "ad account · continued views",
 	},
 	direct_subscribers: {
 		class: "credited",
@@ -138,8 +128,8 @@ export const YOUTUBE_METRIC_DICTIONARY = {
 		freshness: "ad_account_provisional",
 		id: "direct_subscribers",
 		meaning:
-			"Subscriptions the ad account credits to the campaign, counted by click date and provisional for two days. Subscriptions are a secondary goal, so the primary `conversions` metric reads zero; the count lives in `all_conversions`.",
-		sourceField: `google_ads.metrics.all_conversions where conversion_action = ${YOUTUBE_SUBSCRIBERS_CONVERSION_ACTION_ID}`,
+			"Subscriptions the ad account credits to the campaign, counted by click date and provisional for two days. Use the attributed count separately from the channel’s net subscriber growth.",
+		sourceField: "ad account · subscriptions",
 	},
 	interactions: {
 		class: "internal",
@@ -147,8 +137,8 @@ export const YOUTUBE_METRIC_DICTIONARY = {
 		freshness: "ad_account",
 		id: "interactions",
 		meaning:
-			"Demand Gen interactions: a five-second feed watch or a click. Roughly 1.5 to 1.9 times clicks. A delivery diagnostic shown only under its own Interactions label in the dashboard delivery detail, and the basis of Shop delivery economics. Never described as views and never the basis of cost per view.",
-		sourceField: "google_ads.metrics.interactions",
+			"An interaction can be a short watch or a click. Report interactions separately. Use views through the ad when calculating cost per view.",
+		sourceField: "ad account · interactions",
 	},
 	views_through_ad: {
 		class: "credited",
@@ -156,8 +146,8 @@ export const YOUTUBE_METRIC_DICTIONARY = {
 		freshness: "ad_account",
 		id: "views_through_ad",
 		meaning:
-			"Viewers who clicked the in-feed ad through to the YouTube watch page. Not TrueView views, not interactions, and not the channel's ADVERTISING traffic source.",
-		sourceField: "google_ads.metrics.clicks",
+			"Clicks that take viewers from the ad to the YouTube watch page. YouTube reports channel traffic separately.",
+		sourceField: "ad account · watch-page clicks",
 	},
 } as const satisfies Record<YouTubeMetricId, YouTubeMetricDefinition>;
 
@@ -173,7 +163,7 @@ export function getYouTubeMetric(id: YouTubeMetricId): YouTubeMetricDefinition {
  */
 export const YOUTUBE_AGENT_KNOWLEDGE = {
 	doNotClaim: [
-		"Do not call interactions, TrueView views or the channel's ADVERTISING traffic source 'views through the ad'.",
+		"Count only clicks to the watch page as views through the ad. Keep interactions, video plays and channel traffic separate.",
 		"Do not say the directly attributed organic views include, or exclude, the first watch after the ad click. That is unconfirmed.",
 		"Do not present a channel-wide change, or the channel's non-ADVERTISING views, as organic proof or as caused by the campaign.",
 		"Do not publish a causal organic-lift number. The lift model stays unpublished until it passes its published test.",

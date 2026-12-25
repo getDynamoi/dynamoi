@@ -7,6 +7,18 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-24
+
+### Removed
+- Removed both provider conversion action identifiers from the package root and `@dynamoi/mcp/youtube-metrics`. Use the existing `direct_organic_views` and `direct_subscribers` metric keys with `getYouTubeMetric`. The counts and their reporting windows are unchanged.
+
+### Added
+- Smart Campaign drafts can report whether files are being checked or the artist needs to confirm again. Editing a submitted draft cancels its automatic start.
+- Media catalog entries can show whether a file may be selected while checks finish.
+
+### Changed
+- YouTube campaign guidance and metric descriptions focus on what artists can measure and how to interpret each result.
+
 ## [2.0.0] - 2026-12-23
 
 ### Removed

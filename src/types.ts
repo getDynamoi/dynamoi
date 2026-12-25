@@ -604,13 +604,13 @@ export type GetCampaignAnalyticsJsonData = {
 	 */
 	directCreditAvailability?: { note: string; status: "pending" };
 	/**
-	 * YouTube campaigns only: subscriptions the ad account credits to the
-	 * campaign (all_conversions by click date, provisional for two days).
+	 * YouTube campaigns only: subscriptions credited to the campaign by
+	 * click date. The latest two days are provisional.
 	 */
 	subscribersDirectlyAttributed?: { note: string; total: number };
 	/**
-	 * YouTube campaigns only: viewers who clicked the ad through to the YouTube
-	 * watch page (Google Ads clicks). Not interactions and not TrueView views.
+	 * YouTube campaigns only: clicks from the ad to the YouTube watch page.
+	 * Interactions and channel traffic are measured separately.
 	 */
 	viewsThroughAd?: { note: string; total: number };
 	campaignId: string;

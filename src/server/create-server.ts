@@ -104,6 +104,7 @@ export type Phase3Adapter = {
 	}): Promise<
 		ReturnType<typeof getDynamoiAbout> | Extract<R<never>, { status: "error" }>
 	>;
+	previewSmartLink(input: unknown): Promise<R<unknown>>;
 	checkSpotifyPopularity(input: unknown): Promise<R<unknown>>;
 	auditYouTubeChannel(input: unknown): Promise<R<unknown>>;
 	deleteAccount(input: unknown): Promise<R<object>>;
@@ -272,6 +273,7 @@ class McpAdapterService extends Context.Service<
 export const DYNAMOI_ADAPTER_OPERATIONS = Object.freeze({
 	about: "dynamoi_about",
 	auditYouTubeChannel: "dynamoi_audit_youtube_channel",
+	previewSmartLink: "dynamoi_preview_smart_link",
 	checkSpotifyPopularity: "dynamoi_check_spotify_popularity",
 	addCampaignFunds: "dynamoi_add_campaign_funds",
 	applyForDistribution: "dynamoi_apply_for_distribution",

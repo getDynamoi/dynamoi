@@ -149,7 +149,9 @@ remote-to-stdio bridge. Per-client notes and OAuth scopes are in
 
 > Make a Smart Link for this Spotify album and give me the link to share.
 
-> Import my Spotify catalog as Smart Links and show me the artist hub.
+> Find my public Streamit page for this Spotify release. If there isn’t one, help me sign in and create it.
+
+> Show me which releases in my connected catalog need Smart Links. Ask me before creating any.
 
 > Run a growth audit on my artist profile. What are the three things to fix first?
 
@@ -200,7 +202,7 @@ including what did not work.
   user pays on Stripe. A voluntary deposit earns 10% in campaign credit
   once it clears and the plan is active. Check settlement and holds separately.
 - https://dynamoi.com/mcp connects with read-only baseline scopes and steps up incrementally (SEP-2350): a call that needs a missing scope (for example `dynamoi:platform.write` for contact support and send feedback, `dynamoi:campaign.launch` for launches, `dynamoi:mcp.full` for audience export and unpaid checkouts) gets `insufficient_scope` and the client asks for the cumulative scope set. Only a legacy ChatGPT grant made before the directory endpoint keeps the smaller directory set. https://dynamoi.com/mcp/directory always gives the smaller directory set with one catalog-wide grant.
-  68 tools in the full profile and 51 in the directory profile.
+  69 tools in the full profile and 52 in the directory profile.
 - **Sign-in is OAuth 2.1**, and every call still checks its scopes and the
   user's role for that artist. See
   [client permissions](https://dynamoi.com/docs/mcp-server/client-permissions).
@@ -236,6 +238,7 @@ including what did not work.
 | `dynamoi_prepare_distribution_release` | Private 30-minute metadata, track and split proposal handoff; the artist reviews and submits on web | Changes data | Both |
 | `dynamoi_get_distribution_application` | The returned distribution requirements and application status | Reads | Both |
 | `dynamoi_apply_for_distribution` | Submit a distribution application for manual review | Changes data | Both |
+| `dynamoi_preview_smart_link` | Find published Streamit pages from a Spotify song, album or artist URL before sign-in | Reads | Both |
 | `dynamoi_preview_smart_link_themes` | Visual preview of the Smart Link themes | Reads | Both |
 | `dynamoi_create_smart_link_from_spotify` | Create a free Smart Link from a Spotify album or track | Changes data | Both |
 | `dynamoi_create_smart_links_from_spotify_artist` | Import an artist's catalog as free Smart Links and return the artist hub | Changes data | Both |

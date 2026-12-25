@@ -66,3 +66,13 @@ export const PUBLIC_YOUTUBE_CHANNEL_AUDIT_CONTRACT = {
 		scopes: [],
 	},
 } as const;
+
+export const PUBLIC_SMART_LINK_DEFINITION = {
+	...annotations,
+	description:
+		"Find an existing public Streamit Smart Link for a Spotify track, album or artist without signing in. Tracks lead to their parent release. Show the matching choices. If none match, keep the original URL for sign-in and confirmation. This never creates a page.",
+	name: "dynamoi_preview_smart_link",
+	profiles: { directory: "advertised", full: "advertised" },
+	schema: PublicSpotifyPopularityInputSchema,
+	title: "Find a public Smart Link",
+} as const;

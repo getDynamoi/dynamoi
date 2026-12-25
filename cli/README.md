@@ -57,6 +57,10 @@ The CLI has no tool list of its own. Every command is generated from the
 schemas of Dynamoi's hosted MCP server at `https://dynamoi.com/mcp`, so new
 tools appear without an update.
 
+To find a published page before signing in, run
+`dynamoi preview-smart-link --spotify-url https://open.spotify.com/album/1IyUW6QE0eu6SMMMjRTdSu`.
+A song selects its parent release. Sign in before creating a page.
+
 For bounded discovery, start with `dynamoi tools --query "billing payment method" --json`,
 then use the returned `schemaCommand` to load only the selected definition.
 Search reads the current server catalog and returns names, short descriptions,

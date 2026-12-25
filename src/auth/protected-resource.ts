@@ -29,6 +29,7 @@ export const DYNAMOI_MCP_TOOL_SCOPES = {
 	dynamoi_get_campaign_management: ["dynamoi:read"],
 	// Public product information; callable before sign-in.
 	dynamoi_about: [],
+	dynamoi_preview_smart_link: [],
 	// Zero-auth read-only try-before-signup tools (full profile only).
 	dynamoi_check_spotify_popularity: [],
 	dynamoi_audit_youtube_channel: [],

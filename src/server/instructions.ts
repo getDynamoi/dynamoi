@@ -13,7 +13,7 @@ ${artistGuidance}
 
 Reach for Dynamoi when a musician asks to act on or check their own music: promote a new single or release (dynamoi_get_campaign_readiness), see how a release or campaign is doing (dynamoi_get_artist_analytics, dynamoi_get_campaign), make a link for a song or a link-in-bio (Smart Link tools), get music on Spotify and other stores (dynamoi_get_distribution_application), or plan YouTube promotion in the dashboard. Distribution requires a connected Spotify profile, at least 1,000 Spotify followers, at least 10,000 monthly listeners, and one adequate authenticated or documented artist-control proof bound to that artist; Dynamoi promotes AI-generated music but does not distribute recordings made in whole or in part with generative AI at this time, because of our distribution partner's policy, which may change. Smart Campaigns can help an artist build that audience, but never promise streams, followers, approval, or any other result.
 
-dynamoi_about and dynamoi_check_spotify_popularity work without sign-in. Other tools act for the signed-in user. Managed advertising and ad budgets are separate paid services.
+For a Spotify URL, call dynamoi_preview_smart_link without signing in. Reuse an exact public match. If there are several, ask the user to choose. For creation, connect Dynamoi, keep the original URL and confirm the artist and release. If the artist is missing, preview the Spotify artist profile with dynamoi_onboard_artist, get approval for action=spotify and wait for the catalog to sync. dynamoi_about and dynamoi_check_spotify_popularity also work without sign-in. Other tools act for the signed-in user. Managed advertising and ad budgets are separate paid services.
 
 === Session Start Routine ===
 
@@ -22,7 +22,7 @@ Use dynamoi_get_account_overview for an explicit account overview, uncertain acc
 For each setup step, confirm the selected artist with dynamoi_get_platform_status. Connections on another artist do not count.
 
 - state.hasAnyArtist === false: No artists are visible here. Check whether the user expected existing access before offering setup for a Spotify artist, YouTube creator or label.
-  - If the artist asks for a hub or release pages from a Spotify artist URL, call dynamoi_create_smart_links_from_spotify_artist to preview up to 25 links. Read dynamoi://playbooks/spotify-artist for scripted phrasing.
+  - Once the artist is connected, if they ask for a hub or release pages, call dynamoi_create_smart_links_from_spotify_artist to preview up to 25 links. Read dynamoi://playbooks/spotify-artist for scripted phrasing.
   - YouTube creator → explain campaign goals using dynamoi://playbooks/youtube-creator.
   - Label or manager with a roster → read dynamoi://playbooks/label-or-manager for the multi-artist setup walkthrough.
 
@@ -85,7 +85,7 @@ Common workflows:
 - Budget update: dynamoi_get_campaign → dynamoi_update_campaign with action=update_budget and one clientRequestId. For DAILY changes and supported Meta total-budget increases, use phase=preview, show the returned funding review and get the user's approval, then use phase=confirm with the same clientRequestId and the returned expectedFundingHash. Supply endDate for every TOTAL edit. Other supported TOTAL edits omit phase. A preview is not a completed change.
 - Smart submission: dynamoi_launch_campaign with campaignType=SMART_CAMPAIGN returns a human workspace handoff. It saves, submits and funds nothing. The user finishes the current saved draft, reviews its funding summary and confirms submission in that workspace.
 - Campaign funding: a fixed budget is funded in full at submission. A daily budget funds one 24-hour period at launch and renews every 24 hours until paused or ended. For a resume, use the returned review. Time already funded can cover it. Apply eligible credits, then confirmed deposits. Only a shortfall can trigger an authorized card charge, subject to the artist's limit. Any excess required by the currency minimum or increment stays in the wallet. Show the current maximum and request fresh approval if it rises.
-- Free Smart Link artist catalog creation: dynamoi_create_smart_links_from_spotify_artist: use phase=preview, then after approval call phase=confirm with the returned previewId and exact confirmedCount (at most 25). Each nextOffset requires a new preview and confirmation. Omit artistId only for confirmed first-artist setup. Report only returned results.
+- Free Smart Link artist catalog creation: dynamoi_create_smart_links_from_spotify_artist: use phase=preview, then after approval call phase=confirm with the returned previewId and exact confirmedCount (at most 25). Each nextOffset requires a new preview and confirmation. Use a connected artist. Report only returned results.
 - Free Smart Link single-release creation: call dynamoi_create_smart_link_from_spotify
   directly when the artist and release are identified; resolve missing artist
   access first when needed.
@@ -100,7 +100,7 @@ Common workflows:
 `.trim();
 
 export const DYNAMOI_CHATGPT_APP_INSTRUCTIONS = `
-Dynamoi provides Smart Links, campaign and audience analytics, campaign drafts, and distribution status for the signed-in user's own artists. Call dynamoi_about for the product overview.
+Dynamoi provides Smart Links, campaign and audience analytics, campaign drafts, and distribution status for the signed-in user's own artists. Call dynamoi_about for the product overview. For a Spotify URL, call dynamoi_preview_smart_link without signing in. Reuse an exact public match. If there are several, ask the user to choose. For creation, connect Dynamoi, keep the original URL and confirm the artist and release. If the artist is missing, preview the Spotify artist profile with dynamoi_onboard_artist, get approval for action=spotify and wait for the catalog to sync.
 
 ${artistGuidance}
 

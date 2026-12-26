@@ -1,4 +1,5 @@
 // @generated from shared public contracts. Do not edit.
+import { tryTransform } from "./errors.js";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as SchemaGetter from "effect/SchemaGetter";
@@ -130,7 +131,7 @@ export function trimWire<S extends Schema.Top & { Type: string }>(schema: S) {
 			"x-dynamoi-transforming": wireProjection(schema).transforming,
 		}),
 		{
-			decode: SchemaGetter.transform((value: S["Type"]) => value.trim()),
+			decode: tryTransform((value: S["Type"]) => value.trim()),
 			encode: SchemaGetter.passthrough(),
 		},
 	)(schema);
@@ -142,7 +143,7 @@ export function lowercaseWire<S extends Schema.Top & { Type: string }>(
 	return Schema.decodeTo<Schema.String, S>(
 		Schema.String.annotate({ "x-dynamoi-normalized": wireProjection(schema) }),
 		{
-			decode: SchemaGetter.transform((value: S["Type"]) => value.toLowerCase()),
+			decode: tryTransform((value: S["Type"]) => value.toLowerCase()),
 			encode: SchemaGetter.passthrough(),
 		},
 	)(schema);
@@ -206,7 +207,7 @@ export function transformWire<S extends Schema.Top, T>(
 			"x-dynamoi-transforming": true,
 		}),
 		{
-			decode: SchemaGetter.transform(transform),
+			decode: tryTransform(transform),
 			encode: SchemaGetter.forbiddenEncoding,
 		},
 	)(schema);
@@ -283,7 +284,7 @@ export function recordWire<
 			Schema.Constraint & { readonly ast: typeof record.ast },
 			typeof Schema.Unknown
 		>(record, {
-			decode: SchemaGetter.transform((input) => {
+			decode: tryTransform((input) => {
 				if (!isRecordObject(input)) return input;
 				// Explicit undefined for absent finite keys preserves value-schema defaults and required output keys.
 				return Object.fromEntries(

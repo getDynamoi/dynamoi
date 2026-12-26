@@ -8,6 +8,7 @@ export const DynamoiShopRebuyCustomInputSchema =
 	SHOP_REBUY_CUSTOM_CONTRACT.mcp.definition.schema;
 export const DynamoiShopRebuyPresetsInputSchema =
 	SHOP_REBUY_PRESETS_CONTRACT.mcp.definition.schema;
+/** @public Shared with the standalone SDK projection. */
 export const DynamoiShopRebuyCheckoutInputSchema =
 	SHOP_REBUY_CHECKOUT_CONTRACT.mcp.definition.schema;
 export const SHOP_REBUY_TOOL_DEFINITIONS = [

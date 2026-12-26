@@ -5,8 +5,10 @@ import {
 	SHOP_ATTACH_VIDEO_CONTRACT,
 	SHOP_REPLACE_VIDEO_CONTRACT,
 } from "../shop/order-video.js";
+/** @public Shared with the standalone SDK projection. */
 export const DynamoiShopAttachVideoInputSchema =
 	SHOP_ATTACH_VIDEO_CONTRACT.mcp.definition.schema;
+/** @public Shared with the standalone SDK projection. */
 export const DynamoiShopReplaceVideoInputSchema =
 	SHOP_REPLACE_VIDEO_CONTRACT.mcp.definition.schema;
 function videoOutput(

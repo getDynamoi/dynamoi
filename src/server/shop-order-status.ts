@@ -8,6 +8,7 @@ export const DynamoiShopPauseInputSchema =
 	SHOP_PAUSE_CONTRACT.mcp.definition.schema;
 export const DynamoiShopResumeInputSchema =
 	SHOP_RESUME_CONTRACT.mcp.definition.schema;
+/** @public Shared with the standalone SDK projection. */
 export const DynamoiShopRestartInputSchema =
 	SHOP_RESTART_CONTRACT.mcp.definition.schema;
 export const SHOP_STATUS_TOOL_DEFINITIONS = [

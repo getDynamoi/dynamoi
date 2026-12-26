@@ -82,12 +82,14 @@ export {
 	UpdateCampaignOutputEnvelopeSchema,
 } from "./server/output-schemas.js";
 export { PUBLIC_TRY_TOOL_DEFINITIONS } from "./server/public-tools.js";
+/** @public Published npm API of `@dynamoi/mcp/schemas`; external consumers may import it. */
 export {
 	DynamoiShopPauseInputSchema,
 	DynamoiShopRestartInputSchema,
 	DynamoiShopResumeInputSchema,
 	SHOP_STATUS_TOOL_DEFINITIONS,
 } from "./server/shop-order-status.js";
+/** @public Published npm API of `@dynamoi/mcp/schemas`; external consumers may import it. */
 export {
 	DynamoiShopAttachVideoInputSchema,
 	DynamoiShopReplaceVideoInputSchema,
@@ -97,6 +99,7 @@ export {
 	DynamoiShopHistoryInputSchema,
 	SHOP_HISTORY_TOOL_DEFINITION,
 } from "./server/shop-purchase-history.js";
+/** @public Published npm API of `@dynamoi/mcp/schemas`; external consumers may import it. */
 export {
 	DynamoiShopRebuyCheckoutInputSchema,
 	DynamoiShopRebuyCustomInputSchema,

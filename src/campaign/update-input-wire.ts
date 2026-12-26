@@ -18,7 +18,9 @@ import {
 	superRefineWire,
 } from "../wire-schema.js";
 import {
+	PROSPECTIVE_BUDGET_FUNDING_CONSENT_V7_COPY_HASH,
 	PROSPECTIVE_BUDGET_FUNDING_CONSENT_COPY_HASH,
+	PROSPECTIVE_BUDGET_FUNDING_CONSENT_V7_VERSION,
 	PROSPECTIVE_BUDGET_FUNDING_CONSENT_VERSION,
 } from "./funding-consent.js";
 import {
@@ -39,10 +41,16 @@ const totalFundingConsentFields =
 export const DynamoiUpdateCampaignInputSchema = superRefineWire(
 	strictStruct({
 		acceptedConsentCopyHash: optionalWire(
-			Schema.Literal(prospectiveFundingConsentCopyHash),
+			enumWire([
+				PROSPECTIVE_BUDGET_FUNDING_CONSENT_V7_COPY_HASH,
+				prospectiveFundingConsentCopyHash,
+			]),
 		),
 		acceptedConsentVersion: optionalWire(
-			Schema.Literal(prospectiveFundingConsentVersion),
+			enumWire([
+				PROSPECTIVE_BUDGET_FUNDING_CONSENT_V7_VERSION,
+				prospectiveFundingConsentVersion,
+			]),
 		),
 		...totalFundingConsentFields,
 		action: enumWire([

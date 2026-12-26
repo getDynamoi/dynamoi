@@ -20,9 +20,13 @@ import {
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 import {
+	PROSPECTIVE_BUDGET_FUNDING_CONSENT_V7_COPY_HASH,
 	PROSPECTIVE_BUDGET_FUNDING_CONSENT_COPY_HASH,
+	PROSPECTIVE_BUDGET_FUNDING_CONSENT_V7_VERSION,
 	PROSPECTIVE_BUDGET_FUNDING_CONSENT_VERSION,
+	TOTAL_BUDGET_FUNDING_CONSENT_V3_COPY_HASH,
 	TOTAL_BUDGET_FUNDING_CONSENT_COPY_HASH,
+	TOTAL_BUDGET_FUNDING_CONSENT_V3_VERSION,
 	TOTAL_BUDGET_FUNDING_CONSENT_VERSION,
 } from "./funding-consent.js";
 
@@ -123,12 +127,18 @@ export function validateYouTubeEntries(
 /** @public Published by the standalone SDK. */
 export const totalFundingConsentFields = {
 	acceptedTotalConsentCopyHash: optionalWire(
-		Schema.Literal(totalFundingConsentCopyHash).annotate({
+		enumWire([
+			TOTAL_BUDGET_FUNDING_CONSENT_V3_COPY_HASH,
+			totalFundingConsentCopyHash,
+		]).annotate({
 			description: "Accepted for older clients; ignored.",
 		}),
 	),
 	acceptedTotalConsentVersion: optionalWire(
-		Schema.Literal(totalFundingConsentVersion),
+		enumWire([
+			TOTAL_BUDGET_FUNDING_CONSENT_V3_VERSION,
+			totalFundingConsentVersion,
+		]),
 	),
 };
 
@@ -137,10 +147,16 @@ export const DynamoiLaunchCampaignInputSchema = superRefineWire(
 	strictStruct({
 		...launchFundingReviewFields,
 		acceptedConsentCopyHash: optionalWire(
-			Schema.Literal(prospectiveFundingConsentCopyHash),
+			enumWire([
+				PROSPECTIVE_BUDGET_FUNDING_CONSENT_V7_COPY_HASH,
+				prospectiveFundingConsentCopyHash,
+			]),
 		),
 		acceptedConsentVersion: optionalWire(
-			Schema.Literal(prospectiveFundingConsentVersion),
+			enumWire([
+				PROSPECTIVE_BUDGET_FUNDING_CONSENT_V7_VERSION,
+				prospectiveFundingConsentVersion,
+			]),
 		),
 		...totalFundingConsentFields,
 		// Creative

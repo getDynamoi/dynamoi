@@ -57,9 +57,13 @@ import {
 } from "../account/referrals.js";
 import { AUDIT_SETTINGS_CONTRACT } from "../account/audit-log.js";
 import {
+	PROSPECTIVE_BUDGET_FUNDING_CONSENT_V7_COPY_HASH,
 	PROSPECTIVE_BUDGET_FUNDING_CONSENT_COPY_HASH as prospectiveFundingConsentCopyHash,
+	PROSPECTIVE_BUDGET_FUNDING_CONSENT_V7_VERSION,
 	PROSPECTIVE_BUDGET_FUNDING_CONSENT_VERSION as prospectiveFundingConsentVersion,
+	TOTAL_BUDGET_FUNDING_CONSENT_V3_COPY_HASH,
 	TOTAL_BUDGET_FUNDING_CONSENT_COPY_HASH as totalFundingConsentCopyHash,
+	TOTAL_BUDGET_FUNDING_CONSENT_V3_VERSION,
 	TOTAL_BUDGET_FUNDING_CONSENT_VERSION as totalFundingConsentVersion,
 } from "../campaign/funding-consent.js";
 import {
@@ -159,11 +163,15 @@ export const DynamoiAddCampaignFundsInputSchema =
 export const DynamoiGetResumeFundingInputSchema =
 	CAMPAIGN_RESUME_FUNDING_CONTRACT.mcp.definition.schema;
 const FundingConsentVersionSchema = enumWire([
+	PROSPECTIVE_BUDGET_FUNDING_CONSENT_V7_VERSION,
 	prospectiveFundingConsentVersion,
+	TOTAL_BUDGET_FUNDING_CONSENT_V3_VERSION,
 	totalFundingConsentVersion,
 ]);
 const FundingConsentCopyHashSchema = enumWire([
+	PROSPECTIVE_BUDGET_FUNDING_CONSENT_V7_COPY_HASH,
 	prospectiveFundingConsentCopyHash,
+	TOTAL_BUDGET_FUNDING_CONSENT_V3_COPY_HASH,
 	totalFundingConsentCopyHash,
 ]);
 export const DynamoiResumeCampaignInputSchema = strictStruct({

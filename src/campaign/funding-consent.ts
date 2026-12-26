@@ -23,16 +23,40 @@ export const TOTAL_BUDGET_FUNDING_CONSENT_V3_COPY =
 export const TOTAL_BUDGET_FUNDING_CONSENT_V3_COPY_HASH =
 	"8bece5f58e0c94b04b35ac1a98f0e8a142ed968bbe34dcc0d51fe52e2c0d75bd";
 
+/** @public Shared with the standalone SDK projection. */
+export const ROLLING_DAILY_FUNDING_CONSENT_VERSION =
+	"managed-ads-prospective-daily-v9";
+
+/** @public Shared with the standalone SDK projection. */
+export const ROLLING_DAILY_FUNDING_CONSENT_COPY_HASH =
+	"785045bef5e8e646b381ef5b61278c3e2f7269da9c8f45f0b880276b8bfe74e1";
+
+/** @public Shared with the standalone SDK projection. */
+export const ROLLING_DAILY_FUNDING_CONSENT_COPY =
+	"Use my Campaign Credits first, then my Prepaid Ad Balance, then charge my default payment method to fund one day upfront. Renew every 24 hours from this campaign's start, up to its daily budget, until I pause or end it. Any minimum-charge excess and reconciled unused funds stay available.";
+
+/** @public Shared with the standalone SDK projection. */
+export const UPFRONT_TOTAL_FUNDING_CONSENT_VERSION =
+	"managed-ads-upfront-total-v1";
+
+/** @public Sole record of a pricing/currency/consent fact; deleting it needs an owner decision, not dead-code cleanup. */
+export const UPFRONT_TOTAL_FUNDING_CONSENT_COPY =
+	"Use my Campaign Credits first, then my Prepaid Ad Balance, then charge my default payment method to fund this campaign's full total budget upfront. Any minimum-charge excess and reconciled unused funds stay available.";
+
+/** @public Sole record of a pricing/currency/consent fact; deleting it needs an owner decision, not dead-code cleanup. */
+export const UPFRONT_TOTAL_FUNDING_CONSENT_COPY_HASH =
+	"ec20d93a8f8c4ce5633e9b18743b3d653af0c6bf7d00ec90854bb0767314f503";
+
 const currentDailyFundingTerms = {
-	version: PROSPECTIVE_BUDGET_FUNDING_CONSENT_V7_VERSION,
-	copy: PROSPECTIVE_BUDGET_FUNDING_CONSENT_V7_COPY,
-	copyHash: PROSPECTIVE_BUDGET_FUNDING_CONSENT_V7_COPY_HASH,
+	version: ROLLING_DAILY_FUNDING_CONSENT_VERSION,
+	copy: ROLLING_DAILY_FUNDING_CONSENT_COPY,
+	copyHash: ROLLING_DAILY_FUNDING_CONSENT_COPY_HASH,
 } as const;
 
 const currentTotalFundingTerms = {
-	version: TOTAL_BUDGET_FUNDING_CONSENT_V3_VERSION,
-	copy: TOTAL_BUDGET_FUNDING_CONSENT_V3_COPY,
-	copyHash: TOTAL_BUDGET_FUNDING_CONSENT_V3_COPY_HASH,
+	version: UPFRONT_TOTAL_FUNDING_CONSENT_VERSION,
+	copy: UPFRONT_TOTAL_FUNDING_CONSENT_COPY,
+	copyHash: UPFRONT_TOTAL_FUNDING_CONSENT_COPY_HASH,
 } as const;
 
 export const PROSPECTIVE_BUDGET_FUNDING_CONSENT_VERSION =
@@ -53,11 +77,3 @@ export const TOTAL_BUDGET_FUNDING_CONSENT_COPY = currentTotalFundingTerms.copy;
 
 export const TOTAL_BUDGET_FUNDING_CONSENT_COPY_HASH =
 	currentTotalFundingTerms.copyHash;
-
-/** @public Shared with the standalone SDK projection. */
-export const ROLLING_DAILY_FUNDING_CONSENT_VERSION =
-	"managed-ads-prospective-daily-v9";
-
-/** @public Shared with the standalone SDK projection. */
-export const ROLLING_DAILY_FUNDING_CONSENT_COPY_HASH =
-	"785045bef5e8e646b381ef5b61278c3e2f7269da9c8f45f0b880276b8bfe74e1";

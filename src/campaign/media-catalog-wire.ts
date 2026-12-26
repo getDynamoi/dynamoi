@@ -42,4 +42,5 @@ export const MobileMediaCatalogResponseSchema = Schema.Struct({
 	items: Schema.mutable(Schema.Array(MobileMediaCatalogItemSchema)),
 	nextCursor: nullableWire(Schema.String),
 	source: enumWire(["facebook", "instagram", "uploads"]),
+	selectionRequired: optionalWire(Schema.Boolean),
 });

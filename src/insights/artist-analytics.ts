@@ -15,6 +15,7 @@ import * as Schema from "effect/Schema";
 import {
 	DateRangeSchema,
 	IsoCalendarDateSchema,
+	mobileEventCounts,
 	MobileAnalyticsBreakdownCoverageSchema,
 	MobileAudienceSaveFallbackSchema,
 	MobileAnalyticsCountryPointSchema,
@@ -88,6 +89,16 @@ export const DynamoiGetArtistAnalyticsInputSchema = strictStruct({
 export const MobileSmartLinkAnalyticsSummaryResponseSchema = Schema.Struct({
 	byCountry: mutableArray(MobileAnalyticsCountryPointSchema),
 	byService: mutableArray(MobileAnalyticsServicePointSchema),
+	serviceActivity: optionalWire(
+		mutableArray(
+			Schema.Struct({
+				service: Schema.String,
+				clicks: NonNegativeInteger,
+				clickers: NonNegativeInteger,
+				label: optionalWire(Schema.String),
+			}),
+		),
+	),
 	daily: mutableArray(MobileAnalyticsDailyPointSchema),
 	dataThroughDate: nullableWire(Schema.String),
 	lastUpdatedAtIso: nullableWire(WireIsoDateTime()),
@@ -97,6 +108,7 @@ export const MobileSmartLinkAnalyticsSummaryResponseSchema = Schema.Struct({
 	serviceClickEvidence: MobileServiceClickEvidenceSchema,
 	topLinks: mutableArray(
 		Schema.Struct({
+			...mobileEventCounts,
 			coverImageUrl: nullableWire(WireUrl),
 			musicServiceClicks: nullableWire(NonNegativeInteger),
 			playLinkId: Schema.String,

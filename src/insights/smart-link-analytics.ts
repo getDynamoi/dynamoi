@@ -79,7 +79,16 @@ export const MobileAudienceSaveFallbackSchema = Schema.Struct({
 	unidentifiedRecords: NonNegativeInteger,
 });
 
+// The installed views/clicks/saveEvents slots count daily users. Keep their values stable.
+export const mobileEventCounts = {
+	pageViews: optionalWire(NonNegativeInteger),
+	serviceClickEvents: optionalWire(nullableWire(NonNegativeInteger)),
+	saveFollowEvents: optionalWire(NonNegativeInteger),
+};
+
 export const MobileAnalyticsTotalsSchema = Schema.Struct({
+	...mobileEventCounts,
+	periodComplete: optionalWire(Schema.Boolean),
 	musicServiceClicks: nullableWire(NonNegativeInteger),
 	saveEvents: NonNegativeInteger,
 	saveRate: nullableWire(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0))),
@@ -102,6 +111,7 @@ export const MobileAnalyticsTotalsSchema = Schema.Struct({
 });
 
 export const MobileAnalyticsDailyPointSchema = Schema.Struct({
+	...mobileEventCounts,
 	clicks: nullableWire(NonNegativeInteger),
 	date: Schema.String,
 	musicServiceClicks: nullableWire(NonNegativeInteger),
@@ -120,6 +130,8 @@ export const MobileAnalyticsServicePointSchema = Schema.Struct({
 });
 
 export const MobileAnalyticsCountryPointSchema = Schema.Struct({
+	pageViews: mobileEventCounts.pageViews,
+	serviceClickEvents: mobileEventCounts.serviceClickEvents,
 	clicks: nullableWire(NonNegativeInteger),
 	countryCode: lengthWire(Schema.String, 2),
 	views: NonNegativeInteger,

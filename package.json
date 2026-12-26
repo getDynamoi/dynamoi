@@ -239,6 +239,8 @@
 		"dist/version.d.ts",
 		"dist/wire-schema.d.ts",
 		"dist/wire-schema.js",
+		"dist/wire-schema/combinators.d.ts",
+		"dist/wire-schema/helpers.d.ts",
 		"dist/wire-validation.d.ts",
 		"dist/wire-validation.js",
 		"dist/youtube-metrics.d.ts",

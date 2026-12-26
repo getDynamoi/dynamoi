@@ -5,21 +5,14 @@ import * as SchemaGetter from "effect/SchemaGetter";
 import * as SchemaIssue from "effect/SchemaIssue";
 import {
 	checkMessage,
+	type InternalCheckOptions,
 	coerceNumber,
 	isWireRecord,
 	safeParseWireImpl,
 } from "./helpers.js";
 import { wireProjection } from "./json-schema.js";
 
-export type CheckOptionsShape =
-	| string
-	| {
-			readonly message?: string | undefined;
-			readonly error?: string | undefined;
-			readonly path?: readonly PropertyKey[] | undefined;
-	  };
-
-export type RefinementContextShape = {
+export type WireRefinementContext = {
 	addIssue(issue: {
 		readonly message?: string | undefined;
 		readonly path?: readonly PropertyKey[] | undefined;
@@ -27,7 +20,7 @@ export type RefinementContextShape = {
 	}): void;
 };
 
-export function coercedWireNumberImpl<
+export function coercedWireNumber<
 	S extends Schema.Constraint & { Type: number },
 >(schema: S) {
 	return Schema.Unknown.pipe(
@@ -49,10 +42,10 @@ export function coercedWireNumberImpl<
 	);
 }
 
-export function minWireImpl<S extends Schema.Top>(
+export function minWire<S extends Schema.Top>(
 	schema: S,
 	bound: number,
-	options?: CheckOptionsShape,
+	options?: InternalCheckOptions,
 ): S["Rebuild"] {
 	return schema.check(
 		Schema.makeFilter<S["Type"]>(
@@ -77,10 +70,10 @@ export function minWireImpl<S extends Schema.Top>(
 	);
 }
 
-export function maxWireImpl<S extends Schema.Top>(
+export function maxWire<S extends Schema.Top>(
 	schema: S,
 	bound: number,
-	options?: CheckOptionsShape,
+	options?: InternalCheckOptions,
 ): S["Rebuild"] {
 	return schema.check(
 		Schema.makeFilter<S["Type"]>(
@@ -105,10 +98,10 @@ export function maxWireImpl<S extends Schema.Top>(
 	);
 }
 
-export function lengthWireImpl<S extends Schema.Top>(
+export function lengthWire<S extends Schema.Top>(
 	schema: S,
 	length: number,
-	options?: CheckOptionsShape,
+	options?: InternalCheckOptions,
 ): S["Rebuild"] {
 	return schema.check(
 		Schema.makeFilter<S["Type"]>(
@@ -130,9 +123,7 @@ export function lengthWireImpl<S extends Schema.Top>(
 	);
 }
 
-export function trimWireImpl<S extends Schema.Top & { Type: string }>(
-	schema: S,
-) {
+export function trimWire<S extends Schema.Top & { Type: string }>(schema: S) {
 	return Schema.decodeTo<Schema.String, S>(
 		Schema.String.annotate({
 			"x-dynamoi-normalized": wireProjection(schema),
@@ -145,7 +136,7 @@ export function trimWireImpl<S extends Schema.Top & { Type: string }>(
 	)(schema);
 }
 
-export function lowercaseWireImpl<S extends Schema.Top & { Type: string }>(
+export function lowercaseWire<S extends Schema.Top & { Type: string }>(
 	schema: S,
 ) {
 	return Schema.decodeTo<Schema.String, S>(
@@ -157,10 +148,10 @@ export function lowercaseWireImpl<S extends Schema.Top & { Type: string }>(
 	)(schema);
 }
 
-export function refineWireImpl<S extends Schema.Top>(
+export function refineWire<S extends Schema.Top>(
 	schema: S,
 	predicate: (value: NoInfer<S["Type"]>) => unknown,
-	options?: CheckOptionsShape,
+	options?: InternalCheckOptions,
 ): S["Rebuild"] {
 	return schema.check(
 		Schema.makeFilter<S["Type"]>(
@@ -176,11 +167,11 @@ export function refineWireImpl<S extends Schema.Top>(
 	);
 }
 
-export function superRefineWireImpl<S extends Schema.Top>(
+export function superRefineWire<S extends Schema.Top>(
 	schema: S,
 	refinement: (
 		value: NoInfer<S["Type"]>,
-		context: RefinementContextShape,
+		context: WireRefinementContext,
 	) => void,
 ): S["Rebuild"] {
 	return schema.check(
@@ -202,7 +193,8 @@ export function superRefineWireImpl<S extends Schema.Top>(
 	);
 }
 
-export function transformWireImpl<S extends Schema.Top, T>(
+/** A transform's result is inferred from its function; later pipe schemas validate it. @public Published by the standalone SDK. */
+export function transformWire<S extends Schema.Top, T>(
 	schema: S,
 	transform: (value: S["Type"]) => T,
 ) {
@@ -220,7 +212,8 @@ export function transformWireImpl<S extends Schema.Top, T>(
 	)(schema);
 }
 
-export function pipeWireImpl<From extends Schema.Top, To extends Schema.Top>(
+/** @public Published by the standalone SDK. */
+export function pipeWire<From extends Schema.Top, To extends Schema.Top>(
 	from: From,
 	to: To,
 ) {
@@ -233,7 +226,7 @@ export function pipeWireImpl<From extends Schema.Top, To extends Schema.Top>(
 	)(from);
 }
 
-export function formatWireImpl<From extends Schema.Top, To extends Schema.Top>(
+export function formatWire<From extends Schema.Top, To extends Schema.Top>(
 	from: From,
 	to: To,
 ) {
@@ -250,7 +243,7 @@ function isRecordObject(value: unknown): value is Record<PropertyKey, unknown> {
 	return typeof value === "object" && value !== null;
 }
 
-export function recordWireImpl<
+export function recordWire<
 	Key extends Schema.Record.Key & Schema.Codec<PropertyKey, unknown>,
 	Value extends Schema.Constraint,
 >(key: Key, value: Value) {

@@ -5,18 +5,10 @@ import type * as SchemaAST from "effect/SchemaAST";
 import * as SchemaGetter from "effect/SchemaGetter";
 import * as Struct from "effect/Struct";
 import {
-	coercedWireNumberImpl,
-	formatWireImpl,
-	lengthWireImpl,
-	lowercaseWireImpl,
-	maxWireImpl,
-	minWireImpl,
-	pipeWireImpl,
-	recordWireImpl,
-	refineWireImpl,
-	superRefineWireImpl,
-	transformWireImpl,
-	trimWireImpl,
+	maxWire,
+	minWire,
+	recordWire,
+	trimWire,
 } from "./wire-schema/combinators.js";
 import {
 	fromLegacyWireImpl,
@@ -30,6 +22,22 @@ import {
 	wireIsoDateTimePattern,
 } from "./wire-validation.js";
 
+export {
+	coercedWireNumber,
+	formatWire,
+	lengthWire,
+	lowercaseWire,
+	maxWire,
+	minWire,
+	recordWire,
+	refineWire,
+	superRefineWire,
+	trimWire,
+	type WireRefinementContext,
+} from "./wire-schema/combinators.js";
+
+/** @public Published by the standalone SDK. */
+export { pipeWire, transformWire } from "./wire-schema/combinators.js";
 /** @public Published by the standalone SDK. */
 export { Schema } from "effect";
 
@@ -55,22 +63,6 @@ export type WireInput<S> = S extends Schema.Constraint
 	: S extends { readonly _input: infer T }
 		? T
 		: never;
-
-export type WireRefinementContext = {
-	addIssue(issue: {
-		readonly message?: string | undefined;
-		readonly path?: readonly PropertyKey[] | undefined;
-		readonly [key: string]: unknown;
-	}): void;
-};
-
-type CheckOptions =
-	| string
-	| {
-			readonly message?: string | undefined;
-			readonly error?: string | undefined;
-			readonly path?: readonly PropertyKey[] | undefined;
-	  };
 
 export function safeParseWire<S extends WireSchema>(
 	schema: S,
@@ -131,91 +123,8 @@ export function defaultWire<S extends Schema.Top>(schema: S, value: S["Type"]) {
 	return withOptionalJsonEncoding(annotated, original);
 }
 
-/** Wire metadata describes the checked numeric domain after coercion. */
-export function coercedWireNumber<
-	S extends Schema.Constraint & { Type: number },
->(schema: S) {
-	return coercedWireNumberImpl(schema);
-}
-
-export function minWire<S extends Schema.Top>(
-	schema: S,
-	bound: number,
-	options?: CheckOptions,
-): S["Rebuild"] {
-	return minWireImpl(schema, bound, options);
-}
-
-export function maxWire<S extends Schema.Top>(
-	schema: S,
-	bound: number,
-	options?: CheckOptions,
-): S["Rebuild"] {
-	return maxWireImpl(schema, bound, options);
-}
-
-export function lengthWire<S extends Schema.Top>(
-	schema: S,
-	length: number,
-	options?: CheckOptions,
-): S["Rebuild"] {
-	return lengthWireImpl(schema, length, options);
-}
-
-/** Same-value transformations retain the original public constraints. */
-export function trimWire<S extends Schema.Top & { Type: string }>(schema: S) {
-	return trimWireImpl(schema);
-}
-
-export function lowercaseWire<S extends Schema.Top & { Type: string }>(
-	schema: S,
-) {
-	return lowercaseWireImpl(schema);
-}
-
 export function trimmedWireString(minimum: number, maximum: number) {
 	return maxWire(minWire(trimWire(Schema.String), minimum), maximum);
-}
-
-export function refineWire<S extends Schema.Top>(
-	schema: S,
-	predicate: (value: NoInfer<S["Type"]>) => unknown,
-	options?: CheckOptions,
-): S["Rebuild"] {
-	return refineWireImpl(schema, predicate, options);
-}
-
-export function superRefineWire<S extends Schema.Top>(
-	schema: S,
-	refinement: (
-		value: NoInfer<S["Type"]>,
-		context: WireRefinementContext,
-	) => void,
-): S["Rebuild"] {
-	return superRefineWireImpl(schema, refinement);
-}
-
-/** A transform's result is inferred from its function; later pipe schemas validate it. @public Published by the standalone SDK. */
-export function transformWire<S extends Schema.Top, T>(
-	schema: S,
-	transform: (value: S["Type"]) => T,
-) {
-	return transformWireImpl(schema, transform);
-}
-
-/** @public Published by the standalone SDK. */
-export function pipeWire<From extends Schema.Top, To extends Schema.Top>(
-	from: From,
-	to: To,
-) {
-	return pipeWireImpl(from, to);
-}
-
-export function formatWire<From extends Schema.Top, To extends Schema.Top>(
-	from: From,
-	to: To,
-) {
-	return formatWireImpl(from, to);
 }
 
 /** @public Published by the standalone SDK. */
@@ -375,12 +284,6 @@ export function enumWire<
 	const Members extends readonly SchemaAST.LiteralValue[],
 >(members: Members) {
 	return Schema.Literals(members).annotate({ "x-dynamoi-enum": true });
-}
-export function recordWire<
-	Key extends Schema.Record.Key & Schema.Codec<PropertyKey, unknown>,
-	Value extends Schema.Constraint,
->(key: Key, value: Value) {
-	return recordWireImpl(key, value);
 }
 const emptyObject = Schema.Struct({}).annotate({
 	"x-dynamoi-empty-object": true,

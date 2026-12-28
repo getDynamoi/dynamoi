@@ -145,6 +145,7 @@ export const DYNAMOI_MCP_TOOL_SCOPES = {
 		"dynamoi:platform.write",
 	],
 	dynamoi_update_account_profile: ["dynamoi:read", "dynamoi:platform.write"],
+	dynamoi_update_artist_avatar: ["dynamoi:read", "dynamoi:platform.write"],
 	dynamoi_update_campaign: ["dynamoi:read", "dynamoi:campaign.launch"],
 	dynamoi_update_smart_link: ["dynamoi:read", "dynamoi:smart_links.write"],
 	dynamoi_update_smart_link_artist_hub_settings: [

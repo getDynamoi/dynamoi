@@ -15,6 +15,7 @@ import { isToolCommand } from "./tools.js";
 export type JsonSchema = {
 	readonly [key: string]: unknown;
 	readonly const?: unknown;
+	readonly maxLength?: number;
 	readonly description?: string;
 	readonly enum?: readonly unknown[];
 	readonly items?: JsonSchema | boolean;
@@ -26,6 +27,8 @@ export type JsonSchema = {
 const jsonSchema: Schema.Codec<JsonSchema> = Schema.suspend(() =>
 	Schema.Struct({
 		description: Schema.optionalKey(Schema.String),
+		maxLength: Schema.optionalKey(Schema.Number),
+		const: Schema.optionalKey(Schema.Unknown),
 		enum: Schema.optionalKey(Schema.Array(Schema.Unknown)),
 		items: Schema.optionalKey(Schema.Union([Schema.Boolean, jsonSchema])),
 		properties: Schema.optionalKey(

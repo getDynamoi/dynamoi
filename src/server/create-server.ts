@@ -117,6 +117,7 @@ export type Phase3Adapter = {
 	getReferrals(input: unknown): Promise<R<unknown>>;
 	getEarnings(input: unknown): Promise<R<unknown>>;
 	updateAccountProfile(input: unknown): Promise<R<object>>;
+	updateArtistAvatar(input: unknown): Promise<R<object>>;
 	setArtistBillingCountry(input: unknown): Promise<R<object>>;
 	openWorkspace(
 		input: unknown,
@@ -345,6 +346,7 @@ export const DYNAMOI_ADAPTER_OPERATIONS = Object.freeze({
 	startMetaConnection: "dynamoi_start_meta_connection",
 	startYoutubeChannelLink: "dynamoi_start_youtube_channel_link",
 	updateAccountProfile: "dynamoi_update_account_profile",
+	updateArtistAvatar: "dynamoi_update_artist_avatar",
 	updateCampaign: "dynamoi_update_campaign",
 	updateSmartLink: "dynamoi_update_smart_link",
 	updateSmartLinkArtistHubSettings:

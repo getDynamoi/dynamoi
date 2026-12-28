@@ -1,3 +1,4 @@
+import { ARTIST_AVATAR_CONTRACT } from "../account/context.js";
 import {
 	BILLING_COUNTRY_READ_CONTRACT,
 	BILLING_COUNTRY_SET_CONTRACT,
@@ -15,6 +16,10 @@ export const SetArtistBillingCountrySchema =
 export const GetArtistBillingCountrySchema =
 	BILLING_COUNTRY_READ_CONTRACT.mcp.definition.schema;
 export const ACCOUNT_SETTINGS_TOOL_DEFINITIONS = [
+	{
+		...ARTIST_AVATAR_CONTRACT.mcp.definition,
+		outputSchema: AnyOutputEnvelopeSchema,
+	},
 	{
 		...BILLING_COUNTRY_READ_CONTRACT.mcp.definition,
 		outputSchema: AnyOutputEnvelopeSchema,

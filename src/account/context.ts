@@ -2,6 +2,7 @@
 import { strictStruct, mutableArray } from "../wire-collections.js";
 import { NonNegativeInteger } from "../integer-wire.js";
 import {
+	enumWire,
 	WireEmptyObject,
 	WireUuid,
 	maxWire,
@@ -112,4 +113,44 @@ export const ARTIST_WORKSPACE_CONTRACT = {
 		},
 	},
 	mobile: { responseSchema: MobileArtistWorkspaceResponseSchema },
+} as const;
+
+const AVATAR_MAX_BYTES = 3 * 1024 * 1024;
+const AVATAR_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
+const photoFields = {
+	mimeType: enumWire(AVATAR_TYPES),
+	base64: maxWire(Schema.String, (AVATAR_MAX_BYTES / 3) * 4),
+};
+export const ARTIST_AVATAR_CONTRACT = {
+	capabilityId: "artist_context",
+	upload: {
+		types: AVATAR_TYPES,
+		maxBytes: AVATAR_MAX_BYTES,
+		fields: photoFields,
+	},
+	kind: "command",
+	mcp: {
+		actions: ["upload", "reset"],
+		definition: {
+			description:
+				"After the verified owner confirms the public photo change on Dynamoi and streamit.fm, send action=upload with mimeType and standard base64 (JPG, PNG or WebP up to 3 MB) to upload or replace. In the CLI use --base64-file PATH. For action=reset omit both image fields to restore the automatic photo. Requires confirm=true.",
+			name: "dynamoi_update_artist_avatar",
+			title: "Change artist photo",
+			destructiveHint: true,
+			readOnlyHint: false,
+			openWorldHint: true,
+			profiles: { directory: "excluded", full: "advertised" },
+			schema: strictStruct({
+				artistId: formatWire(Schema.String, WireUuid),
+				confirm: Schema.Literal(true),
+				action: enumWire(["upload", "reset"]),
+				mimeType: optionalWire(photoFields.mimeType),
+				base64: optionalWire(photoFields.base64),
+			}),
+		},
+		directoryReason:
+			"Photo uploads are available in the full client with explicit confirmation.",
+		scopes: ["dynamoi:read", "dynamoi:platform.write"],
+	},
+	version: 1,
 } as const;

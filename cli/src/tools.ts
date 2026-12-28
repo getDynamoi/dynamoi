@@ -1,5 +1,6 @@
+import { openSync, closeSync, fstatSync, readSync, constants } from "node:fs";
 import { Effect } from "effect";
-import { cliError, parseJson } from "./errors.js";
+import { cliError, parseJson, fromError } from "./errors.js";
 import type { JsonSchema, Tool } from "./mcp.js";
 
 /** The live catalog and generated coverage use the same command eligibility. */
@@ -61,6 +62,38 @@ const convert = Effect.fn("cli.convertFlag")(function* (
 	}
 });
 
+// Only an explicit local flag can read a file. Never interpret tool output or
+// a JSON field as a path. Bound the read even if the file changes after stat.
+function fileBytes(path: string, maxLength: number) {
+	return Effect.try({
+		try: () => {
+			const fd = openSync(path, constants.O_RDONLY | constants.O_NONBLOCK);
+			try {
+				const info = fstatSync(fd);
+				const limit = Math.min(3 * 1024 * 1024, Math.floor(maxLength / 4) * 3);
+				if (!info.isFile() || info.size < 1 || info.size > limit) return null;
+				const bytes = Buffer.alloc(info.size);
+				let offset = 0;
+				while (offset < bytes.length) {
+					const count = readSync(
+						fd,
+						bytes,
+						offset,
+						bytes.length - offset,
+						null,
+					);
+					if (!count) return null;
+					offset += count;
+				}
+				return bytes.toString("base64");
+			} finally {
+				closeSync(fd);
+			}
+		},
+		catch: fromError,
+	});
+}
+
 export type ParsedArgs = {
 	flags: Record<string, unknown>;
 	global: { help: boolean; json: boolean };
@@ -100,6 +133,22 @@ export const parseArgs = Effect.fn("cli.parseArgs")(function* (
 		let inline = eq === -1 ? undefined : arg.slice(eq + 1);
 		if (name === "json" || name === "help") {
 			parsed.global[name] = true;
+			continue;
+		}
+		if (name === "base64-file" && !byFlag.has(name) && byFlag.has("base64")) {
+			const schema = byFlag.get("base64")?.[1];
+			const path =
+				inline ?? (yield* nextValue("--base64-file needs a file path."));
+			if (!schema || typeof schema === "boolean" || !schema.maxLength)
+				return yield* cliError(
+					"This command does not accept a bounded upload.",
+				);
+			const encoded = yield* fileBytes(path, schema.maxLength);
+			if (!encoded)
+				return yield* cliError(
+					"Choose a nonempty file within the upload limit.",
+				);
+			parsed.flags["base64"] = encoded;
 			continue;
 		}
 		if (name === "input") {

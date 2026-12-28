@@ -19,7 +19,7 @@ export const runTool = Effect.fn("cli.runTool")(function* (
 	}
 	if (askable.length > 0) {
 		yield* io.err(
-			`${tool.description ?? commandName(tool)}\n\nArguments: ${JSON.stringify(args)}`,
+			`${tool.description ?? commandName(tool)}\n\nArguments: ${JSON.stringify(args, (key, value: unknown) => (key === "base64" ? "[file contents hidden]" : value))}`,
 		);
 		const answer = yield* io.ask(
 			`Confirm ${askable.join(", ")} and proceed? [y/N] `,

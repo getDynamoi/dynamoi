@@ -266,9 +266,10 @@ function typecheck(roots, browser = false, outdir) {
 	);
 }
 function typeProgram({ allowed, browser, outdir, roots }) {
-	const { API } = resolveModule("typescript/unstable/sync");
+	const { API } = resolveModule("typescript/sync");
 	const { SyntaxKind, getLeadingCommentRanges, getTrailingCommentRanges } =
-		resolveModule("typescript/unstable/ast");
+		resolveModule("typescript/ast");
+	const { serverFS } = resolveModule("typescript/fs");
 	const exe = resolveModule(
 		path.join(
 			path.dirname(
@@ -276,7 +277,12 @@ function typeProgram({ allowed, browser, outdir, roots }) {
 			),
 			"lib/getExePath.js",
 		),
-	).default();
+	).default({
+		fs,
+		module: resolveModule("node:module"),
+		path,
+		url: resolveModule("node:url"),
+	});
 	const { identity, edge } = rules(
 		new Set(allowed),
 		browser,
@@ -331,7 +337,7 @@ function typeProgram({ allowed, browser, outdir, roots }) {
 		cwd: root,
 		fs: {
 			readFile(file) {
-				if (!policed(file)) return undefined;
+				if (!policed(file)) return serverFS.useOS;
 				const input = identity(file);
 				if (input) {
 					const text = fs.readFileSync(input.canonical, "utf8");
@@ -340,15 +346,21 @@ function typeProgram({ allowed, browser, outdir, roots }) {
 				}
 				if (path.basename(file) !== "package.json" && fs.existsSync(file))
 					rejected = true;
-				return null;
+				return undefined;
 			},
-			fileExists: (file) => (policed(file) ? !!identity(file) : undefined),
+			fileExists: (file) => (policed(file) ? !!identity(file) : serverFS.useOS),
+			directoryExists: serverFS.useOS,
+			getAccessibleEntries: serverFS.useOS,
+			realpath: serverFS.useOS,
+			stat: serverFS.useOS,
+			writeFile: serverFS.useOS,
+			removeFile: serverFS.useOS,
 		},
 	});
 	try {
 		const program = api
-			.updateSnapshot({ openProject: config })
-			.getProject(config).program;
+			.createSnapshot({ openProjects: [config] })
+			.getConfiguredProject(config).program;
 		const files = program.getSourceFileNames();
 		if (
 			rejected ||
@@ -439,7 +451,7 @@ function typeProgram({ allowed, browser, outdir, roots }) {
 				missed &&
 				!isBuiltin(missed[1]) &&
 				!(
-					missed[1].startsWith("node:") &&
+					(missed[1].startsWith("node:") || missed[1] === "stream/iter") &&
 					resolving?.name === missed[1] &&
 					inside(packageRoot("@types/node", root), resolving.from)
 				)
@@ -459,8 +471,8 @@ function typeProgram({ allowed, browser, outdir, roots }) {
 }
 // Emitted declarations may import only retained declarations and public packages.
 function auditDeclarations(outdir, files) {
-	const { API } = resolveModule("typescript/unstable/sync");
-	const { SyntaxKind } = resolveModule("typescript/unstable/ast");
+	const { API } = resolveModule("typescript/sync");
+	const { SyntaxKind } = resolveModule("typescript/ast");
 	const expected = new Set(
 		files
 			.filter((file) => inside(src, file))
@@ -483,8 +495,8 @@ function auditDeclarations(outdir, files) {
 	const imports = new Map();
 	try {
 		const program = api
-			.updateSnapshot({ openProject: config })
-			.getProject(config).program;
+			.createSnapshot({ openProjects: [config] })
+			.getConfiguredProject(config).program;
 		for (const file of expected) {
 			const ast = program.getSourceFile(path.join(outdir, file));
 			if (

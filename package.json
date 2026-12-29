@@ -678,17 +678,17 @@
 		"changeset:version": "changeset version",
 		"changeset:publish": "changeset publish",
 		"prepack": "bun scripts/build.mjs",
-		"typecheck:effect": "effect-tsgo tsrs@7.1.0-beta.tsrs9 --noEmit -p tsconfig.effect-strict.json && effect-tsgo tsrs@7.1.0-beta.tsrs9 --noEmit -p scripts/tsconfig.json && effect-tsgo tsrs@7.1.0-beta.tsrs9 --noEmit -p tsconfig.effect-strict-cli.json"
+		"typecheck:effect": "effect-tsgo tsrs@7.1.0 --noEmit -p tsconfig.effect-strict.json && effect-tsgo tsrs@7.1.0 --noEmit -p scripts/tsconfig.json && effect-tsgo tsrs@7.1.0 --noEmit -p tsconfig.effect-strict-cli.json"
 	},
 	"dependencies": {
-		"@modelcontextprotocol/server": "2.3.0",
-		"effect": "4.2.0"
+		"@modelcontextprotocol/server": "2.6.0",
+		"effect": "4.2.2"
 	},
 	"devDependencies": {
 		"@changesets/cli": "2.31.0",
-		"@modelcontextprotocol/ext-apps": "2.0.3",
-		"@types/node": "25.6.0",
-		"typescript": "7.0.2",
-		"tsrs": "7.1.0-beta.tsrs9"
+		"@modelcontextprotocol/ext-apps": "2.2.0",
+		"@types/node": "26.6.12",
+		"typescript": "7.1.2",
+		"tsrs": "7.1.0"
 	}
 }

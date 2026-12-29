@@ -172,6 +172,7 @@
 		"dist/server.d.ts",
 		"dist/server.js",
 		"dist/server/about.d.ts",
+		"dist/server/about.js",
 		"dist/server/account-settings-tools.d.ts",
 		"dist/server/artist-intake-tools.d.ts",
 		"dist/server/channel-results-schema.d.ts",
@@ -183,6 +184,7 @@
 		"dist/server/messaging.d.ts",
 		"dist/server/openai-tools.d.ts",
 		"dist/server/output-schemas.d.ts",
+		"dist/server/output-schemas.js",
 		"dist/server/public-tools.d.ts",
 		"dist/server/shop-order-status.d.ts",
 		"dist/server/shop-order-video.d.ts",
@@ -200,6 +202,7 @@
 		"dist/server/workspace/tool.d.ts",
 		"dist/server/youtube-channel-data-schema.d.ts",
 		"dist/server/youtube-strategy-guide.d.ts",
+		"dist/server/youtube-strategy-guide.js",
 		"dist/shared-contracts.d.ts",
 		"dist/shared-contracts.js",
 		"dist/shop-limits.d.ts",
@@ -236,10 +239,13 @@
 		"dist/support/request.js",
 		"dist/transport/http.d.ts",
 		"dist/types.d.ts",
+		"dist/types.js",
 		"dist/version.d.ts",
 		"dist/wire-schema.d.ts",
 		"dist/wire-schema.js",
 		"dist/wire-schema/combinators.d.ts",
+		"dist/wire-schema/errors.d.ts",
+		"dist/wire-schema/errors.js",
 		"dist/wire-schema/helpers.d.ts",
 		"dist/wire-validation.d.ts",
 		"dist/wire-validation.js",
@@ -662,6 +668,31 @@
 			"types": "./dist/insights/dynamoi-score.d.ts",
 			"import": "./dist/insights/dynamoi-score.js",
 			"default": "./dist/insights/dynamoi-score.js"
+		},
+		"./server/about": {
+			"types": "./dist/server/about.d.ts",
+			"import": "./dist/server/about.js",
+			"default": "./dist/server/about.js"
+		},
+		"./wire-schema/errors": {
+			"types": "./dist/wire-schema/errors.d.ts",
+			"import": "./dist/wire-schema/errors.js",
+			"default": "./dist/wire-schema/errors.js"
+		},
+		"./server/output-schemas": {
+			"types": "./dist/server/output-schemas.d.ts",
+			"import": "./dist/server/output-schemas.js",
+			"default": "./dist/server/output-schemas.js"
+		},
+		"./types": {
+			"types": "./dist/types.d.ts",
+			"import": "./dist/types.js",
+			"default": "./dist/types.js"
+		},
+		"./server/youtube-strategy-guide": {
+			"types": "./dist/server/youtube-strategy-guide.d.ts",
+			"import": "./dist/server/youtube-strategy-guide.js",
+			"default": "./dist/server/youtube-strategy-guide.js"
 		}
 	},
 	"publishConfig": {

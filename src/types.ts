@@ -1,4 +1,3 @@
-// @generated from shared public contracts. Do not edit.
 import type { WireOutput } from "./wire-schema.js";
 import type {
 	MediaAssetModerationOutputSchema,

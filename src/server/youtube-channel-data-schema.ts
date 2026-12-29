@@ -1,4 +1,3 @@
-// @generated from shared public contracts. Do not edit.
 import {
 	YouTubeChannelDataSchema as CanonicalYouTubeChannelDataSchema,
 	YOUTUBE_CHANNEL_DATA_CONTRACT,

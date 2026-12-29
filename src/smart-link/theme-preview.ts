@@ -1,4 +1,3 @@
-// @generated from shared public contracts. Do not edit.
 import { strictStruct } from "../wire-collections.js";
 import { PositiveInteger, NonNegativeInteger } from "../integer-wire.js";
 import { maxWire, minWire, optionalWire, trimWire } from "../wire-schema.js";

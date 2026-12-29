@@ -1,4 +1,3 @@
-// @generated from shared public contracts. Do not edit.
 import { WireSchemaError } from "./errors.js";
 
 export type Json = Record<string, unknown>;

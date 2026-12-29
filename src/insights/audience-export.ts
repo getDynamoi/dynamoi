@@ -1,4 +1,3 @@
-// @generated from shared public contracts. Do not edit.
 import { MobileAnalyticsRangeSchema } from "./smart-link-analytics.js";
 import { strictStruct } from "../wire-collections.js";
 import {

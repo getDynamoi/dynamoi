@@ -1,4 +1,3 @@
-// @generated from shared public contracts. Do not edit.
 import { AUDIENCE_ROWS_EXPORT_CONTRACT } from "../insights/audience-export.js";
 import { AUDIENCE_ANALYTICS_CONTRACT } from "../insights/audience-analytics.js";
 import {

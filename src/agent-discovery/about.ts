@@ -1,4 +1,3 @@
-// @generated from shared public contracts. Do not edit.
 import { optionalWire } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 

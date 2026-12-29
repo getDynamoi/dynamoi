@@ -1,4 +1,3 @@
-// @generated from shared public contracts. Do not edit.
 import { AGENT_ABOUT_CONTRACT } from "../agent-discovery/about.js";
 import { AnyOutputEnvelopeSchema } from "./output-schemas.js";
 

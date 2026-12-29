@@ -1,4 +1,3 @@
-// @generated from shared public contracts. Do not edit.
 import * as Schema from "effect/Schema";
 import { maxWire, minWire, trimWire } from "../wire-schema.js";
 

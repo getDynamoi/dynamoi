@@ -1,4 +1,3 @@
-// @generated from shared public contracts. Do not edit.
 import { mutableArray } from "../wire-collections.js";
 import {
 	nullableWire,

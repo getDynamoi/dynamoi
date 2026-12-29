@@ -1,4 +1,3 @@
-// @generated from shared public contracts. Do not edit.
 /** @public Shared with the standalone SDK projection. */
 export const PROSPECTIVE_BUDGET_FUNDING_CONSENT_V7_VERSION =
 	"managed-ads-prospective-daily-v7";

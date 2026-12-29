@@ -1,4 +1,3 @@
-// @generated from shared public contracts. Do not edit.
 import * as Data from "effect/Data";
 
 export type WireIssue = {

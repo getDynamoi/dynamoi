@@ -1,4 +1,3 @@
-// @generated from shared public contracts. Do not edit.
 import { addWireIssue } from "../shared-schemas.js";
 import {
 	MobileAnalyticsRangeSchema,

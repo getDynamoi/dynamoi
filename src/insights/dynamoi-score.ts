@@ -1,4 +1,3 @@
-// @generated from shared public contracts. Do not edit.
 import { Schema } from "effect";
 import { IsoCalendarDateSchema } from "../shared-schemas.js";
 

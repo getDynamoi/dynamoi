@@ -1,4 +1,3 @@
-// @generated from shared public contracts. Do not edit.
 import { safeParseWire } from "../wire-schema.js";
 import { SMART_CAMPAIGN_SUBMISSION_CONTRACT } from "../campaign/submission.js";
 export const YOUTUBE_CAMPAIGN_STRATEGIES_RESOURCE_URI =

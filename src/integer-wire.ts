@@ -1,4 +1,3 @@
-// @generated from shared public contracts. Do not edit.
 import * as Schema from "effect/Schema";
 
 // Keep the signed and fractional constraints identical across native payloads.

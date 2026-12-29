@@ -1,4 +1,3 @@
-// @generated from shared public contracts. Do not edit.
 /** Public campaign policy shared by standalone adapters and backend owners. @public Published by the standalone SDK. */
 export const CAMPAIGN_CREATIVE_SELECTION_LIMIT = 10;
 /** @public Published npm API of `@dynamoi/mcp/campaign-limits`; external consumers may import it. */

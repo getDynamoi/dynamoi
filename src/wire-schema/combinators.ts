@@ -1,4 +1,3 @@
-// @generated from shared public contracts. Do not edit.
 import { tryTransform } from "./errors.js";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";

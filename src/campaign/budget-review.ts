@@ -1,4 +1,3 @@
-// @generated from shared public contracts. Do not edit.
 import { NonNegativeInteger } from "../integer-wire.js";
 import * as Schema from "effect/Schema";
 import {

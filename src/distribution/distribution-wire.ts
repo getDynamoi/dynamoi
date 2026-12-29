@@ -12,6 +12,15 @@ import {
 } from "../wire-schema.js";
 import * as Schema from "effect/Schema";
 
+export const DistributionEligibilityReasonSchema = enumWire([
+	"already_active",
+	"application_submitted",
+	"spotify_connection_required",
+	"metrics_unavailable",
+	"missing_identity",
+	"below_threshold",
+	"eligible",
+]);
 const DynamoiGetDistributionStatusInputSchema = strictStruct({
 	artistId: formatWire(Schema.String, WireUuid),
 	section: enumWire([

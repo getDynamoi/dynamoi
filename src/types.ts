@@ -80,11 +80,7 @@ export type GetDistributionApplicationData = {
 		submittedAt: string;
 		resubmittable: boolean;
 	} | null;
-	eligibility:
-		| "application_submitted"
-		| "below_threshold"
-		| "eligible"
-		| "metrics_unavailable";
+	eligibility: typeof import("./distribution/distribution-wire.js").DistributionEligibilityReasonSchema.Type;
 	requirements: Array<{
 		key: DistributionRequirementKey;
 		met: boolean;

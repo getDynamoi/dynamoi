@@ -14,6 +14,19 @@
 					"effect/observability",
 					"effect/testing"
 				],
+				"allowedExperimentalApis": [
+					"effect/encoding/Xml#decodeString",
+					"effect/encoding/Xml#elements",
+					"effect/encoding/Xml#parse",
+					"effect/encoding/Xml#child",
+					"effect/encoding/Xml#children",
+					"effect/encoding/Xml#text",
+					"effect/encoding/Xml#encodeString",
+					"effect/encoding/Xml#toEvents",
+					"effect/encoding/Xml#Element",
+					"effect/encoding/Xml#Event",
+					"effect/encoding/Xml#XmlError"
+				],
 				"diagnostics": true,
 				"includeSuggestionsInTsc": false,
 				"ignoreEffectErrorsInTscExitCode": false,

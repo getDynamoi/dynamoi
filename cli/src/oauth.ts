@@ -165,7 +165,12 @@ const waitForRedirect = (server: Server, state: string) =>
 	});
 
 const browserSignIn = Effect.fn("cli.browserSignIn")(
-	function* (meta: typeof Metadata.Type, state: string, verifier: string) {
+	function* (
+		meta: typeof Metadata.Type,
+		state: string,
+		verifier: string,
+		scopes: readonly string[],
+	) {
 		const io = yield* Terminal;
 		const authorize = yield* Effect.try({
 			try: () => new URL(meta.authorization_endpoint ?? ""),
@@ -187,7 +192,7 @@ const browserSignIn = Effect.fn("cli.browserSignIn")(
 			redirect_uri: redirectUri,
 			resource: MCP_URL,
 			response_type: "code",
-			scope: (meta.scopes_supported ?? []).join(" "),
+			scope: scopes.join(" "),
 			state,
 		}).toString();
 		yield* io.out(`Open this URL to sign in to Dynamoi:\n${authorize}`);
@@ -204,12 +209,24 @@ const browserSignIn = Effect.fn("cli.browserSignIn")(
 );
 
 /** OAuth 2.1 authorization code with PKCE over a loopback redirect (RFC 8252). */
-export const login = Effect.fn("cli.login")(function* () {
+export const login = Effect.fn("cli.login")(function* (
+	required?: readonly string[],
+) {
 	const store = yield* CredentialStore;
 	const meta = yield* serverMetadata();
 	const state = randomBytes(16).toString("base64url");
 	const verifier = randomBytes(32).toString("base64url");
-	const { params, redirectUri } = yield* browserSignIn(meta, state, verifier);
+	const supported = meta.scopes_supported ?? [];
+	if (required?.some((scope) => !supported.includes(scope)))
+		return yield* cliError(
+			"The requested permissions are unavailable. Run `dynamoi login` to reconnect.",
+		);
+	const { params, redirectUri } = yield* browserSignIn(
+		meta,
+		state,
+		verifier,
+		required ?? supported,
+	);
 	const error = params.get("error");
 	const code = params.get("code");
 	if (error || !code) {
@@ -235,6 +252,44 @@ export const login = Effect.fn("cli.login")(function* () {
 	const credentials = yield* toCredentials(token, CLIENT_ID);
 	yield* store.save(credentials);
 	return credentials;
+});
+
+/** The full endpoint challenges with the union of granted and required scopes. */
+export function parseWwwAuthenticateChallenge(header: string | undefined) {
+	if (!header || !/^Bearer\s+/iu.test(header)) return null;
+	const fields = new Map(
+		Array.from(
+			header
+				.replace(/^Bearer\s+/iu, "")
+				.matchAll(/(?:^|,)\s*([a-z_]+)\s*=\s*"([^"]*)"/giu),
+			(match) => [match[1]?.toLowerCase(), match[2]] as const,
+		),
+	);
+	const scope = fields.get("scope");
+	if (
+		fields.get("error") !== "insufficient_scope" ||
+		!scope ||
+		!/^[a-z0-9:._-]+(?: [a-z0-9:._-]+)*$/iu.test(scope)
+	)
+		return null;
+	return [...new Set(scope.split(" "))];
+}
+
+export const ensureScopes = Effect.fn("cli.ensureScopes")(function* (
+	scopes: readonly string[],
+) {
+	const terminal = yield* Effect.serviceOption(Terminal);
+	const required = scopes.join(" ");
+	if (terminal._tag === "None" || !terminal.value.isTty)
+		return yield* cliError(
+			`Additional permissions required (${required}). Run \`dynamoi login --scope "${required}"\` in an interactive terminal, then retry.`,
+		);
+	yield* terminal.value.err(
+		`Approve the requested permissions in your browser (${required}).`,
+	);
+	return yield* login(scopes).pipe(
+		Effect.provideService(Terminal, terminal.value),
+	);
 });
 
 export const refresh = Effect.fn("cli.refresh")(

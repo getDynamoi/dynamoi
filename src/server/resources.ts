@@ -1,6 +1,7 @@
 import { type McpServer, ResourceTemplate } from "@modelcontextprotocol/server";
 import * as Effect from "effect/Effect";
-import type { ResultEnvelope } from "../types";
+import { resourceOperations } from "./create-server/tool-catalog.js";
+import * as Record from "effect/Record";
 import type { NativePhase3Adapter, Phase3Adapter } from "./create-server";
 import type { McpHostRunner } from "./effect-boundary.entrypoint";
 import { invokeMcpAdapter } from "./sdk.adapter.js";
@@ -14,24 +15,23 @@ export function registerDynamoiResources(
 ) {
 	registerDynamoiReferenceResources(server);
 
-	const register = (
-		name: string,
-		template: string,
-		title: string,
-		field: string,
-		read: (
-			id: string,
-		) =>
-			| Promise<ResultEnvelope<unknown>>
-			| Effect.Effect<ResultEnvelope<unknown>, Error>,
-	) => {
+	for (const method of Record.keys(resourceOperations)) {
+		const {
+			resource: name,
+			template,
+			title,
+			field,
+		} = resourceOperations[method];
 		const readResource = Effect.fn("Mcp.readResource")(function* (
 			uri: URL,
 			value: string | string[] | undefined,
 		) {
 			const parsed = safeParseWire(WireUuid, value);
 			const envelope = parsed.success
-				? yield* invokeMcpAdapter(() => read(parsed.data))
+				? yield* invokeMcpAdapter<
+						import("../types").ResultEnvelope<unknown>,
+						Error
+					>(() => adapter[method]({ [field]: parsed.data }))
 				: { message: `Invalid ${field}`, status: "error" };
 			return {
 				contents: [
@@ -50,34 +50,5 @@ export function registerDynamoiResources(
 			(uri, variables, ctx) =>
 				run(readResource(uri, variables[field]), ctx.mcpReq.signal),
 		);
-	};
-
-	register(
-		"artist-resource",
-		"dynamoi://artist/{artistId}",
-		"Artist",
-		"artistId",
-		(artistId) => adapter.getArtist({ artistId }),
-	);
-	register(
-		"campaign-resource",
-		"dynamoi://campaign/{campaignId}",
-		"Campaign",
-		"campaignId",
-		(campaignId) => adapter.getCampaign({ campaignId }),
-	);
-	register(
-		"smart-link-resource",
-		"dynamoi://smart-link/{playLinkId}",
-		"Smart Link",
-		"playLinkId",
-		(playLinkId) => adapter.getSmartLink({ playLinkId }),
-	);
-	register(
-		"smart-link-artist-settings-resource",
-		"dynamoi://artist/{artistId}/smart-link-settings",
-		"Smart Link Artist Settings",
-		"artistId",
-		(artistId) => adapter.getSmartLinkArtistSettings({ artistId }),
-	);
+	}
 }

@@ -182,8 +182,7 @@ export function createConfiguredMcpServer<Id, Adapter>(
 				const finalized = buildValidatedTextResult(
 					{
 						envelope,
-						outputSchema:
-							toolProfile === "full" ? outputSchema : def.outputSchema,
+						outputSchema,
 						toolName: def.name,
 					},
 					MUTATING_TOOL_NAMES,

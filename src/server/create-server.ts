@@ -28,6 +28,7 @@ import {
 } from "./create-server/envelope-observer.js";
 import { createConfiguredMcpServer } from "./create-server/server-setup.js";
 import {
+	resourceOperations,
 	getCachedProfileToolDefinitions,
 	MUTATING_TOOL_NAMES,
 } from "./create-server/tool-catalog.js";
@@ -285,14 +286,14 @@ export const DYNAMOI_ADAPTER_OPERATIONS = Object.freeze({
 		"dynamoi_create_smart_links_from_spotify_artist",
 	deleteAccount: "dynamoi_delete_account",
 	getActionCenter: "dynamoi_get_action_center",
-	getArtist: "dynamoi_get_artist",
+	getArtist: resourceOperations.getArtist.name,
 	getArtistAnalytics: "dynamoi_get_artist_analytics",
 	getArtistBillingCountry: "dynamoi_get_artist_billing_country",
 	exportAudienceRows: "dynamoi_export_audience_rows",
 	getAudienceAnalytics: "dynamoi_get_audience_analytics",
 	getAuditLog: "dynamoi_get_audit_log",
 	getBilling: "dynamoi_get_billing",
-	getCampaign: "dynamoi_get_campaign",
+	getCampaign: resourceOperations.getCampaign.name,
 	getCampaignReadiness: "dynamoi_get_campaign_readiness",
 	getCurrentUser: "dynamoi_get_account_overview",
 	getDistributionStatus: "dynamoi_get_distribution_status",
@@ -303,8 +304,9 @@ export const DYNAMOI_ADAPTER_OPERATIONS = Object.freeze({
 	getPlaylistAnalytics: "dynamoi_get_playlist_analytics",
 	getReferrals: "dynamoi_get_referrals",
 	getResumeFunding: "dynamoi_get_resume_funding",
-	getSmartLink: "dynamoi_get_smart_link",
-	getSmartLinkArtistSettings: "dynamoi_get_smart_link_artist_settings",
+	getSmartLink: resourceOperations.getSmartLink.name,
+	getSmartLinkArtistSettings:
+		resourceOperations.getSmartLinkArtistSettings.name,
 	getTeam: "dynamoi_get_team",
 	getYouTubeChannelData: "dynamoi_get_youtube_channel_data",
 	launchCampaign: "dynamoi_launch_campaign",
@@ -401,6 +403,20 @@ const DYNAMOI_TOOL_DISPATCHERS = {
 			action: "update_description",
 		}),
 } satisfies Record<DynamoiToolName, DynamoiToolDispatcher>;
+
+export function getDynamoiOperationDefinition(
+	toolProfile: DynamoiMcpToolProfile,
+	name: string,
+): { outputSchema: WireSchema } | undefined {
+	const tool = getCachedProfileToolDefinitions(toolProfile).find(
+		(tool) => tool.name === name,
+	);
+	if (tool || toolProfile !== "full") return tool;
+	const resource = Object.values(resourceOperations).find(
+		(resource) => resource.name === name,
+	);
+	return resource && "outputSchema" in resource ? resource : undefined;
+}
 
 export function getAdvertisedToolOutputSchema(options: {
 	canonical: WireSchema;

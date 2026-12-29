@@ -10,6 +10,7 @@ export {
 	createNativeDynamoiMcpServer,
 	type DynamoiMcpToolProfile,
 	getAdvertisedToolOutputSchema,
+	getDynamoiOperationDefinition,
 	getDynamoiToolDefinitions,
 	invalidToolOutputEnvelope,
 } from "./server/create-server.js";

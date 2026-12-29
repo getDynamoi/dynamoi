@@ -29,7 +29,7 @@ const VERSION = pkg.version;
 const USAGE = `dynamoi ${VERSION}: ${pkg.description}
 
 Usage:
-  dynamoi login | logout | whoami
+  dynamoi login [--scope "scopes"] | logout | whoami
   dynamoi tools                 List what your account can do
   dynamoi tools --query <text> [--limit 1..10] [--json]
                                 Find tools without loading every schema
@@ -70,7 +70,14 @@ const commandProgram = Effect.fn("cli.command")(function* (
 			yield* out(VERSION);
 			return 0;
 		case "login": {
-			yield* login();
+			if (
+				rest.length &&
+				(rest.length !== 2 || rest[0] !== "--scope" || !rest[1]?.trim())
+			) {
+				yield* err('Usage: dynamoi login [--scope "scopes"]');
+				return 1;
+			}
+			yield* login(rest[1]?.trim().split(/\s+/u));
 			const token = yield* accessToken();
 			yield* out(
 				`Signed in${token ? ` as ${(yield* userInfo(token)).email}` : ""}.`,

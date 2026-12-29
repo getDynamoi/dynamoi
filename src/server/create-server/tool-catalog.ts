@@ -1,3 +1,4 @@
+import * as Schema from "effect/Schema";
 import type {
 	CacheHint,
 	ServerOptions,
@@ -13,6 +14,7 @@ import {
 	ARTIST_INTAKE_TOOL_DEFINITION,
 	BILLING_READ_MCP,
 	createOutputEnvelopeSchema,
+	passthroughWire,
 	DELETE_ACCOUNT_TOOL_DEFINITIONS,
 	DISTRIBUTION_TOOL_DEFINITIONS,
 	DRAFT_MEDIA_READ_TOOL_DEFINITION,
@@ -154,11 +156,6 @@ const DIRECTORY_EXCLUDED_TOOL_NAMES = new Set<string>([
 	"dynamoi_delete_account",
 ]);
 
-const DIRECTORY_ONLY_TOOL_NAMES = new Set<string>([
-	"dynamoi_update_smart_link_artist_settings",
-	"dynamoi_update_smart_link_description",
-]);
-
 const FULL_PROFILE_DESCRIPTIONS: Record<string, string> = {
 	dynamoi_get_artist_analytics: ARTIST_ANALYTICS_CONTRACT.mcp.descriptions.full,
 	dynamoi_get_billing: BILLING_READ_MCP.descriptions.full,
@@ -183,11 +180,14 @@ const ALL_TOOL_DEFINITIONS: readonly CatalogToolDefinition[] =
 
 const FULL_PROFILE_TOOL_DEFINITIONS: readonly CatalogToolDefinition[] =
 	ALL_TOOL_DEFINITIONS.filter((definition) =>
-		definition.profiles
-			? definition.profiles.full === "advertised"
-			: !DIRECTORY_ONLY_TOOL_NAMES.has(definition.name),
+		definition.profiles ? definition.profiles.full === "advertised" : true,
 	).map((definition) => ({
 		...definition,
+		outputSchema: buildAdvertisedToolOutputSchema({
+			canonical: definition.outputSchema,
+			toolName: definition.name,
+			toolProfile: "full",
+		}),
 		description:
 			FULL_PROFILE_DESCRIPTIONS[definition.name] ?? definition.description,
 	}));
@@ -197,7 +197,62 @@ const DIRECTORY_PROFILE_TOOL_DEFINITIONS: readonly CatalogToolDefinition[] =
 		definition.profiles
 			? definition.profiles.directory === "advertised"
 			: !DIRECTORY_EXCLUDED_TOOL_NAMES.has(definition.name),
-	);
+	).map((def) => ({
+		...def,
+		outputSchema: buildAdvertisedToolOutputSchema({
+			canonical: def.outputSchema,
+			toolName: def.name,
+			toolProfile: "directory",
+		}),
+	}));
+
+export const resourceOperations = {
+	getArtist: {
+		resource: "artist-resource",
+		field: "artistId",
+		template: "dynamoi://artist/{artistId}",
+		title: "Artist",
+		name: "dynamoi_get_artist",
+		outputSchema: createOutputEnvelopeSchema(
+			Schema.Union([
+				passthroughWire(
+					Schema.Struct({ id: Schema.String, name: Schema.String }),
+				),
+				passthroughWire(Schema.Struct({ summary: Schema.String })),
+			]),
+		),
+	},
+	getCampaign: {
+		resource: "campaign-resource",
+		field: "campaignId",
+		template: "dynamoi://campaign/{campaignId}",
+		title: "Campaign",
+		name: "dynamoi_get_campaign",
+	},
+	getSmartLink: {
+		resource: "smart-link-resource",
+		field: "playLinkId",
+		template: "dynamoi://smart-link/{playLinkId}",
+		title: "Smart Link",
+		name: "dynamoi_get_smart_link",
+	},
+	getSmartLinkArtistSettings: {
+		resource: "smart-link-artist-settings-resource",
+		field: "artistId",
+		template: "dynamoi://artist/{artistId}/smart-link-settings",
+		title: "Smart Link Artist Settings",
+		name: "dynamoi_get_smart_link_artist_settings",
+		outputSchema: createOutputEnvelopeSchema(
+			passthroughWire(
+				Schema.Struct({
+					artistId: Schema.String,
+					defaultTheme: Schema.String,
+					isEnabled: Schema.Boolean,
+				}),
+			),
+		),
+	},
+} as const;
 
 export function getCachedProfileToolDefinitions(
 	toolProfile: ToolProfile,
@@ -332,11 +387,7 @@ export function getCachedToolCatalog(
 		if (typeof idempotentHint === "boolean") {
 			annotations.idempotentHint = idempotentHint;
 		}
-		const outputSchema = buildAdvertisedToolOutputSchema({
-			canonical: def.outputSchema,
-			toolName: def.name,
-			toolProfile,
-		});
+		const { outputSchema } = def;
 		const entry: CachedToolCatalogEntry = {
 			annotations,
 			def,

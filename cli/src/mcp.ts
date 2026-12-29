@@ -8,7 +8,13 @@ import {
 import type { HttpClientResponse } from "effect/http/HttpClientResponse";
 import { type CliError, cliError, fromHttpError, parseJson } from "./errors.js";
 import type { LocalTarget } from "./local-target.js";
-import { accessToken, MCP_URL, refresh } from "./oauth.js";
+import {
+	accessToken,
+	MCP_URL,
+	refresh,
+	ensureScopes,
+	parseWwwAuthenticateChallenge,
+} from "./oauth.js";
 import { CredentialStore } from "./store.js";
 import { isToolCommand } from "./tools.js";
 
@@ -169,6 +175,24 @@ const requestRpc = Effect.fn("cli.requestRpc")(function* (
 				? "Synthetic preview bearer was rejected; no OAuth refresh attempted."
 				: "Not signed in. Run `dynamoi login`.",
 		);
+	}
+	if (!target && response.status === 403) {
+		const scopes = parseWwwAuthenticateChallenge(
+			response.headers["www-authenticate"],
+		);
+		if (scopes) {
+			yield* ensureScopes(scopes);
+			// Sign-in can change accounts. Let the caller reselect the operation before a write.
+			if (request.method === "tools/call")
+				return yield* cliError(
+					"Signed in again. Check the account with `dynamoi whoami`, then repeat the command.",
+				);
+			response = yield* post(request, yield* accessToken());
+			if (response.status === 403)
+				return yield* cliError(
+					"The requested permissions were not granted. Run `dynamoi login` to reconnect.",
+				);
+		}
 	}
 	const body = yield* readRpc(response);
 	if (body.error || response.status < 200 || response.status >= 300) {

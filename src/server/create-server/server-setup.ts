@@ -23,10 +23,7 @@ import {
 	mcpHostCause,
 	runMcpHostEffect,
 } from "../effect-boundary.entrypoint.js";
-import {
-	DYNAMOI_SKILLS_CAPABILITY,
-	registerDynamoiEmbeddedSkills,
-} from "../embedded-skills.entrypoint.js";
+import { getDynamoiSkillsExtension } from "../embedded-skills.entrypoint.js";
 import {
 	DYNAMOI_CHATGPT_APP_INSTRUCTIONS,
 	DYNAMOI_MCP_INSTRUCTIONS,
@@ -124,11 +121,11 @@ export function createConfiguredMcpServer<Id, Adapter>(
 			cacheHints: DYNAMOI_CACHE_HINTS,
 			// Every request builds a fresh server, so lists never change mid-connection.
 			capabilities: {
-				extensions: DYNAMOI_SKILLS_CAPABILITY,
 				resources: { listChanged: false },
 				tools: { listChanged: false },
 				...(toolProfile === "full" ? { prompts: { listChanged: false } } : {}),
 			},
+			extensions: [getDynamoiSkillsExtension(toolProfile)],
 			instructions:
 				toolProfile === "directory"
 					? DYNAMOI_CHATGPT_APP_INSTRUCTIONS
@@ -276,7 +273,6 @@ export function createConfiguredMcpServer<Id, Adapter>(
 	);
 	registerSmartLinkThemePreviewResource(server, options.uiDomain);
 	registerWorkspaceResource(server, options.uiDomain);
-	registerDynamoiEmbeddedSkills(server, toolProfile);
 	if (toolProfile === "full") {
 		registerDynamoiPrompts(server);
 		registerHostResources(server, options.adapter, hostRunner);

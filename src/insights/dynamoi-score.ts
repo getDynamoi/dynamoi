@@ -4,9 +4,6 @@ import { IsoCalendarDateSchema } from "../shared-schemas.js";
 /**
  * Dashboard `GET /api/dashboard/artists/:artistId/dynamoi-score/v1`: the artist's Dynamoi Score, the
  * number the weekly email and the public artist page show, computed from the same stored readings.
- * The dashboard's audit page and the first-run Overview show it in place of the growth audit's own
- * score (Trevor, 2026-12-08: one score everywhere; dashboard first, 2026-12-09).
- *
  * The server sends literals and numbers only. The words live in one client copy place.
  */
 
@@ -122,7 +119,7 @@ export const DYNAMOI_SCORE_MCP = {
 		name: "dynamoi_get_dynamoi_score",
 		title: "Explain my Dynamoi Score",
 		description:
-			"Explain the artist’s Dynamoi Score, stage, contributing factors or reason for a pending reading. Defaults to today in UTC. To compare dates, call once per day with asOf (YYYY-MM-DD). Past scores use the current formula and retained readings. Compare lever coverage because unavailable inputs can change the score. Preserve Pending and unavailable states; never substitute the separate Growth Audit score.",
+			"Explain the artist’s Dynamoi Score, stage, contributing factors or reason for a pending reading. Defaults to today in UTC. To compare dates, call once per day with asOf (YYYY-MM-DD). Past scores use the current formula and retained readings. Compare lever coverage because unavailable inputs can change the score. Preserve pending and unavailable readings. The Spotify growth audit uses the same Dynamoi Score.",
 		schema: DynamoiScoreInputSchema,
 		profiles: { full: "advertised", directory: "excluded" },
 		readOnlyHint: true,

@@ -380,6 +380,7 @@ const main = Effect.gen(function* () {
 	}
 	const registryUrl = new URL(REGISTRY_API_URL);
 	registryUrl.searchParams.set("search", contract.mcpName);
+	registryUrl.searchParams.set("version", contract.version);
 	yield* waitForContract({
 		attempts,
 		delayMs,

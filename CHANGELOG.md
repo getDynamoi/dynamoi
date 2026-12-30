@@ -7,6 +7,12 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [4.0.0] - 2026-12-30
+
+### Removed
+
+- Retired the full-profile tools and SDK exports for one-time YouTube orders, quotes, checkout, repeat purchases and order changes. Remove calls to these tools and refresh your tool list. Sign in to the Dynamoi dashboard to view previous campaign results and receipts. Directory clients retain their existing tools and permissions.
+
 ## [3.0.0] - 2026-12-24
 
 ### Removed

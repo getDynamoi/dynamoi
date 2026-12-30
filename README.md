@@ -198,11 +198,10 @@ including what did not work.
   running campaigns separately to stop spending. Check campaign readiness
   before submitting again.
 - **Payment details stay masked.** The full profile can prepare an unpaid
-  Stripe Checkout link for **Add funds** or a separate Shop purchase. The
+  Stripe Checkout link for **Add funds**. The
   user pays on Stripe. A voluntary deposit earns 10% in campaign credit
   once it clears and the plan is active. Check settlement and holds separately.
 - https://dynamoi.com/mcp connects with read-only baseline scopes and steps up incrementally (SEP-2350): a call that needs a missing scope (for example `dynamoi:platform.write` for contact support and send feedback, `dynamoi:campaign.launch` for launches, `dynamoi:mcp.full` for audience export and unpaid checkouts) gets `insufficient_scope` and the client asks for the cumulative scope set. Only a legacy ChatGPT grant made before the directory endpoint keeps the smaller directory set. https://dynamoi.com/mcp/directory always gives the smaller directory set with one catalog-wide grant.
-  69 tools in the full profile and 52 in the directory profile.
 - **Sign-in is OAuth 2.1**, and every call still checks its scopes and the
   user's role for that artist. See
   [client permissions](https://dynamoi.com/docs/mcp-server/client-permissions).
@@ -275,14 +274,6 @@ including what did not work.
 | `dynamoi_delete_account` | Preview eligibility, then confirm irreversible deletion with DELETE MY ACCOUNT and the fresh expectedSnapshot; cleanup is asynchronous and required records may be retained | Changes data | Full |
 | `dynamoi_update_account_profile` | Preview or explicitly confirm a display name or preferred language change | Changes data | Both |
 | `dynamoi_set_artist_billing_country` | Preview or explicitly confirm an artist checkout-currency suggestion country; existing currency stays fixed | Changes data | Full |
-| `dynamoi_pause_shop_promotion` | Preview and confirm an owned Shop promotion pause; existing safeguards remain authoritative | Changes data | Full |
-| `dynamoi_resume_shop_promotion` | Preview and confirm an owned Shop promotion resume; existing safeguards remain authoritative | Changes data | Full |
-| `dynamoi_quote_shop_rebuy_custom` | Read an authorized returning-buyer custom quote. | Reads | Full |
-| `dynamoi_estimate_shop_rebuy_packages` | Read up to ten returning-buyer package estimates. | Reads | Full |
-| `dynamoi_get_shop_purchase_history` | Read localized purchase history without video titles or thumbnails and cursor as the web | Reads | Full |
-| `dynamoi_shop_list_orders` | Read your authorized artist’s newest Shop order status and fulfillment timestamps | Reads | Full |
-| `dynamoi_shop_get_quote` | Estimate a one-off YouTube promotion | Reads | Full |
-| `dynamoi_shop_create_checkout` | Create an unpaid Stripe Checkout link for that promotion | Changes data | Full |
 
 Directory clients can call `dynamoi_update_smart_link` directly, alongside the
 single-purpose Smart Link settings tools. No hidden compatibility names remain.

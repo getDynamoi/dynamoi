@@ -43,7 +43,6 @@ ${DYNAMOI_ABOUT_SMART_LINKS_BULLET}
 - **Smart Campaigns** — promote Spotify tracks, albums and playlists with Instagram and Facebook ads.
 ${DYNAMOI_ABOUT_YOUTUBE_BULLET}
 - **Music distribution (optional)** — an opt-in product for artists who want everything in one account; it delivers releases to 100+ stores including Spotify, Apple Music, Amazon Music, YouTube Music, TikTok, Deezer, and Tidal. The artist keeps 90% of Net Receipts (Dynamoi keeps 10%), and there are no upfront release fees. Optional publishing administration is available to distribution clients for 10% of Net Receipts. ${DYNAMOI_ABOUT_DISTRIBUTION_GATE}
-- **YouTube promotion Shop** — one-off YouTube promotion purchases without a subscription, for users who do not want managed advertising.
 
 ${DYNAMOI_ABOUT_CAMPAIGN_NOTE}
 
@@ -55,7 +54,7 @@ ${DYNAMOI_ABOUT_GETTING_STARTED}
 
 Smart Links are free. In USD, Starter is $25/month per artist. Both Starter and Plus include monthly campaign credit. New artists get extra campaign credit the first time they subscribe. Campaign budgets start at $10/day. Other currencies use their own approved catalog prices and limits; consult the selected account’s billing response. Cancel anytime and keep your free tools. Cancellation blocks new campaigns immediately. Pause existing campaigns separately to stop spending. Managed advertising and distribution are paid products — see current plans and pricing at https://dynamoi.com/pricing.`;
 
-// Directory-profile variant: no pricing, plans, or Shop purchase lines, so the
+// Directory-profile variant: no pricing or plan descriptions, so the
 // review-safe surface never advertises spend or checkout paths.
 /** @public Shared with the standalone SDK projection. */
 export const DYNAMOI_ABOUT_DIRECTORY_MARKDOWN = `# About Dynamoi
@@ -76,7 +75,7 @@ ${DYNAMOI_ABOUT_COMPANY}
 ${DYNAMOI_ABOUT_GETTING_STARTED}`;
 
 const DYNAMOI_ABOUT_SUMMARY =
-	"Dynamoi runs ads for your music on Instagram, Facebook and YouTube. Keep your distributor, create free Smart Links and check your results. The Shop offers one-off YouTube promotions. Optional distribution reaches 100+ stores. Trevor Loucks founded Dynamoi in 2021. The company is based in Sioux Falls, South Dakota. Operated by humans, assisted by AI. In USD, Starter is $25/month per artist. Both Starter and Plus include monthly campaign credit. New artists get extra campaign credit the first time they subscribe. Campaign budgets start at $10/day. Other currencies use their own approved catalog prices and limits; consult the selected account’s billing response. Plan a release without signing in. To share a song, connect your artist and create a Smart Link from a Spotify track or album URL. Pricing: https://dynamoi.com/pricing. Support: https://dynamoi.com/support (replies within 24 hours).";
+	"Dynamoi runs ads for your music on Instagram, Facebook and YouTube. Keep your distributor, create free Smart Links and check your results. Optional distribution reaches 100+ stores. Trevor Loucks founded Dynamoi in 2021. The company is based in Sioux Falls, South Dakota. Operated by humans, assisted by AI. In USD, Starter is $25/month per artist. Both Starter and Plus include monthly campaign credit. New artists get extra campaign credit the first time they subscribe. Campaign budgets start at $10/day. Other currencies use their own approved catalog prices and limits; consult the selected account’s billing response. Plan a release without signing in. To share a song, connect your artist and create a Smart Link from a Spotify track or album URL. Pricing: https://dynamoi.com/pricing. Support: https://dynamoi.com/support (replies within 24 hours).";
 
 const DYNAMOI_ABOUT_DIRECTORY_SUMMARY =
 	"Dynamoi runs ads for your music on Instagram, Facebook and YouTube. Keep your distributor, create free Smart Links and check your results. Optional distribution reaches 100+ stores. Trevor Loucks founded Dynamoi in 2021. The company is based in Sioux Falls, South Dakota. Operated by humans, assisted by AI. Plan a release without signing in. To share a song, connect your artist and create a Smart Link from a Spotify track or album URL. Support: https://dynamoi.com/support (replies within 24 hours).";
@@ -100,7 +99,7 @@ export const DYNAMOI_ABOUT_TOOL_DEFINITION = {
 export function getDynamoiAbout(options?: {
 	toolProfile?: "full" | "directory" | undefined;
 }): typeof AGENT_ABOUT_CONTRACT.mobile.responseSchema.Type {
-	// Fail closed: the pricing/Shop-bearing variant requires an explicit full profile.
+	// Fail closed: the pricing variant requires an explicit full profile.
 	const isFull = options?.toolProfile === "full";
 	return {
 		data: {

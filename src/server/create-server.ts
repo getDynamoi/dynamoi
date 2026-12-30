@@ -8,9 +8,6 @@ import {
 	type ContactSupportData,
 	type DescriptiveEntitySchema,
 	type DynamoiArtistListDescriptiveDataSchema,
-	type DynamoiShopCheckoutData,
-	type DynamoiShopOrdersData,
-	type DynamoiShopQuoteData,
 	type GetResumeFundingData,
 	type GetYouTubeChannelDataData,
 	getDynamoiAbout,
@@ -91,15 +88,6 @@ type WireEnvelope<V> =
 type R<V> = T.ResultEnvelope<V>;
 
 export type Phase3Adapter = {
-	shopAttachVideo(input: unknown): Promise<R<unknown>>;
-	shopReplaceVideo(input: unknown): Promise<R<unknown>>;
-	shopRebuyCustom(input: unknown): Promise<R<unknown>>;
-	shopRebuyPresets(input: unknown): Promise<R<unknown>>;
-	shopRebuyCheckout(input: unknown): Promise<R<unknown>>;
-	shopPurchaseHistory(input: unknown): Promise<R<unknown>>;
-	pauseShopPromotion(input: unknown): Promise<R<unknown>>;
-	resumeShopPromotion(input: unknown): Promise<R<unknown>>;
-	restartShopPromotion(input: unknown): Promise<R<unknown>>;
 	about?(input: {
 		toolProfile?: DynamoiMcpToolProfile | undefined;
 	}): Promise<
@@ -248,9 +236,6 @@ export type Phase3Adapter = {
 	updateSmartLinkReleaseSettings(
 		input: unknown,
 	): Promise<R<T.UpdateSmartLinkData>>;
-	shopListOrders(input: unknown): Promise<R<DynamoiShopOrdersData>>;
-	shopGetQuote(input: unknown): Promise<R<DynamoiShopQuoteData>>;
-	shopCreateCheckout(input: unknown): Promise<R<DynamoiShopCheckoutData>>;
 	contactSupport(input: unknown): Promise<R<ContactSupportData>>;
 	sendFeedback(input: unknown): Promise<R<SendFeedbackData>>;
 };
@@ -329,18 +314,6 @@ export const DYNAMOI_ADAPTER_OPERATIONS = Object.freeze({
 	search: "dynamoi_search",
 	sendFeedback: "dynamoi_send_feedback",
 	setArtistBillingCountry: "dynamoi_set_artist_billing_country",
-	shopCreateCheckout: "dynamoi_shop_create_checkout",
-	shopGetQuote: "dynamoi_shop_get_quote",
-	pauseShopPromotion: "dynamoi_pause_shop_promotion",
-	resumeShopPromotion: "dynamoi_resume_shop_promotion",
-	restartShopPromotion: "dynamoi_restart_shop_promotion",
-	shopAttachVideo: "dynamoi_attach_shop_order_video",
-	shopReplaceVideo: "dynamoi_replace_shop_promotion_video",
-	shopRebuyCustom: "dynamoi_quote_shop_rebuy_custom",
-	shopRebuyPresets: "dynamoi_estimate_shop_rebuy_packages",
-	shopRebuyCheckout: "dynamoi_prepare_shop_rebuy_checkout",
-	shopPurchaseHistory: "dynamoi_get_shop_purchase_history",
-	shopListOrders: "dynamoi_shop_list_orders",
 	smartCampaignAdCopy: "dynamoi_smart_campaign_ad_copy",
 	readCampaignDraftMedia: "dynamoi_read_campaign_draft_media",
 	smartCampaignCreative: "dynamoi_manage_smart_campaign_creative",

@@ -56,8 +56,6 @@ const VERIFY_TOOL_BY_NAME: Record<string, string> = {
 	dynamoi_start_meta_connection: "dynamoi_get_platform_status",
 	dynamoi_start_youtube_channel_link: "dynamoi_get_platform_status",
 	dynamoi_add_campaign_funds: "dynamoi_get_billing",
-	dynamoi_shop_create_checkout: "dynamoi_shop_list_orders",
-	dynamoi_prepare_shop_rebuy_checkout: "dynamoi_shop_list_orders",
 };
 
 /** Tools whose successful result carries a canonical user-present browser URL. */

@@ -64,7 +64,6 @@ Principles:
 - YouTube campaigns each have a strategy with its own goal. Before judging results, read the strategyGuide that dynamoi_get_campaign returns (or dynamoi://youtube/campaign-strategies). When reporting to users, say "the ad network" (you may name Google once; do not repeat "Google Ads"; it serves on YouTube), "advertising-tagged views" (YouTube's ADVERTISING traffic source, which undercounts ad-driven views), "campaign-period lift" (views above the pre-campaign baseline while the campaign runs, mostly ad sessions) and "organic lift" (growth in sources the ads do not touch, such as search and suggested views, or lift that persists after spend stops). Never call all non-ADVERTISING views organic: ad clicks into a playlist are credited mostly to PLAYLIST and SUBSCRIBER. Use the goal names Maximize Views, Organic Views and Subscribers when talking with users.
 - Preserve each returned money value’s currency, exponent and formatted amount. Never relabel a local amount as USD or combine amounts in different currencies.
 - Read budget minimums and caps from the selected artist’s readiness or budget-policy response. Fixed USD examples are not limits for other currencies.
-- Shop tools are a separate one-off purchase surface for YouTube promotion, independent of managed-advertising billing. Use dynamoi_shop_get_quote for a read-only Shop estimate. Use dynamoi_shop_create_checkout only after explicit user intent to create an unpaid Stripe Checkout Session. Re-quote when the tool reports a changed amount. Never describe Checkout creation as payment, an order, or campaign launch.
 - Product and pricing details are available as MCP resources. Keep runtime answers
   focused on the user's account data and requested action.
 
@@ -96,7 +95,6 @@ Common workflows:
 - Distribution: dynamoi_get_distribution_application → satisfy missing identity requirements with purpose=distribution_identity when available → collect required country fields and adult attestation → explicit confirmation → dynamoi_apply_for_distribution
 - After a campaign handoff, explain what the artist must finish in Dynamoi. Verify delivery status separately before calling a campaign live.
 - Add campaign funds: call dynamoi_add_campaign_funds without confirm. Show the returned amount and currency and get the user's approval, then repeat with confirm=true and the same amountMinor, currency and requestId. Return the unpaid Stripe Checkout link for the user to complete. Use dynamoi_get_billing to check settlement. A link alone adds nothing. The 10% credit bonus applies to voluntary deposits once they clear and the plan is active.
-- Shop one-off promotion: dynamoi_shop_get_quote → explicit user confirmation → dynamoi_shop_create_checkout. The returned URL is an unpaid handoff; the user completes payment outside MCP and no Shop order exists until Dynamoi verifies settlement.
 `.trim();
 
 export const DYNAMOI_CHATGPT_APP_INSTRUCTIONS = `

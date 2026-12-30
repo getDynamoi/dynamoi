@@ -104,38 +104,6 @@ export const DYNAMOI_MCP_TOOL_SCOPES = {
 	dynamoi_send_feedback: ["dynamoi:read"],
 	[BILLING_COUNTRY_SET_CONTRACT.mcp.definition.name]:
 		BILLING_COUNTRY_SET_CONTRACT.mcp.scopes,
-	dynamoi_shop_create_checkout: ["dynamoi:read", "dynamoi:mcp.full"],
-	dynamoi_shop_get_quote: ["dynamoi:read", "dynamoi:mcp.full"],
-	dynamoi_pause_shop_promotion: [
-		"dynamoi:read",
-		"dynamoi:campaign.write",
-		"dynamoi:mcp.full",
-	],
-	dynamoi_resume_shop_promotion: [
-		"dynamoi:read",
-		"dynamoi:campaign.write",
-		"dynamoi:mcp.full",
-	],
-	dynamoi_restart_shop_promotion: [
-		"dynamoi:read",
-		"dynamoi:campaign.write",
-		"dynamoi:mcp.full",
-	],
-	dynamoi_attach_shop_order_video: [
-		"dynamoi:read",
-		"dynamoi:campaign.write",
-		"dynamoi:mcp.full",
-	],
-	dynamoi_replace_shop_promotion_video: [
-		"dynamoi:read",
-		"dynamoi:campaign.write",
-		"dynamoi:mcp.full",
-	],
-	dynamoi_quote_shop_rebuy_custom: ["dynamoi:read", "dynamoi:mcp.full"],
-	dynamoi_estimate_shop_rebuy_packages: ["dynamoi:read", "dynamoi:mcp.full"],
-	dynamoi_prepare_shop_rebuy_checkout: ["dynamoi:read", "dynamoi:mcp.full"],
-	dynamoi_get_shop_purchase_history: ["dynamoi:read", "dynamoi:mcp.full"],
-	dynamoi_shop_list_orders: ["dynamoi:read", "dynamoi:mcp.full"],
 	dynamoi_smart_campaign_ad_copy: ["dynamoi:read", "dynamoi:campaign.write"],
 	dynamoi_smart_link_controls: ["dynamoi:read", "dynamoi:smart_links.write"],
 	dynamoi_start_meta_connection: ["dynamoi:read", "dynamoi:platform.write"],

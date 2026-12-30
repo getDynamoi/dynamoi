@@ -11,12 +11,13 @@ export const MAX_SOURCE_AUDIO_MIB = 250;
 export const MAX_SOURCE_AUDIO_BYTES = MAX_SOURCE_AUDIO_MIB * 1024 * 1024;
 
 const MIN_DAILY_CAMPAIGN_BUDGET_USD = 10;
+const USD_FLIGHT_MINIMUM = {
+	dailyUsd: MIN_DAILY_CAMPAIGN_BUDGET_USD,
+	totalUsd: MIN_DAILY_CAMPAIGN_BUDGET_USD * MIN_CAMPAIGN_DAYS,
+} as const;
 export const USD_BUDGET_MINIMUMS = {
-	smartCampaign: {
-		dailyUsd: MIN_DAILY_CAMPAIGN_BUDGET_USD,
-		totalUsd: MIN_DAILY_CAMPAIGN_BUDGET_USD * MIN_CAMPAIGN_DAYS,
-	},
-	youtube: { dailyUsd: MIN_DAILY_CAMPAIGN_BUDGET_USD, totalUsd: 75 },
+	smartCampaign: USD_FLIGHT_MINIMUM,
+	youtube: USD_FLIGHT_MINIMUM,
 } as const;
 
 export const CAMPAIGN_LIMITS = {

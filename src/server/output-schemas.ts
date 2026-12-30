@@ -204,8 +204,12 @@ export function createOutputEnvelopeSchema(
 				})
 			: Schema.Struct({ ...firstFields, ...commonFields, ...lastFields });
 	return superRefineWire(strictWire(envelope), (value, context) => {
-		if (value.status === "error" && !value.message) {
-			addWireIssue(context, "Error tool results require a message.", "message");
+		if (value.status !== "success" && !value.message?.trim()) {
+			addWireIssue(
+				context,
+				"Errors and partial tool results require a message.",
+				"message",
+			);
 		}
 		if (value.status !== "error" && value.data === undefined) {
 			addWireIssue(context, "Successful tool results require data.", "data");
@@ -226,7 +230,13 @@ export function createOutputEnvelopeSchema(
 		addRecoverySafetyIssues(value, context);
 	});
 }
-const AnyToolDataOutputSchema = passthroughWire(Schema.Struct({}));
+const AnyToolDataOutputSchema = superRefineWire(
+	passthroughWire(Schema.Struct({})),
+	(data, context) => {
+		if (!Object.values(data).some((field) => field !== undefined))
+			addWireIssue(context, "Tool data requires a result field.", "data");
+	},
+);
 export const MediaAssetModerationOutputSchema = strictStruct({
 	assetId: Schema.String,
 	attemptCount: NonNegativeInteger,
@@ -525,92 +535,101 @@ export const CampaignBudgetPreviewDataSchema = strictStruct({
 	}),
 });
 /** @public Shared with the standalone SDK projection. */
-export const UpdateCampaignOutputEnvelopeSchema = createOutputEnvelopeSchema(
-	Schema.Union([
-		CampaignBudgetPreviewDataSchema,
-		strictStruct({
-			phase: Schema.Literal("preview"),
-			preview: strictStruct({
-				action: enumWire(["pause", "resume", "archive", "unarchive"]),
-				campaignId: Schema.String,
-				artistId: Schema.String,
-				contentTitle: Schema.String,
-				currentStatus: Schema.String,
-				expected: strictStruct({
-					expectedUpdatedAt: WireIsoDateTime(),
-					expectedCurrentStatus: Schema.String,
-					expectedFundingHash: optionalWire(
-						Schema.String.check(
-							Schema.isPattern(/^[a-f0-9]{64}$/u, {
-								toJsonSchema: () => ({
-									pattern: /^[a-f0-9]{64}$/u.source,
-								}),
+const UpdateCampaignDataSchema = Schema.Union([
+	CampaignBudgetPreviewDataSchema,
+	strictStruct({
+		phase: Schema.Literal("preview"),
+		preview: strictStruct({
+			action: enumWire(["pause", "resume", "archive", "unarchive"]),
+			campaignId: Schema.String,
+			artistId: Schema.String,
+			contentTitle: Schema.String,
+			currentStatus: Schema.String,
+			expected: strictStruct({
+				expectedUpdatedAt: WireIsoDateTime(),
+				expectedCurrentStatus: Schema.String,
+				expectedFundingHash: optionalWire(
+					Schema.String.check(
+						Schema.isPattern(/^[a-f0-9]{64}$/u, {
+							toJsonSchema: () => ({
+								pattern: /^[a-f0-9]{64}$/u.source,
 							}),
-						),
+						}),
 					),
-				}),
-				funding: nullableWire(Schema.suspend(() => ResumeFundingDataSchema)),
+				),
 			}),
+			funding: nullableWire(Schema.suspend(() => ResumeFundingDataSchema)),
 		}),
-		strictStruct({
-			actionRequired: optionalWire(mutableArray(Schema.String)),
-			contentTitle: Schema.String,
-			id: Schema.String,
-			newStatus: enumWire(["PAUSED", "ACTIVE"]),
-			platformResults: mutableArray(
-				strictStruct({
-					message: optionalWire(Schema.String),
-					platform: enumWire(["META", "GOOGLE"]),
-					success: Schema.Boolean,
-				}),
-			),
-			warnings: optionalWire(mutableArray(Schema.String)),
-		}),
-		strictStruct({
-			actionRequired: optionalWire(mutableArray(Schema.String)),
-			budgetType: enumWire(["DAILY", "TOTAL"]),
-			contentTitle: Schema.String,
-			endDate: optionalWire(CampaignEndDateOutputSchema),
-			id: Schema.String,
-			newBudget: MoneyDisplayOutputSchema,
-			previousBudget: MoneyDisplayOutputSchema,
-			warnings: optionalWire(mutableArray(Schema.String)),
-		}),
-		strictStruct({
-			contentTitle: Schema.String,
-			didChange: Schema.Boolean,
-			endDate: nullableWire(CampaignEndDateOutputSchema),
-			id: Schema.String,
-			previousEndDate: nullableWire(CampaignEndDateOutputSchema),
-		}),
-		strictStruct({
-			campaignId: Schema.String,
-			locationTargets: mutableArray(
-				strictStruct({ code: Schema.String, name: Schema.String }),
-			),
-			mode: enumWire(["GLOBAL", "COUNTRIES"]),
-		}),
-		strictStruct({
-			campaignId: Schema.String,
-			contentTitle: Schema.String,
-			id: Schema.String,
-			inventoryConfig: Schema.String,
-			strategy: Schema.String,
-		}),
-		strictStruct({
-			contentTitle: Schema.String,
-			id: Schema.String,
-			newStatus: Schema.Literal("ARCHIVED"),
-			warnings: mutableArray(Schema.String),
-		}),
-		strictStruct({
-			campaignId: Schema.String,
-			optimizeForOrganicViews: Schema.Boolean,
-			optimizeForSubscribers: Schema.Boolean,
-		}),
-	]),
+	}),
+	strictStruct({
+		actionRequired: optionalWire(mutableArray(Schema.String)),
+		contentTitle: Schema.String,
+		id: Schema.String,
+		newStatus: enumWire(["PAUSED", "ACTIVE"]),
+		platformResults: mutableArray(
+			strictStruct({
+				message: optionalWire(Schema.String),
+				platform: enumWire(["META", "GOOGLE"]),
+				success: Schema.Boolean,
+			}),
+		),
+		warnings: optionalWire(mutableArray(Schema.String)),
+	}),
+	strictStruct({
+		actionRequired: optionalWire(mutableArray(Schema.String)),
+		budgetType: enumWire(["DAILY", "TOTAL"]),
+		contentTitle: Schema.String,
+		endDate: optionalWire(CampaignEndDateOutputSchema),
+		id: Schema.String,
+		newBudget: MoneyDisplayOutputSchema,
+		previousBudget: MoneyDisplayOutputSchema,
+		warnings: optionalWire(mutableArray(Schema.String)),
+	}),
+	strictStruct({
+		contentTitle: Schema.String,
+		didChange: Schema.Boolean,
+		endDate: nullableWire(CampaignEndDateOutputSchema),
+		id: Schema.String,
+		previousEndDate: nullableWire(CampaignEndDateOutputSchema),
+	}),
+	strictStruct({
+		campaignId: Schema.String,
+		locationTargets: mutableArray(
+			strictStruct({ code: Schema.String, name: Schema.String }),
+		),
+		mode: enumWire(["GLOBAL", "COUNTRIES"]),
+	}),
+	strictStruct({
+		campaignId: Schema.String,
+		contentTitle: Schema.String,
+		id: Schema.String,
+		inventoryConfig: Schema.String,
+		strategy: Schema.String,
+	}),
+	strictStruct({
+		contentTitle: Schema.String,
+		id: Schema.String,
+		newStatus: Schema.Literal("ARCHIVED"),
+		warnings: mutableArray(Schema.String),
+	}),
+	strictStruct({
+		campaignId: Schema.String,
+		optimizeForOrganicViews: Schema.Boolean,
+		optimizeForSubscribers: Schema.Boolean,
+	}),
+]);
+export const UpdateCampaignOutputEnvelopeSchema = createOutputEnvelopeSchema(
+	UpdateCampaignDataSchema,
 	{ allowPartial: true },
 );
+/** Only retained campaign receipts predate the required partial message. */
+export const RetainedCampaignOutputEnvelopeSchema = Schema.Union([
+	UpdateCampaignOutputEnvelopeSchema,
+	strictStruct({
+		status: Schema.Literal("partial_success"),
+		data: UpdateCampaignDataSchema,
+	}),
+]);
 /** @public Shared with the standalone SDK projection. */
 export const ListMediaAssetsOutputEnvelopeSchema = createOutputEnvelopeSchema(
 	Schema.Union([

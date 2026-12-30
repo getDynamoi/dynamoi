@@ -1,3 +1,4 @@
+import { operationOutput } from "./operation-data.js";
 import * as Schema from "effect/Schema";
 import type {
 	CacheHint,
@@ -159,7 +160,12 @@ const FIRST_PARTY_ONLY = new Set<CatalogToolName>([
 	"dynamoi_start_youtube_channel_link",
 ]);
 const ALL_TOOL_DEFINITIONS: readonly CatalogToolDefinition[] =
-	DYNAMOI_TOOL_DEFINITIONS.filter(({ name }) => !FIRST_PARTY_ONLY.has(name));
+	DYNAMOI_TOOL_DEFINITIONS.filter(
+		({ name }) => !FIRST_PARTY_ONLY.has(name),
+	).map((def) => ({
+		...def,
+		outputSchema: operationOutput(def.name, def.outputSchema),
+	}));
 
 const FULL_PROFILE_TOOL_DEFINITIONS: readonly CatalogToolDefinition[] =
 	ALL_TOOL_DEFINITIONS.filter((definition) =>

@@ -21,6 +21,8 @@ import type * as T from "../types.js";
 import { buildAdvertisedToolOutputSchema } from "./create-server/descriptive-schemas.js";
 import {
 	buildInvalidToolOutputEnvelope,
+	NativeToolOutput as nativeOutput,
+	decodeRetainedCampaignEnvelope as decodeReceipt,
 	buildValidatedTextResult,
 } from "./create-server/envelope-observer.js";
 import { createConfiguredMcpServer } from "./create-server/server-setup.js";
@@ -81,10 +83,6 @@ type SmartLinkDescriptive = typeof DescriptiveEntitySchema.Type & {
 	readonly theme?: string | undefined;
 } & { readonly [x: string]: unknown };
 
-/** Retained campaign receipts follow the frozen wire codec, whose partial message is optional. */
-type WireEnvelope<V> =
-	| Exclude<T.ResultEnvelope<V>, { status: "partial_success" }>
-	| { status: "partial_success"; data: V; message?: string | undefined };
 type R<V> = T.ResultEnvelope<V>;
 
 export type Phase3Adapter = {
@@ -199,7 +197,7 @@ export type Phase3Adapter = {
 	readCampaignDraftMedia(input: unknown): Promise<R<unknown>>;
 	smartCampaignCreative(input: unknown): Promise<R<unknown>>;
 	manageYoutubeDraft(input: unknown): Promise<R<unknown>>;
-	updateCampaign(input: unknown): Promise<WireEnvelope<T.UpdateCampaignData>>;
+	updateCampaign(input: unknown): Promise<R<T.UpdateCampaignData>>;
 	readMediaModeration(
 		input: unknown,
 	): Promise<R<(typeof MediaModerationResponseSchema)["Type"]>>;
@@ -342,7 +340,8 @@ type DynamoiToolDispatcher = (
 	input: unknown,
 	toolProfile?: DynamoiMcpToolProfile,
 ) =>
-	Promise<WireEnvelope<unknown>> | Effect.Effect<WireEnvelope<unknown>, Error>;
+	| Promise<R<unknown> | R<T.UpdateCampaignData>>
+	| Effect.Effect<R<unknown> | R<T.UpdateCampaignData>, Error>;
 
 // Resource-only methods have no tools/list entry. Two legacy actions share updateSmartLink.
 const DYNAMOI_TOOL_DISPATCHERS = {
@@ -465,9 +464,17 @@ export function createNativeDynamoiMcpServer(
 ): McpServer {
 	const { runCallback: hostRunner, ...rest } = options;
 	return createConfiguredMcpServer(
-		{ ...rest, hostRunner },
+		{ ...rest, hostRunner, native: true },
 		McpAdapterService,
 		DYNAMOI_TOOL_DISPATCHERS,
 		registerDynamoiResources,
 	);
 }
+
+export const NativeToolOutput: Context.Reference<
+	((envelope: unknown) => ReturnType<typeof asValidatedTextResult>) | undefined
+> = nativeOutput;
+export const decodeRetainedCampaignEnvelope: (
+	value: unknown,
+	toolName: string,
+) => Awaited<ReturnType<Phase3Adapter["updateCampaign"]>> = decodeReceipt;

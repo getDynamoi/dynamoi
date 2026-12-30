@@ -79,6 +79,7 @@ export {
 	SmartCampaignLaunchProjectionSchema,
 	SmartCampaignRecoverySchema,
 	SmartCampaignRecoverySelectionSchema,
+	RetainedCampaignOutputEnvelopeSchema,
 	UpdateCampaignOutputEnvelopeSchema,
 } from "./server/output-schemas.js";
 export { PUBLIC_TRY_TOOL_DEFINITIONS } from "./server/public-tools.js";

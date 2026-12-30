@@ -15,7 +15,7 @@ import {
 	DYNAMOI_ABOUT_RESOURCE,
 	registerSmartLinkThemePreviewResource,
 } from "../../schemas.js";
-import type { ResultEnvelope } from "../../types.js";
+import type { ResultEnvelope, UpdateCampaignData } from "../../types.js";
 import { DYNAMOI_MCP_VERSION } from "../../version.js";
 import {
 	type McpHostFailure,
@@ -39,6 +39,7 @@ import { registerWorkspaceResource } from "../workspace/resource";
 import {
 	buildValidatedTextResult,
 	DEFAULT_OBSERVER_TIMEOUT_MS,
+	NativeToolOutput,
 	runObserverBounded,
 	snapshotForObserver,
 	type ToolObservation,
@@ -57,9 +58,8 @@ import { FAN_PREVIEW, type FanPreview, object } from "../workspace/data.js";
 
 import { WorkspaceFanPreview } from "../workspace/tool.js";
 
-export type WireEnvelope<T> =
-	| Exclude<ResultEnvelope<T>, { status: "partial_success" }>
-	| { status: "partial_success"; data: T; message?: string | undefined };
+type AdapterEnvelope =
+	ResultEnvelope<unknown> | ResultEnvelope<UpdateCampaignData>;
 
 export type ServerSetupOptions<Adapter> = {
 	authorizeToolCall?:
@@ -72,6 +72,7 @@ export type ServerSetupOptions<Adapter> = {
 	uiDomain?: string | undefined;
 	websiteUrl?: string | undefined;
 	adapter: Adapter;
+	native?: boolean;
 	onToolCall?:
 		| ((input: ToolObservation) => Effect.Effect<void, McpHostFailure>)
 		| undefined;
@@ -88,9 +89,7 @@ export function createConfiguredMcpServer<Id, Adapter>(
 				adapter: Adapter,
 				input: unknown,
 				toolProfile?: "full" | "directory",
-			) =>
-				| Promise<WireEnvelope<unknown>>
-				| Effect.Effect<WireEnvelope<unknown>, Error>
+			) => Promise<AdapterEnvelope> | Effect.Effect<AdapterEnvelope, Error>
 		>
 	>,
 	registerHostResources: (
@@ -170,23 +169,25 @@ export function createConfiguredMcpServer<Id, Adapter>(
 			const startedAt = yield* Clock.currentTimeMillis;
 			return yield* Effect.gen(function* () {
 				const preview: { value?: FanPreview } = {};
-				const operation = invokeMcpAdapter<WireEnvelope<unknown>, Error>(() =>
+				let checked: ReturnType<typeof buildValidatedTextResult> | undefined;
+				const finalize = (envelope: unknown) => {
+					if (checked && checked.structuredContent === envelope) return checked;
+					checked = buildValidatedTextResult(
+						{ envelope, outputSchema, toolName: def.name },
+						MUTATING_TOOL_NAMES,
+					);
+					return checked;
+				};
+				const operation = invokeMcpAdapter<AdapterEnvelope, Error>(() =>
 					dispatcher(adapter, input, toolProfile),
-				);
+				).pipe(Effect.provideService(NativeToolOutput, finalize));
 				const envelope = yield* def.name === "dynamoi_get_smart_link" &&
 				ctx.mcpReq._meta?.[FAN_PREVIEW] === true
 					? Effect.provideService(operation, WorkspaceFanPreview, (value) => {
 							preview.value = value;
 						})
 					: operation;
-				const finalized = buildValidatedTextResult(
-					{
-						envelope,
-						outputSchema,
-						toolName: def.name,
-					},
-					MUTATING_TOOL_NAMES,
-				);
+				const finalized = finalize(envelope);
 				yield* observe({
 					durationMs: (yield* Clock.currentTimeMillis) - startedAt,
 					result: snapshotForObserver(finalized.structuredContent),
@@ -231,7 +232,10 @@ export function createConfiguredMcpServer<Id, Adapter>(
 				annotations,
 				description: def.description,
 				inputSchema: cachedMcpWireSchema(def.schema),
-				outputSchema: cachedMcpWireSchema(outputSchema),
+				// The native callback already validates and tools/list is served below.
+				...(options.native
+					? {}
+					: { outputSchema: cachedMcpWireSchema(outputSchema) }),
 				title,
 			},
 			(input: unknown, ctx: ServerContext) =>

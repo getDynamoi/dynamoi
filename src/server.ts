@@ -40,3 +40,7 @@ export {
 } from "./transport/http.js";
 /** @public Published npm API of `@dynamoi/mcp/server`; external consumers may import it. */
 export { DYNAMOI_MCP_VERSION } from "./version.js";
+export {
+	NativeToolOutput,
+	decodeRetainedCampaignEnvelope,
+} from "./server/create-server.js";

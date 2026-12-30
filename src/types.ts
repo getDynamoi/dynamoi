@@ -7,7 +7,7 @@ import type {
 } from "./server/output-schemas.js";
 import type { BulkSmartLinkMcpResponse } from "./smart-link/intake-native.js";
 
-/** The frozen campaign replay codec also accepts historical partial receipts without a message.
+/** The retained campaign decoder accepts historical partial receipts without a message.
  * Limit that compatibility shape to the complete campaign result union; ordinary
  * generic envelopes and individual result builders retain their required message. */
 type RetainedCampaignPartial<T> = 0 extends 1 & T

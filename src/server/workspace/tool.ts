@@ -82,7 +82,7 @@ const WorkspaceOutputSchema = superRefineWire(
 		if (result.status === "success" && !result.data) {
 			addWireIssue(ctx, "Success requires workspace data", "data");
 		}
-		if (result.status === "error" && (!result.message || result.data)) {
+		if (result.status === "error" && (!result.message?.trim() || result.data)) {
 			addWireIssue(ctx, "Error requires a message and no account data");
 		}
 	},

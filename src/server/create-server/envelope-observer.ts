@@ -1,7 +1,13 @@
+import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
-import { safeParseWire, type WireSchema } from "../../schemas.js";
-import type { ResultEnvelope } from "../../types.js";
+import {
+	RetainedCampaignOutputEnvelopeSchema,
+	UpdateCampaignOutputEnvelopeSchema,
+	safeParseWire,
+	type WireSchema,
+} from "../../schemas.js";
+import type { ResultEnvelope, UpdateCampaignData } from "../../types.js";
 import type { McpHostFailure } from "../effect-boundary.entrypoint.js";
 import { McpObserverErrorSnapshot } from "./errors.js";
 
@@ -139,11 +145,12 @@ export function snapshotForObserver(value: unknown) {
 	};
 }
 
-function asTextResult(envelope: unknown) {
-	const body =
-		envelope !== null && typeof envelope === "object"
-			? (envelope as Record<string, unknown>)
-			: undefined;
+type ValidatedEnvelope = (
+	ResultEnvelope<unknown> | ResultEnvelope<UpdateCampaignData>
+) &
+	Record<string, unknown>;
+function asTextResult(envelope: ValidatedEnvelope) {
+	const body = envelope;
 	const isToolError = body?.["status"] === "error";
 	const data = isToolError ? undefined : body?.["data"];
 	const text = isToolError
@@ -168,12 +175,12 @@ function asTextResult(envelope: unknown) {
 			text: string;
 			type: "text";
 		}>;
-		structuredContent: Record<string, unknown>;
+		structuredContent: ValidatedEnvelope;
 		isError?: boolean;
 	};
 	const result: McpToolCallResult = {
 		content: [{ text: plainText, type: "text" as const }],
-		structuredContent: envelope as Record<string, unknown>,
+		structuredContent: envelope,
 	};
 	if (isToolError) {
 		result.isError = true;
@@ -199,6 +206,33 @@ export function buildInvalidToolOutputEnvelope(
 	};
 }
 
+// Only a receipt read from storage can use the legacy partial shape. A new
+// adapter result with identical JSON must still satisfy the live contract.
+const retainedPartials = new WeakSet<object>();
+export function decodeRetainedCampaignEnvelope(
+	value: unknown,
+	toolName: string,
+): Awaited<
+	ReturnType<import("../create-server.js").Phase3Adapter["updateCampaign"]>
+> {
+	const isReceipt = (
+		input: unknown,
+	): input is ReturnType<typeof decodeRetainedCampaignEnvelope> =>
+		safeParseWire(RetainedCampaignOutputEnvelopeSchema, input).success;
+	if (!isReceipt(value)) return buildInvalidToolOutputEnvelope(toolName);
+	if (value.status === "partial_success" && value.message === undefined)
+		retainedPartials.add(value);
+	return value;
+}
+
+// A native tool must validate before reporting its outcome. Keep its finalized
+// result local to this dispatch. SDK adapters and early refusals use the same
+// check on return if the host did not already finalize that exact envelope.
+export const NativeToolOutput = Context.Reference<
+	| ((envelope: unknown) => ReturnType<typeof buildValidatedTextResult>)
+	| undefined
+>("@dynamoi/mcp/NativeToolOutput", { defaultValue: () => undefined });
+
 export function buildValidatedTextResult(
 	options: {
 		envelope: unknown;
@@ -212,9 +246,22 @@ export function buildValidatedTextResult(
 		options.toolName,
 		mutatingToolNames,
 	);
-	const parsed = safeParseWire(options.outputSchema, envelope);
-	if (!parsed.success) {
+	const replay =
+		options.outputSchema === UpdateCampaignOutputEnvelopeSchema &&
+		typeof envelope === "object" &&
+		envelope !== null &&
+		retainedPartials.has(envelope);
+	const codec = replay
+		? RetainedCampaignOutputEnvelopeSchema
+		: options.outputSchema;
+	const valid = (value: unknown): value is ValidatedEnvelope =>
+		typeof value === "object" &&
+		value !== null &&
+		"status" in value &&
+		safeParseWire(codec, value).success;
+	if (!valid(envelope)) {
 		return asTextResult(buildInvalidToolOutputEnvelope(options.toolName));
 	}
+	// Keep client extensions and original spellings that a decoder can project away.
 	return asTextResult(envelope);
 }

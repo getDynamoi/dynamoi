@@ -1,3 +1,5 @@
+import { fromLegacyWire } from "../../wire-schema.js";
+import { wireProjection } from "../../wire-schema/json-schema.js";
 import * as Schema from "effect/Schema";
 import {
 	CAMPAIGN_MANAGEMENT_READ_CONTRACT,
@@ -123,6 +125,7 @@ const DIRECTORY_DESCRIPTIVE_DATA_SCHEMAS = {
 
 const advertisedToolOutputSchemaByKey = new Map<string, WireSchema>();
 
+/** Discovery only. Dispatch always uses the operation codec. */
 export function buildAdvertisedToolOutputSchema(options: {
 	canonical: WireSchema;
 	toolName: string;
@@ -161,6 +164,18 @@ export function buildAdvertisedToolOutputSchema(options: {
 			}),
 		);
 	}
+	// Effect decodes through the operation. Only its JSON Schema projection
+	// uses the separate published description, including directory aliases.
+	const operation = Schema.isSchema(options.canonical)
+		? options.canonical
+		: fromLegacyWire(options.canonical);
+	schema = operation.pipe(
+		Schema.decodeTo(
+			Schema.Record(Schema.String, Schema.Unknown).annotate({
+				"x-dynamoi-external-schema": wireProjection(schema),
+			}),
+		),
+	);
 	advertisedToolOutputSchemaByKey.set(cacheKey, schema);
 	return schema;
 }

@@ -7,6 +7,17 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [4.1.0] - 2026-12-31
+
+### Changed
+
+- The US minimum for YouTube campaigns is now $50 over five days at $10 per day. Check the profile’s currency and minimum before quoting a budget.
+- Use `viewsThroughAd` for campaign views. A video ad can record a view without a click. Channel campaigns in the YouTube feed count clicks to watch.
+
+### Added
+
+- Server integrations can now validate tool results and read saved campaign updates. Tool names and permissions stay the same.
+
 ## [4.0.0] - 2026-12-30
 
 ### Removed

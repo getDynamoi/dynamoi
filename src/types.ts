@@ -604,7 +604,7 @@ export type GetCampaignAnalyticsJsonData = {
 	 */
 	subscribersDirectlyAttributed?: { note: string; total: number };
 	/**
-	 * YouTube campaigns only: clicks from the ad to the YouTube watch page.
+	 * YouTube campaigns only: video views or clicks to watch, as described in note.
 	 * Interactions and channel traffic are measured separately.
 	 */
 	viewsThroughAd?: { note: string; total: number };

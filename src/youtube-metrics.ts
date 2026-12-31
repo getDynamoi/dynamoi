@@ -7,9 +7,9 @@
  * instructions, llms.txt, the strategy resource and the public docs glossary
  * all derive from this module, so a definition is fixed in exactly one place.
  *
- * Decisions (Trevor, 2026-10-11):
- * - Views through the ad count clicks through to the watch page. Keep
- *   interactions and YouTube's ADVERTISING traffic source separate.
+ * Reporting conventions:
+ * - Use the campaign’s reported ad views. Interactions and YouTube’s
+ *   ADVERTISING traffic source are separate.
  * - The ad network credits continued views and subscribers by click date.
  * - Channel analytics (YouTube Analytics API) are context and are not attributed
  *   to the campaign. No causal organic number is published.
@@ -145,8 +145,8 @@ export const YOUTUBE_METRIC_DICTIONARY = {
 		freshness: "ad_account",
 		id: "views_through_ad",
 		meaning:
-			"Clicks that take viewers from the ad to the YouTube watch page. YouTube reports channel traffic separately.",
-		sourceField: "ad account · watch-page clicks",
+			"Google Ads can count a video view without a click. For channel campaigns in the YouTube feed, we count clicks to watch.",
+		sourceField: "ad account · campaign ad views",
 	},
 } as const satisfies Record<YouTubeMetricId, YouTubeMetricDefinition>;
 
@@ -162,7 +162,7 @@ export function getYouTubeMetric(id: YouTubeMetricId): YouTubeMetricDefinition {
  */
 export const YOUTUBE_AGENT_KNOWLEDGE = {
 	doNotClaim: [
-		"Count only clicks to the watch page as views through the ad. Keep interactions, video plays and channel traffic separate.",
+		"Use viewsThroughAd for ad views. Keep clicks, interactions and channel traffic separate.",
 		"Do not say the directly attributed organic views include, or exclude, the first watch after the ad click. That is unconfirmed.",
 		"Do not present a channel-wide change, or the channel's non-ADVERTISING views, as organic proof or as caused by the campaign.",
 		"Do not publish a causal organic-lift number. The lift model stays unpublished until it passes its published test.",

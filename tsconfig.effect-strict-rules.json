@@ -92,6 +92,7 @@
 					"matchEffectToMapBoth": "error",
 					"matchEffectToMatch": "error",
 					"matchToResultOrOption": "error",
+					"missingConcurrencyOption": "error",
 					"missingEffectContext": "error",
 					"missingEffectError": "error",
 					"missingEffectServiceDependency": "error",
